@@ -46,7 +46,15 @@ cmake_minimum_required(VERSION 4.0)
 # -----------------------------------------------------------------------------
 # 1. Project Setup
 # -----------------------------------------------------------------------------
-project(Harmony)
+
+set(VERSION_MAJOR 1)
+set(VERSION_MINOR 1)
+set(VERSION_PATCH 0)
+
+project(
+    Harmony
+    VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
+)
 
 # Set the C++ Standard (GoogleTest requires >= 14)
 # std::variant included in Constants.h requires >= 17)
@@ -67,13 +75,20 @@ add_library(
     ${HARMONY_CORE_SOURCE_FILES}
 )
 
-add_executable(Harmony src/main.cpp)
+# Define user-configurable option (defaults to OFF)
+option(BUILD_MACOS_BUNDLE "Configure CPack installer to package Harmony as a macOS .app bundle" OFF)
 
-add_executable(
-    HarmonyUI
-    ${HARMONY_UI_SOURCE_FILES}
-    ${Ui_Header_Files}
-)
+if(APPLE AND BUILD_MACOS_BUNDLE)
+    add_executable(Harmony MACOSX_BUNDLE src/main.cpp)
+    add_executable(HarmonyUI MACOSX_BUNDLE ${HARMONY_UI_SOURCE_FILES} ${Ui_Header_Files})
+    install(TARGETS Harmony BUNDLE DESTINATION . COMPONENT HelloWorld)
+    install(TARGETS HarmonyUI BUNDLE DESTINATION . COMPONENT HarmonyUI)
+else()
+    add_executable(Harmony src/main.cpp)
+    add_executable(HarmonyUI ${HARMONY_UI_SOURCE_FILES} ${Ui_Header_Files})
+    install(TARGETS Harmony HarmonyUI RUNTIME DESTINATION bin)
+endif()
+
 
 # C++ examples live outside harmony_core so the library does not rebuild when
 # a demonstration case changes. Harmony, HarmonyUI, and testharmony link this.
@@ -175,3 +190,152 @@ add_subdirectory(tests)
 # 6. Optional API documentation (Doxygen)
 # -----------------------------------------------------------------------------
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/doxygen.cmake)
+
+# -----------------------------------------------------------------------------
+# 7. Windows Installer Configuration (CPack + NSIS)
+# -----------------------------------------------------------------------------
+
+# Bundle runtime libraries
+include(InstallRequiredSystemLibraries)
+
+# CPack metadata
+set(CPACK_PACKAGE_NAME "Harmony")
+set(CPACK_PACKAGE_VENDOR "CRESYM")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Harmonic stability assessment of PE-penetrated power systems")
+set(CPACK_PACKAGE_VERSION_MAJOR "${PROJECT_VERSION_MAJOR}")
+set(CPACK_PACKAGE_VERSION_MINOR "${PROJECT_VERSION_MINOR}")
+set(CPACK_PACKAGE_VERSION_PATCH "${PROJECT_VERSION_PATCH}")
+set(CPACK_PACKAGE_INSTALL_DIRECTORY "Harmony")
+
+# CPack requires LICENSE to have .txt extension
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "${CMAKE_CURRENT_BINARY_DIR}/LICENSE.txt" COPYONLY)
+    set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_BINARY_DIR}/LICENSE.txt")
+endif()
+
+# Platform-specific installer configuration
+if(WIN32)
+ 
+    set(CPACK_GENERATOR "NSIS")
+    set(CPACK_NSIS_DISPLAY_NAME "Harmony")
+    set(CPACK_NSIS_PACKAGE_NAME "Harmony")
+    set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
+    set(CPACK_NSIS_MODIFY_PATH ON)
+    # Pairs of "executable_name" "Start Menu Shortcut Label"
+    set(CPACK_PACKAGE_EXECUTABLES
+        "Harmony" "Harmony"
+        "HarmonyUI" "HarmonyUI"
+    )
+
+    # Search for NSIS in conda enviornment
+    if(DEFINED ENV{CONDA_PREFIX})
+        find_program(NSIS_EXEC makensis
+            HINTS
+                "$ENV{CONDA_PREFIX}/NSIS"
+                "$ENV{CONDA_PREFIX}/NSIS/Bin"
+                "$ENV{CONDA_PREFIX}/Library/bin"
+        )
+        if(NSIS_EXEC)
+            set(CPACK_NSIS_EXECUTABLE "${NSIS_EXEC}")
+        endif()
+    endif()
+
+elseif(APPLE AND BUILD_MACOS_BUNDLE)
+
+    set(CPACK_GENERATOR "DragNDrop")
+    set(CPACK_DMG_FORMAT "UDZO")
+    set(CPACK_DMG_SLA_USE_RESOURCE_FILE_LICENSE ON)
+    
+    # Enable component-based packaging ONLY on macOS
+    set(CPACK_COMPONENTS_ALL Harmony HarmonyUI)
+    set(CPACK_COMPONENTS_GROUPING IGNORE)
+
+    set_target_properties(Harmony PROPERTIES
+        MACOSX_BUNDLE_BUNDLE_NAME "Harmony"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "com.CRESYM.Harmony"
+    )
+
+    set_target_properties(HarmonyUI PROPERTIES
+        MACOSX_BUNDLE_BUNDLE_NAME "HarmonyUI"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "com.CRESYM.HarmonyUI"
+    )
+
+endif()
+
+include(CPack)
+
+#if(WIN32)
+#    # 1. Bundle MSVC runtime DLLs (vcruntime140.dll, msvcp140.dll, etc.)
+#    set(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
+#    include(InstallRequiredSystemLibraries)
+#    install(PROGRAMS ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS} DESTINATION bin)
+#
+#    # 2. Bundle the ImGui font file if fetched by link_implot
+#    if(EXISTS "${HARMONY_IMGUI_FONT_PATH}")
+#        install(FILES "${HARMONY_IMGUI_FONT_PATH}" DESTINATION share/harmony/fonts)
+#    endif()
+#
+#    # 3. Point CMake to your active Conda environment's DLL directories
+#    set(HARMONY_WIN_DEP_DIRS "")
+#    if(DEFINED ENV{CONDA_PREFIX})
+#        list(APPEND HARMONY_WIN_DEP_DIRS
+#            "$ENV{CONDA_PREFIX}/Library/bin" # SymEngine, FLINT, GMP, MPFR, MPC, winpthread, libgcc, SUNDIALS, GLFW, ImPlot
+#            "$ENV{CONDA_PREFIX}/bin"
+#        )
+#    endif()
+#    # Uncomment below ONLY if your Gurobi license permits redistributing gurobi*.dll:
+#    # if(GUROBI_PATH)
+#    #     list(APPEND HARMONY_WIN_DEP_DIRS "${GUROBI_PATH}/bin")
+#    # endif()
+#
+#    # 4. Install executables and recursively copy all required Conda DLLs into bin/
+#    install(TARGETS Harmony HarmonyUI
+#        RUNTIME_DEPENDENCIES
+#            DIRECTORIES ${HARMONY_WIN_DEP_DIRS}
+#            PRE_EXCLUDE_REGEXES
+#                "api-ms-.*"
+#                "ext-ms-.*"
+#            POST_EXCLUDE_REGEXES
+#                ".*[Ss]ystem32/.*\\.dll"
+#                ".*[Ww]indows/.*\\.dll"
+#                ".*gurobi.*" # Remove this line if you are licensed to redistribute Gurobi DLLs
+#        RUNTIME DESTINATION bin
+#    )
+#
+#    # 5. Copy LICENSE to LICENSE.txt for the installer wizard and include it in the install folder
+#    configure_file(
+#        "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
+#        "${CMAKE_CURRENT_BINARY_DIR}/LICENSE.txt"
+#        COPYONLY
+#    )
+#    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" DESTINATION .)
+#
+#    # 6. Configure CPack to generate a Windows NSIS .exe installer with a License Agreement screen
+#    set(CPACK_GENERATOR "NSIS")
+#    set(CPACK_PACKAGE_NAME "Harmony")
+#    set(CPACK_PACKAGE_VENDOR "Harmony")
+#    set(CPACK_PACKAGE_VERSION "1.0.0")
+#    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Harmony Power System Analysis & UI")
+#    set(CPACK_PACKAGE_INSTALL_DIRECTORY "Harmony")
+#    set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_BINARY_DIR}/LICENSE.txt")
+#
+#    set(CPACK_NSIS_DISPLAY_NAME "Harmony")
+#    set(CPACK_NSIS_PACKAGE_NAME "Harmony")
+#    set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
+#    set(CPACK_NSIS_MODIFY_PATH ON) # Offers a checkbox to add Harmony\bin to the user's PATH
+#
+#    # Add a Start Menu shortcut for HarmonyUI
+#    set(CPACK_NSIS_CREATE_ICONS_EXTRA
+#        "CreateShortCut '$SMPROGRAMS\\\\$STARTMENU_FOLDER\\\\Harmony UI.lnk' '$INSTDIR\\\\bin\\\\HarmonyUI.exe'"
+#    )
+#    set(CPACK_NSIS_DELETE_ICONS_EXTRA
+#        "Delete '$SMPROGRAMS\\\\$STARTMENU_FOLDER\\\\Harmony UI.lnk'"
+#    )
+#
+#    include(CPack)
+#endif()
+
