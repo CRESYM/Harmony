@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <array>
 #include <iostream>
 #include <sstream>
 
@@ -143,7 +144,8 @@ TEST(OPFExactness, AcPowerFlowAtDispatchIsApplied) {
 // that MATPOWER reports (case9: 5296.69 $/h, case39: 41864.18 $/h); the relaxation cost stays below it.
 TEST(OPFExactAc, ReachesTheMatpowerOptimum) {
 	if (!opf::solverAvailable("ipopt")) GTEST_SKIP() << "no Ipopt in this build";
-	const struct { const char* name; double optimum; } cases[] = { { "ieee9", 5296.69 }, { "ieee39", 41864.18 } };
+	struct ExactCase { const char* name; double optimum; };
+	const std::array<ExactCase, 2> cases = { { { "ieee9", 5296.69 }, { "ieee39", 41864.18 } } };
 	for (const auto& c : cases) {
 		SCOPED_TRACE(c.name);
 		PowerFlow pf;
@@ -180,9 +182,10 @@ TEST(OPFExactAc, HvdcCaseIsAcFeasible) {
 	// columns of the two data sets are Harmony's (the pglib files have placeholders, which had no AC/DC solution): in
 	// ieee39hvdc converter 1 holds the DC voltage and the others a balanced set of DC powers; in rts24hvdc converter 3,
 	// alone with one generator in a two-bus grid, controls the AC voltage instead of injecting a fixed 130 Mvar.
-	const struct { const char* dc; const char* ac; bool vscControl; } cases[] = {
+	struct HvdcCase { const char* dc; const char* ac; bool vscControl; };
+	const std::array<HvdcCase, 5> cases = { {
 		{ "hvdc2ptp", "ieee9", true }, { "ieee39hvdc", "ieee39hvdc", false }, { "rts24hvdc", "rts24hvdc", false },
-		{ "ieee39hvdc", "ieee39hvdc", true }, { "rts24hvdc", "rts24hvdc", true } };
+		{ "ieee39hvdc", "ieee39hvdc", true }, { "rts24hvdc", "rts24hvdc", true } } };
 	for (const auto& c : cases) {
 		SCOPED_TRACE(std::string(c.ac) + (c.vscControl ? ", converter control" : ", converters free"));
 		PowerFlow pf;
@@ -368,20 +371,21 @@ TEST(OPFExactness, EveryAcIslandOfAGridHasAngles) {
 		SCOPED_TRACE(polish ? "with the AC power flow at the dispatch" : "relaxed point");
 		Network net;
 		const double vg = 345e3 * std::sqrt(2.0 / 3.0);
-		const char* names[2][5] = { { "ACBUS01", "ACBUS02", "LOAD_A", "LINE_A", "GRID_A" },
-			{ "ACBUS03", "ACBUS04", "LOAD_B", "LINE_B", "GRID_B" } };
-		for (int k = 0; k < 2; ++k) {
-			Bus* src = new Bus(names[k][0], "AC1", 3);
-			Bus* ld = new Bus(names[k][1], "AC1", 3);
-			Load* load = new Load(names[k][2], "AC1", 3, std::vector<double>{ 1190.25, 0.01, 0.0 });   // 100 MW at 345 kV
+		struct Island { const char* srcBus; const char* loadBus; const char* load; const char* line; const char* grid; double ref; };
+		const std::array<Island, 2> islands = { { { "ACBUS01", "ACBUS02", "LOAD_A", "LINE_A", "GRID_A", 1.0 },
+			{ "ACBUS03", "ACBUS04", "LOAD_B", "LINE_B", "GRID_B", 0.0 } } };
+		for (const Island& is : islands) {
+			Bus* src = new Bus(is.srcBus, "AC1", 3);
+			Bus* ld = new Bus(is.loadBus, "AC1", 3);
+			Load* load = new Load(is.load, "AC1", 3, std::vector<double>{ 1190.25, 0.01, 0.0 });   // 100 MW at 345 kV
 			net.connectElementToBus(load, 1, ld);
-			Impedance* line = new Impedance(names[k][3], "AC1", 3, std::complex<double>(1.25, 35.0));
+			Impedance* line = new Impedance(is.line, "AC1", 3, std::complex<double>(1.25, 35.0));
 			net.connectElementToBus(line, 1, src);
 			net.connectElementToBus(line, 2, ld);
-			AC_source* grid = new AC_source(names[k][4], "AC1", 3, vg, 0.025);
+			AC_source* grid = new AC_source(is.grid, "AC1", 3, vg, 0.025);
 			net.connectElementToBus(grid, 1, src);
 			std::map<std::string, double> info = { {"Pmax", 250.0}, {"Pmin", -250.0}, {"Qmax", 100.0}, {"Qmin", -100.0},
-				{"c2", 0.11}, {"c1", 5.0}, {"c0", 150.0}, {"Vg", 345.0}, {"Ref", k == 0 ? 1.0 : 0.0} };
+				{"c2", 0.11}, {"c1", 5.0}, {"c0", 150.0}, {"Vg", 345.0}, {"Ref", is.ref} };
 			grid->setOPFInfo(info);
 		}
 

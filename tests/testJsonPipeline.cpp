@@ -2,6 +2,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <fstream>
 #include <sstream>
 #include <filesystem>
@@ -754,19 +755,19 @@ TEST(JsonComplexCases, ResUnitsScaleParkInjection) {
 		for (std::string c; std::getline(ss, c, ',');) v.push_back(std::stod(c));
 		return v.size() > 5 ? v[5] : 0.0;
 	};
-	double P[2] = { 0.0, 0.0 };
-	const double units[2] = { 1.0, 3.0 };
-	for (int k = 0; k < 2; ++k) {
+	std::array<double, 2> P{};
+	const std::array<double, 2> units = { 1.0, 3.0 };
+	for (size_t k = 0; k < units.size(); ++k) {
 		JSON config = loadJsonFile(harmonyRoot() / "src" / "examples" / "json" / "dqsym_pv_plant.json");
 		const fs::path dir = fs::temp_directory_path() / ("harmony_res_units_" + std::to_string(k));
 		fs::remove_all(dir);
 		fs::create_directories(dir);
 		config["simulation"]["output_directory"] = (dir / "files").string();
-		for (auto& c : config["components"]) if (c["type"] == "pv_plant") c["units"] = units[k];
+		for (auto& c : config["components"]) if (c["type"] == "pv_plant") c["units"] = units.at(k);
 		config["computations"][0]["plot"] = false;
 		std::ofstream(dir / "case.json") << config.dump(1);
 		ASSERT_EQ(runJsonSimulation(dir / "case.json", false, false), 0);
-		P[k] = lastP(dir / "files" / "PV1_injection.csv");
+		P.at(k) = lastP(dir / "files" / "PV1_injection.csv");
 	}
 	ASSERT_GT(P[0], 0.0);
 	EXPECT_NEAR(P[1] / P[0], 3.0, 0.03);
@@ -939,7 +940,7 @@ TEST(JsonComplexCases, OpfOnLaboratoryScaleCase) {
 	// the OPF takes its bases from the sources, leaves the ground node out and solves.
 	testing::internal::CaptureStdout();
 	testing::internal::CaptureStderr();
-	const fs::path files = runVariant("dqsym_mmc", "opf_lab_scale", JSON::parse(R"([{"type": "opf",
+	runVariant("dqsym_mmc", "opf_lab_scale", JSON::parse(R"([{"type": "opf",
 		"vsc_control": false, "plot_result": false, "print_info": false}])"));
 	const std::string out = testing::internal::GetCapturedStdout() + testing::internal::GetCapturedStderr();
 	if (out.find("No OPF solver") != std::string::npos) GTEST_SKIP() << "no OPF solver in this build";

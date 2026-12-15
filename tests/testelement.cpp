@@ -1,4 +1,6 @@
 #include <gtest/gtest.h>
+#include <array>
+#include <memory>
 #include "Elements/Load/Load.h"
 #include "Elements/Source/DC_source.h"
 #include "network/Bus.h"
@@ -298,8 +300,10 @@ TEST_F(TestElement, TestGetOtherBuses) {
 // A DC source between two non-ground buses: the branch equation v1 - v2 - R i = V carries V once (audit P5:
 // the two terminal contributions cancelled and the source voltage vanished).
 TEST_F(TestElement, DcSourceBetweenTwoBusesKeepsItsVoltage) {
-    Bus* bus1 = new Bus("bus1", "DC1", 1);
-    Bus* bus2 = new Bus("bus2", "DC1", 1);
+    const auto bus1Owned = std::make_unique<Bus>("bus1", "DC1", 1);
+    const auto bus2Owned = std::make_unique<Bus>("bus2", "DC1", 1);
+    Bus* bus1 = bus1Owned.get();
+    Bus* bus2 = bus2Owned.get();
     {
         DC_source src("src", "DC1", 1, 200.0, 1.0);
         src.attachBus(bus1, 1);
@@ -321,8 +325,6 @@ TEST_F(TestElement, DcSourceBetweenTwoBusesKeepsItsVoltage) {
         EXPECT_TRUE(SymEngine::eq(*m.get(1, 2), *SymEngine::mul(SymEngine::minus_one, SymEngine::symbol("V_src0"))))
             << m.get(1, 2)->__str__();
     }
-    delete bus1;
-    delete bus2;
 }
 
 // Two uncoupled DC conductors reduce to a loop two-port: Z_loop = 2 Z.
@@ -444,9 +446,9 @@ TEST_F(TestElement, ParkYeffOrderRecursion) {
     const double f = 23.0, f0 = 50.0;
     auto Yabc = [](double F) {
         std::vector<std::vector<std::complex<double>>> Y(3, std::vector<std::complex<double>>(3, { 0.0, 0.0 }));
-        const double R[3] = { 1.0, 1.3, 0.7 }, L[3] = { 0.05, 0.08, 0.03 };
+        const std::array<double, 3> R = { 1.0, 1.3, 0.7 }, L = { 0.05, 0.08, 0.03 };
         for (int k = 0; k < 3; ++k)
-            Y[k][k] = 1.0 / std::complex<double>(R[k], 2.0 * M_PI * F * L[k]);
+            Y[k][k] = 1.0 / std::complex<double>(R.at(k), 2.0 * M_PI * F * L.at(k));
         Y[0][1] = Y[1][0] = 0.1 * Y[0][0];
         return Y;
     };
@@ -480,10 +482,10 @@ TEST_F(TestElement, ParkYeffOrderMatchesTruncatedHtm) {
     const double f = 23.0, f0 = 50.0;
     auto Yabc = [](double F) {
         Eigen::Matrix3cd Y = Eigen::Matrix3cd::Zero();
-        const double R[3] = { 1.0, 1.3, 0.7 }, L[3] = { 0.05, 0.08, 0.03 }, C[3] = { 2e-6, 1e-6, 3e-6 };
+        const std::array<double, 3> R = { 1.0, 1.3, 0.7 }, L = { 0.05, 0.08, 0.03 }, C = { 2e-6, 1e-6, 3e-6 };
         const cd s(0.0, 2.0 * M_PI * F);
         for (int k = 0; k < 3; ++k)
-            Y(k, k) = 1.0 / (R[k] + s * L[k]) + s * C[k];
+            Y(k, k) = 1.0 / (R.at(k) + s * L.at(k)) + s * C.at(k);
         Y(0, 1) = Y(1, 0) = 0.1 / (0.5 + s * 0.02);
         Y(1, 2) = Y(2, 1) = -s * 0.5e-6;
         return Y;
@@ -513,7 +515,8 @@ TEST_F(TestElement, ParkYeffOrderMatchesTruncatedHtm) {
         Sp += T * ep; Sm += T * em; Tp += Ti * ep; Tm += Ti * em;
     }
     for (int N = 1; N <= 6; ++N) {
-        const int nb = 2 * N + 1;
+        const Eigen::Index nb = 2 * N + 1;
+        const Eigen::Index n0 = 2 * static_cast<Eigen::Index>(N);   // first row of band 0
         Eigen::MatrixXcd H = Eigen::MatrixXcd::Zero(2 * nb, 2 * nb);
         for (int l = -N; l <= N; ++l) {
             const double wl = f + 2.0 * l * f0;
@@ -527,18 +530,20 @@ TEST_F(TestElement, ParkYeffOrderMatchesTruncatedHtm) {
             const auto A0 = apply_park_A0(vec(Yabc(f - f0)), vec(Yabc(f + f0)));
             for (int i = 0; i < 2; ++i)
                 for (int j = 0; j < 2; ++j)
-                    EXPECT_NEAR(std::abs(A0[i][j] - H(2 * N + i, 2 * N + j)), 0.0, 1e-12 * H.block(2 * N, 2 * N, 2, 2).norm());
+                    EXPECT_NEAR(std::abs(A0[i][j] - H(n0 + i, n0 + j)), 0.0, 1e-12 * H.block(n0, n0, 2, 2).norm());
         }
         std::vector<int> side;
         for (int r = 0; r < 2 * nb; ++r)
             if (r / 2 != N) side.push_back(r);
-        Eigen::MatrixXcd H00 = H.block(2 * N, 2 * N, 2, 2), H0s(2, side.size()), Hs0(side.size(), 2), Hss(side.size(), side.size());
-        for (size_t a = 0; a < side.size(); ++a) {
+        Eigen::MatrixXcd H00 = H.block(n0, n0, 2, 2), H0s(2, side.size()), Hs0(side.size(), 2), Hss(side.size(), side.size());
+        const auto ns = static_cast<Eigen::Index>(side.size());
+        for (Eigen::Index a = 0; a < ns; ++a) {
+            const int sa = side.at(static_cast<size_t>(a));
             for (int i = 0; i < 2; ++i) {
-                H0s(i, a) = H(2 * N + i, side[a]);
-                Hs0(a, i) = H(side[a], 2 * N + i);
+                H0s(i, a) = H(n0 + i, sa);
+                Hs0(a, i) = H(sa, n0 + i);
             }
-            for (size_t b = 0; b < side.size(); ++b) Hss(a, b) = H(side[a], side[b]);
+            for (Eigen::Index b = 0; b < ns; ++b) Hss(a, b) = H(sa, side.at(static_cast<size_t>(b)));
         }
         const Eigen::MatrixXcd ref = H00 - H0s * Hss.fullPivLu().solve(Hs0);
         std::vector<std::vector<std::vector<cd>>> st;
@@ -557,16 +562,16 @@ TEST_F(TestElement, ParkYclosedOrder) {
     const double f = 23.0, f0 = 50.0;
     auto Yabc = [](double F) {
         std::vector<std::vector<cd>> Y(3, std::vector<cd>(3, { 0.0, 0.0 }));
-        const double R[3] = { 1.0, 1.3, 0.7 }, L[3] = { 0.05, 0.08, 0.03 };
+        const std::array<double, 3> R = { 1.0, 1.3, 0.7 }, L = { 0.05, 0.08, 0.03 };
         for (int k = 0; k < 3; ++k)
-            Y[k][k] = 1.0 / cd(R[k], 2.0 * M_PI * F * L[k]);
+            Y[k][k] = 1.0 / cd(R.at(k), 2.0 * M_PI * F * L.at(k));
         Y[0][1] = Y[1][0] = 0.1 * Y[0][0];
         return Y;
     };
     auto mat = [](const std::vector<std::vector<cd>>& v) {
         Eigen::MatrixXcd M(v.size(), v.size());
         for (size_t i = 0; i < v.size(); ++i)
-            for (size_t j = 0; j < v.size(); ++j) M(i, j) = v[i][j];
+            for (size_t j = 0; j < v.size(); ++j) M(static_cast<Eigen::Index>(i), static_cast<Eigen::Index>(j)) = v[i][j];
         return M;
     };
     auto vec = [](const Eigen::MatrixXcd& M) {
@@ -578,17 +583,18 @@ TEST_F(TestElement, ParkYclosedOrder) {
     for (int N = 1; N <= 3; ++N) {
         std::vector<std::vector<std::vector<cd>>> st;
         for (int j = -N; j <= N + 1; ++j) st.push_back(Yabc(f + (2.0 * j - 1.0) * f0));
-        const int nb = 2 * N + 1;
+        const Eigen::Index nb = 2 * N + 1;
+        const Eigen::Index n0 = 2 * static_cast<Eigen::Index>(N);   // first row of band 0
         const Eigen::MatrixXcd A0 = mat(apply_park_A0(Yabc(f - f0), Yabc(f + f0)));
         const Eigen::MatrixXcd G = mat(park_lifted_grid(st, N));
         ASSERT_EQ(G.rows(), 2 * nb);
-        EXPECT_LT((G.block(2 * N, 2 * N, 2, 2) - A0).norm(), 1e-14 * A0.norm());
+        EXPECT_LT((G.block(n0, n0, 2, 2) - A0).norm(), 1e-14 * A0.norm());
 
         Eigen::MatrixXcd H = Eigen::MatrixXcd::Zero(2 * nb, 2 * nb);
         const Eigen::MatrixXcd yeff = mat(apply_park_Yeff_order(st, N));
         EXPECT_LT((mat(apply_park_Yclosed_order(st, N, vec(H))) - yeff).norm(), 1e-12 * yeff.norm()) << "order " << N;
 
-        for (int k = 0; k < nb; ++k)
+        for (Eigen::Index k = 0; k < nb; ++k)
             if (k != N) H.block(2 * k, 2 * k, 2, 2) = 1e9 * Eigen::Matrix2cd::Identity();
         EXPECT_LT((mat(apply_park_Yclosed_order(st, N, vec(H))) - A0).norm(), 1e-6 * A0.norm()) << "order " << N;
     }
@@ -622,10 +628,10 @@ TEST_F(TestElement, ParkYclosedOrder) {
         };
         std::vector<std::vector<std::vector<cd>>> st;
         for (int j = -N; j <= N + 1; ++j) st.push_back(Ybal(f + (2.0 * j - 1.0) * f0));
-        const int nb = 2 * N + 1;
+        const Eigen::Index nb = 2 * N + 1;
         const Eigen::MatrixXcd A0 = mat(apply_park_A0(Ybal(f - f0), Ybal(f + f0)));
         Eigen::MatrixXcd H = Eigen::MatrixXcd::Zero(2 * nb, 2 * nb);
-        for (int k = 0; k < nb; ++k) H.block(2 * k, 2 * k, 2, 2) << cd(0.3, 0.1 * k), cd(-0.05, 0.2), cd(0.07, -0.1), cd(0.25, 0.3);
+        for (Eigen::Index k = 0; k < nb; ++k) H.block(2 * k, 2 * k, 2, 2) << cd(0.3, 0.1 * static_cast<double>(k)), cd(-0.05, 0.2), cd(0.07, -0.1), cd(0.25, 0.3);
         EXPECT_LT((mat(apply_park_Yclosed_order(st, N, vec(H))) - A0).norm(), 1e-12 * A0.norm()) << "order " << N;
     }
 }

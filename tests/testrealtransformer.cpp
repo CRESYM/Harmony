@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <array>
 
 #include "Elements/Transformer/Transformer_real.h"
 #include "Elements/Transformer/Transformer_Y_Y_real.h"
@@ -438,7 +439,7 @@ TEST_F(TestTransformerReal, PowerFlowBranchSameForAllConnections) {
 	TransformerYDelta_real yd("Tyd", "AC1", 3, p.values());
 	TransformerDeltaY_real dy("Tdy", "AC1", 3, p.values());
 	TransformerDeltaDelta_real dd("Tdd", "AC1", 3, p.values());
-	std::map<std::string, double> b[4];
+	std::array<std::map<std::string, double>, 4> b;
 	yy.computePowerFlow(b[0], global);
 	yd.computePowerFlow(b[1], global);
 	dy.computePowerFlow(b[2], global);
@@ -446,10 +447,10 @@ TEST_F(TestTransformerReal, PowerFlowBranchSameForAllConnections) {
 	// series impedance referred to the secondary: (Zp / a^2 + Zs) / Zbase
 	const std::complex<double> zs = (std::complex<double>(p.Rp, 2.0 * M_PI * 50.0 * p.Lp) / (p.a * p.a)
 		+ std::complex<double>(p.Rs, 2.0 * M_PI * 50.0 * p.Ls)) / 1190.25;
-	for (int k = 0; k < 4; ++k) {
-		EXPECT_NEAR(b[k].at("r"), zs.real(), 1e-9 * std::abs(zs)) << k;
-		EXPECT_NEAR(b[k].at("x"), zs.imag(), 1e-9 * std::abs(zs)) << k;
-		EXPECT_NEAR(b[k].at("tap"), p.a, 1e-9) << k;
+	for (size_t k = 0; k < b.size(); ++k) {
+		EXPECT_NEAR(b.at(k).at("r"), zs.real(), 1e-9 * std::abs(zs)) << k;
+		EXPECT_NEAR(b.at(k).at("x"), zs.imag(), 1e-9 * std::abs(zs)) << k;
+		EXPECT_NEAR(b.at(k).at("tap"), p.a, 1e-9) << k;
 	}
 	EXPECT_NEAR(b[0].at("shift"), 0.0, 1e-9);
 	EXPECT_NEAR(b[1].at("shift"), M_PI / 6.0, 1e-9);

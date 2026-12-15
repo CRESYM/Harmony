@@ -4,6 +4,7 @@
 #include <Eigen/Dense>
 #include <complex>
 #include <map>
+#include <memory>
 #include <vector>
 
 #include "Solver/State_Space_Model/State_Space_Model.h"
@@ -19,7 +20,10 @@ using cd = std::complex<double>;
 const double kTwoPi = 6.283185307179586;
 
 // 100 km: R' = 30 mOhm/km, L' = 1 mH/km, C' = 12 nF/km
-const std::vector<double> kLine = { 3e-5, 1e-6, 0.0, 1.2e-11, 1e5 };
+const std::vector<double>& kLine() {
+	static const std::vector<double> line = { 3e-5, 1e-6, 0.0, 1.2e-11, 1e5 };
+	return line;
+}
 const double kR = 3.0, kL = 0.1, kC = 1.2e-6;
 
 // V(out)/V(source), phase a, of a state-space model at s = j 2 pi f
@@ -33,7 +37,7 @@ cd transfer(StateSpaceModel& m, double f) {
 }  // namespace
 
 TEST(PiLine, AdmittanceIsTheNominalPiSection) {
-	PiLine pi("PI", "AC1", 3, kLine);
+	PiLine pi("PI", "AC1", 3, kLine());
 	for (double f : { 50.0, 500.0, 5000.0 }) {
 		const cd s(0.0, kTwoPi * f);
 		const cd yser = 1.0 / (kR + s * kL), yend = s * kC / 2.0;
@@ -52,7 +56,7 @@ TEST(PiLine, AdmittanceIsTheNominalPiSection) {
 
 TEST(PiLine, OpfBranchHasTheChargingOfTheElement) {
 	// r, x, b in per unit from the element itself: b = omega C Zbase, no OPF data needed
-	PiLine pi("PI", "AC1", 3, kLine);
+	PiLine pi("PI", "AC1", 3, kLine());
 	const double w = kTwoPi * 50.0, zb = 400.0 * 400.0 / 100.0;
 	std::map<std::string, double> br, g{ {"ACZbase", zb}, {"omega", w} };
 	pi.computePowerFlow(br, g);
@@ -87,15 +91,16 @@ TEST(PiLine, StateSpaceMatchesTheFrequencyDomain) {
 	Bus* b3 = new Bus("3", "AC1", 3);
 	for (Bus* b : { gnd, b1, b2, b3 }) net.addBus(b->getBusName(), b);
 	const double Rs = 5.0, RL = 400.0;
-	auto connect = [&](Element* e, Bus* a, Bus* b) {
-		net.addElement(e);
+	auto connect = [&](std::unique_ptr<Element> elem, Bus* a, Bus* b) {
+		Element* e = elem.get();
+		net.addElement(e->getElementSymbol(), std::move(elem));
 		net.connectElementToBus(e, 1, a);
 		net.connectElementToBus(e, 2, b);
 	};
-	connect(new AC_source("V", "AC1", 3, 345e3, 0.0), b1, gnd);
-	connect(new Resistor("Rs", "AC1", 3, { Rs }), b1, b2);
-	connect(new PiLine("PI", "AC1", 3, kLine), b2, b3);
-	connect(new Resistor("RL", "AC1", 3, { RL }), b3, gnd);
+	connect(std::make_unique<AC_source>("V", "AC1", 3, 345e3, 0.0), b1, gnd);
+	connect(std::make_unique<Resistor>("Rs", "AC1", 3, std::vector<double>{ Rs }), b1, b2);
+	connect(std::make_unique<PiLine>("PI", "AC1", 3, kLine()), b2, b3);
+	connect(std::make_unique<Resistor>("RL", "AC1", 3, std::vector<double>{ RL }), b3, gnd);
 
 	StateSpaceModel m;
 	m.formState(&net, { b3 });
@@ -121,17 +126,18 @@ TEST(PiLine, EndCapacitorsOfOneBusShareOneState) {
 	Bus* b4 = new Bus("4", "AC1", 3);
 	for (Bus* b : { gnd, b1, b2, b3, b4 }) net.addBus(b->getBusName(), b);
 	const double Rs = 5.0, RL = 400.0, Cx = 2e-6;
-	auto connect = [&](Element* e, Bus* a, Bus* b) {
-		net.addElement(e);
+	auto connect = [&](std::unique_ptr<Element> elem, Bus* a, Bus* b) {
+		Element* e = elem.get();
+		net.addElement(e->getElementSymbol(), std::move(elem));
 		net.connectElementToBus(e, 1, a);
 		net.connectElementToBus(e, 2, b);
 	};
-	connect(new AC_source("V", "AC1", 3, 345e3, 0.0), b1, gnd);
-	connect(new Resistor("Rs", "AC1", 3, { Rs }), b1, b2);
-	connect(new PiLine("PIA", "AC1", 3, kLine), b2, b3);
-	connect(new PiLine("PIB", "AC1", 3, kLine), b3, b4);
-	connect(new Capacitor("Cx", "AC1", 3, { Cx }), b4, gnd);
-	connect(new Resistor("RL", "AC1", 3, { RL }), b4, gnd);
+	connect(std::make_unique<AC_source>("V", "AC1", 3, 345e3, 0.0), b1, gnd);
+	connect(std::make_unique<Resistor>("Rs", "AC1", 3, std::vector<double>{ Rs }), b1, b2);
+	connect(std::make_unique<PiLine>("PIA", "AC1", 3, kLine()), b2, b3);
+	connect(std::make_unique<PiLine>("PIB", "AC1", 3, kLine()), b3, b4);
+	connect(std::make_unique<Capacitor>("Cx", "AC1", 3, std::vector<double>{ Cx }), b4, gnd);
+	connect(std::make_unique<Resistor>("RL", "AC1", 3, std::vector<double>{ RL }), b4, gnd);
 
 	StateSpaceModel m;
 	m.formState(&net, { b4 });

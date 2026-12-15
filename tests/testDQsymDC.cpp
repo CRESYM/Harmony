@@ -24,12 +24,14 @@ namespace {
 struct DcNet {
 	std::unique_ptr<Network> net = std::make_unique<Network>();
 	Bus* add(const std::string& id, const std::string& loc, int pins) {
-		Bus* b = new Bus(id, loc, pins);
-		net->addBus(b);
-		return b;
+		auto bus = std::make_unique<Bus>(id, loc, pins);
+		Bus* view = bus.get();
+		net->addBus(view->getBusName(), std::move(bus));
+		return view;
 	}
-	void connect(Element* e, Bus* b1, Bus* b2) {
-		net->addElement(e);
+	void connect(std::unique_ptr<Element> elem, Bus* b1, Bus* b2) {
+		Element* e = elem.get();
+		net->addElement(e->getElementSymbol(), std::move(elem));
 		net->connectElementToBus(e, 1, b1);
 		if (b2) net->connectElementToBus(e, 2, b2);
 	}
@@ -62,9 +64,9 @@ TEST(DQsymDC, RlStepMatchesAnalytic) {
 	Bus* gnd = n.add("gnd", "GND", 1);
 	Bus* b1 = n.add("DC1", "DC1", 2);
 	Bus* b2 = n.add("DC2", "DC1", 2);
-	n.connect(new DC_source("Vs", "DC1", 2, std::vector<double>{ 200.0, -200.0 }, 0.0), b1, gnd);
-	n.connect(new Resistor("R", "DC1", 2, { 10.0, 10.0 }), b1, b2);
-	n.connect(new Inductor("L", "DC1", 2, { 0.1, 0.1 }), b2, gnd);
+	n.connect(std::make_unique<DC_source>("Vs", "DC1", 2, std::vector<double>{ 200.0, -200.0 }, 0.0), b1, gnd);
+	n.connect(std::make_unique<Resistor>("R", "DC1", 2, std::vector<double>{ 10.0, 10.0 }), b1, b2);
+	n.connect(std::make_unique<Inductor>("L", "DC1", 2, std::vector<double>{ 0.1, 0.1 }), b2, gnd);
 
 	StateSpaceModel ssm;
 	ssm.formState(n.net.get(), { b2 }, SSMMode::DQsym);
@@ -91,9 +93,9 @@ TEST(DQsymDC, DcLineSettlesAtResistiveCurrent) {
 	Bus* gnd = n.add("gnd", "GND", 1);
 	Bus* b1 = n.add("DC1", "DC1", 2);
 	Bus* b2 = n.add("DC2", "DC1", 2);
-	n.connect(new DC_source("Vs", "DC1", 2, std::vector<double>{ 200.0, -200.0 }, 0.0), b1, gnd);
-	n.connect(new TransmissionLine("TL", "DC1", 2, { 3e-5, 1e-6, 0.0, 1.2e-11, 1e5 }), b1, b2);
-	n.connect(new Load("Ld", "DC1", 2, { 50.0, 0.05, 0.0 }), b2, nullptr);
+	n.connect(std::make_unique<DC_source>("Vs", "DC1", 2, std::vector<double>{ 200.0, -200.0 }, 0.0), b1, gnd);
+	n.connect(std::make_unique<TransmissionLine>("TL", "DC1", 2, std::vector<double>{ 3e-5, 1e-6, 0.0, 1.2e-11, 1e5 }), b1, b2);
+	n.connect(std::make_unique<Load>("Ld", "DC1", 2, std::vector<double>{ 50.0, 0.05, 0.0 }), b2, nullptr);
 	const DQsymResult r = runDq(*n.net, { b2 }, 1e-5, 0.1);
 	ASSERT_FALSE(r.DSSabcHist.empty());
 	const double i_end = std::abs(r.DSSabcHist[0](r.DSSabcHist[0].rows() - 1, 0));
@@ -105,8 +107,8 @@ TEST(DQsymDC, AcNetworkUnchanged) {
 	DcNet n;
 	Bus* gnd = n.add("gnd", "GND", 1);
 	Bus* b1 = n.add("B1", "AC1", 3);
-	n.connect(new AC_source("Vs", "AC1", 3, 1000.0, 0.0), b1, gnd);
-	n.connect(new Load("Ld", "AC1", 3, { 50.0, 0.05, 0.0 }), b1, nullptr);
+	n.connect(std::make_unique<AC_source>("Vs", "AC1", 3, 1000.0, 0.0), b1, gnd);
+	n.connect(std::make_unique<Load>("Ld", "AC1", 3, std::vector<double>{ 50.0, 0.05, 0.0 }), b1, nullptr);
 	StateSpaceModel ssm;
 	ssm.formState(n.net.get(), { b1 }, SSMMode::DQsym);
 	EXPECT_EQ(ssm.numberOfScalarStates(), 0);
@@ -157,9 +159,9 @@ TEST(DQsymDC, ResumeFromStoredStateContinuesTheRun) {
 	Bus* gnd = n.add("gnd", "GND", 1);
 	Bus* b1 = n.add("B1", "AC1", 3);
 	Bus* b2 = n.add("B2", "AC1", 3);
-	n.connect(new AC_source("Vs", "AC1", 3, 1000.0, 0.0), b1, gnd);
-	n.connect(new Resistor("R", "AC1", 3, { 10.0, 10.0, 10.0 }), b1, b2);
-	n.connect(new Inductor("L", "AC1", 3, { 0.05, 0.05, 0.05 }), b2, gnd);
+	n.connect(std::make_unique<AC_source>("Vs", "AC1", 3, 1000.0, 0.0), b1, gnd);
+	n.connect(std::make_unique<Resistor>("R", "AC1", 3, std::vector<double>{ 10.0, 10.0, 10.0 }), b1, b2);
+	n.connect(std::make_unique<Inductor>("L", "AC1", 3, std::vector<double>{ 0.05, 0.05, 0.05 }), b2, gnd);
 	const double dt = 2e-5;
 	const DQsymResult full = runDq(*n.net, { b2 }, dt, 0.02);   // zero start, L/R = 5 ms: still in the transient
 	const int k = 250;                                          // t = 5 ms
@@ -196,9 +198,9 @@ TEST(DQsymDC, NamedSignalsFileWithoutHistory) {
 	Bus* gnd = n.add("gnd", "GND", 1);
 	Bus* b1 = n.add("DC1", "DC1", 2);
 	Bus* b2 = n.add("DC2", "DC1", 2);
-	n.connect(new DC_source("Vs", "DC1", 2, std::vector<double>{ 200.0, -200.0 }, 0.0), b1, gnd);
-	n.connect(new TransmissionLine("TL", "DC1", 2, { 3e-5, 1e-6, 0.0, 1.2e-11, 1e5 }), b1, b2);
-	n.connect(new Load("Ld", "DC1", 2, { 50.0, 0.05, 0.0 }), b2, nullptr);
+	n.connect(std::make_unique<DC_source>("Vs", "DC1", 2, std::vector<double>{ 200.0, -200.0 }, 0.0), b1, gnd);
+	n.connect(std::make_unique<TransmissionLine>("TL", "DC1", 2, std::vector<double>{ 3e-5, 1e-6, 0.0, 1.2e-11, 1e5 }), b1, b2);
+	n.connect(std::make_unique<Load>("Ld", "DC1", 2, std::vector<double>{ 50.0, 0.05, 0.0 }), b2, nullptr);
 	const std::string file = (std::filesystem::temp_directory_path() / "harmony_test_signals" / "dc_signals.csv").string();
 	auto run = [&](bool history) {
 		DQsym dq;

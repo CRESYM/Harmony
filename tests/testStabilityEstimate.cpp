@@ -510,7 +510,7 @@ TEST_F(TestStabilityEstimate, AcBlockYeffDiffersFromA0WhenUnbalanced) {
 // A0(w -+ 2 w0) that comes from Y(w -+ w0)); a 1-pin AC element maps to the balanced three-phase dq admittance.
 TEST_F(TestStabilityEstimate, ParkYeffSidebandsCancelAndOnePinIsBalanced) {
     using cd = std::complex<double>;
-    std::srand(7);
+    std::srand(7);   // NOLINT(bugprone-random-generator-seed): fixed seed, the test must be reproducible
     auto randY = [](int n, bool reciprocal) {
         MatrixXcd M = MatrixXcd::Random(n, n);
         if (reciprocal) M = (M + M.transpose()).eval();

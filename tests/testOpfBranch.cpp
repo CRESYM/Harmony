@@ -28,7 +28,8 @@ std::vector<std::vector<cd>> piTwoPort(const Mat& Z, const Mat& Ysh) {
 	const Mat Yser = Z.inverse();
 	Mat Y(2 * p, 2 * p);
 	Y << Yser + Ysh / 2.0, -Yser, -Yser, Yser + Ysh / 2.0;
-	std::vector<std::vector<cd>> out(2 * p, std::vector<cd>(2 * p));
+	const size_t n = 2 * static_cast<size_t>(p);
+	std::vector<std::vector<cd>> out(n, std::vector<cd>(n));
 	for (int r = 0; r < 2 * p; ++r)
 		for (int c = 0; c < 2 * p; ++c) out[r][c] = Y(r, c);
 	return out;

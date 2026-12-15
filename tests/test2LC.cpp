@@ -152,7 +152,7 @@ TEST(TwoLC, LclEquilibriumDeliversTheTerminalPower) {
     const Eigen::VectorXd x = c.getEquilibriumState();
     const Eigen::Vector3d u(1400.0, 494.77929118486276, 0.0);
     EXPECT_LT(c.computeStateDerivatives(x, u).norm(), 1e-6);
-    double id, iq, isz;
+    double id = 0.0, iq = 0.0, isz = 0.0;
     c.equilibriumCurrents(id, iq, isz);
     EXPECT_NEAR(1.5 * 494.77929118486276 * id, 249999.65, 1e-3);
     EXPECT_NEAR(1.5 * 494.77929118486276 * iq, -27765.28, 1e-3);
@@ -169,7 +169,7 @@ TEST(TwoLC, DampingBranchAddsItsAdmittance) {
     a.computeABCD();
     const Eigen::VectorXd x = a.getEquilibriumState();
     const int n = static_cast<int>(x.size());
-    double id, iq, isz;
+    double id = 0.0, iq = 0.0, isz = 0.0;
     a.equilibriumCurrents(id, iq, isz);
     // the same current out of L_f2 without the damping branch: terminal current + steady damping current
     const double vt = 494.77929118486276;
@@ -279,7 +279,7 @@ TEST(TwoLC, VoltageSourceGfmHoldsTheOperatingPoint) {
         const Eigen::VectorXd x = c.getEquilibriumState();
         const Eigen::Vector3d u(1400.0, 494.77929118486276, 0.0);
         EXPECT_LT(c.computeStateDerivatives(x, u).norm(), 1e-6) << "type " << type;
-        double id, iq, isz;
+        double id = 0.0, iq = 0.0, isz = 0.0;
         c.equilibriumCurrents(id, iq, isz);
         EXPECT_NEAR(1.5 * 494.77929118486276 * id, 249999.62, 1e-2) << "type " << type;
         c.computeABCD();
@@ -340,7 +340,7 @@ TEST(TwoLC, FrequencyDroopOffsetKeepsTheOperatingPoint) {
     a.solveEquilibrium(); a.computeABCD();
     ASSERT_NO_THROW(b.solveEquilibrium());
     b.computeABCD();
-    double id, iq, isz;
+    double id = 0.0, iq = 0.0, isz = 0.0;
     b.equilibriumCurrents(id, iq, isz);
     EXPECT_NEAR(1.5 * vt * id, 249999.65, 1e-3);
     for (double f : { 1.0, 60.0, 700.0 })
@@ -419,7 +419,7 @@ TEST(TwoLC, ControllerReferenceBoundsAndCurrentLoopChannels) {
 TEST(TwoLC, EquilibriumCurrentsDoNotDependOnLaterEvaluations) {
     TwoLC c = make(false);
     c.solveEquilibrium();
-    double id0, iq0, isz0, id1, iq1, isz1;
+    double id0 = 0.0, iq0 = 0.0, isz0 = 0.0, id1 = 0.0, iq1 = 0.0, isz1 = 0.0;
     c.equilibriumCurrents(id0, iq0, isz0);
     c.computeABCD();   // evaluates at perturbed points
     Eigen::VectorXd x = c.getEquilibriumState();

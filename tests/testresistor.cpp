@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <memory>
 #include "Elements/Impedance/Resistor.h"
 #include "network/Bus.h"
 #include "core/Constants.h"
@@ -81,8 +82,10 @@ TEST_F(TestResistor, PowerFlowUsesPositiveSequence) {
     EXPECT_NEAR(rowDc.at("r"), 2.0 / 4.0, 1e-12);   // series: mean(R), the builder doubles it to R+ + R-
 
     // DC shunt to ground with unequal poles: mean of the pole conductances, 1 / mean(1/R) = 1.5 ohm
-    Bus* b = new Bus("b", "DC1", 2);
-    Bus* gnd = new Bus("gnd", "GND", 1);
+    const auto bOwned = std::make_unique<Bus>("b", "DC1", 2);
+    const auto gndOwned = std::make_unique<Bus>("gnd", "GND", 1);
+    Bus* b = bOwned.get();
+    Bus* gnd = gndOwned.get();
     {
         Resistor Rsh("Rsh", "DC1", 2, { 1.0, 3.0 });
         Rsh.attachBus(b, 1);
@@ -98,7 +101,5 @@ TEST_F(TestResistor, PowerFlowUsesPositiveSequence) {
         Req.computePowerFlow(rowEq, g);
         EXPECT_NEAR(rowEq.at("r"), 2.0 / 4.0, 1e-12);
     }
-    delete b;
-    delete gnd;
 }
 

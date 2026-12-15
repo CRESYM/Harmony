@@ -6,6 +6,8 @@
  */
 #include <gtest/gtest.h>
 
+#include <array>
+
 #include "core/Include_components.h"
 #include "ui/cli.h"
 #include "json/simulation_builder.h"
@@ -114,9 +116,10 @@ TEST(Generator, DqsymSmibOscillationMatchesLinearizedModel) {
 	std::getline(in, line);
 	std::vector<double> t, P;
 	while (std::getline(in, line)) {
-		double v[7]; char c;
+		std::array<double, 7> v{};
+		char c = 0;
 		std::istringstream ss(line);
-		for (int k = 0; k < 7; ++k) { ss >> v[k]; if (k < 6) ss >> c; }
+		for (size_t k = 0; k < v.size(); ++k) { ss >> v.at(k); if (k + 1 < v.size()) ss >> c; }
 		t.push_back(v[0]); P.push_back(v[5]);
 	}
 	ASSERT_GT(t.size(), 1000u);

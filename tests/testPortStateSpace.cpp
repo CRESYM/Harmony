@@ -56,10 +56,10 @@ TEST(PortStateSpace, LoadVariants) {
 TEST(PortStateSpace, ClassicTransformers) {
     const std::vector<double> v = { 0.5, 0.2, 0.05, 0.02, 0.06 };   // Rp, Lp, Rs, Ls, M
     std::vector<std::unique_ptr<Element>> t;
-    t.emplace_back(new TransformerYY("Tyy", "AC1", 3, v));
-    t.emplace_back(new TransformerYDelta("Tyd", "AC1", 3, v));
-    t.emplace_back(new TransformerDeltaY("Tdy", "AC1", 3, v));
-    t.emplace_back(new TransformerDeltaDelta("Tdd", "AC1", 3, v));
+    t.emplace_back(std::make_unique<TransformerYY>("Tyy", "AC1", 3, v));
+    t.emplace_back(std::make_unique<TransformerYDelta>("Tyd", "AC1", 3, v));
+    t.emplace_back(std::make_unique<TransformerDeltaY>("Tdy", "AC1", 3, v));
+    t.emplace_back(std::make_unique<TransformerDeltaDelta>("Tdd", "AC1", 3, v));
     for (auto& e : t) {
         EXPECT_LT(maxRelError(*e), 1e-9) << e->getElementSymbol();
         EXPECT_EQ(e->getNumberOfPlantStates(), 6);
@@ -70,14 +70,14 @@ TEST(PortStateSpace, RealTransformers) {
     const std::vector<double> v6 = { 0.4, 0.03, 0.01, 1e-3, 5.0, 0.0 };                  // Rp, Lp, Rs, Ls, a, phi
     const std::vector<double> v8 = { 0.4, 0.03, 0.01, 1e-3, 2000.0, 8.0, 5.0, 0.0 };     // + Rm, Lm
     std::vector<std::unique_ptr<Element>> t;
-    t.emplace_back(new TransformerYY_real("Ryy6", "AC1", 3, v6));
-    t.emplace_back(new TransformerYDelta_real("Ryd6", "AC1", 3, v6));
-    t.emplace_back(new TransformerDeltaY_real("Rdy6", "AC1", 3, v6));
-    t.emplace_back(new TransformerDeltaDelta_real("Rdd6", "AC1", 3, v6));
-    t.emplace_back(new TransformerYY_real("Ryy8", "AC1", 3, v8));
-    t.emplace_back(new TransformerYDelta_real("Ryd8", "AC1", 3, v8));
-    t.emplace_back(new TransformerDeltaY_real("Rdy8", "AC1", 3, v8));
-    t.emplace_back(new TransformerDeltaDelta_real("Rdd8", "AC1", 3, v8));
+    t.emplace_back(std::make_unique<TransformerYY_real>("Ryy6", "AC1", 3, v6));
+    t.emplace_back(std::make_unique<TransformerYDelta_real>("Ryd6", "AC1", 3, v6));
+    t.emplace_back(std::make_unique<TransformerDeltaY_real>("Rdy6", "AC1", 3, v6));
+    t.emplace_back(std::make_unique<TransformerDeltaDelta_real>("Rdd6", "AC1", 3, v6));
+    t.emplace_back(std::make_unique<TransformerYY_real>("Ryy8", "AC1", 3, v8));
+    t.emplace_back(std::make_unique<TransformerYDelta_real>("Ryd8", "AC1", 3, v8));
+    t.emplace_back(std::make_unique<TransformerDeltaY_real>("Rdy8", "AC1", 3, v8));
+    t.emplace_back(std::make_unique<TransformerDeltaDelta_real>("Rdd8", "AC1", 3, v8));
     for (auto& e : t)
         EXPECT_LT(maxRelError(*e), 1e-9) << e->getElementSymbol();
 }
@@ -89,14 +89,14 @@ TEST(PortStateSpace, PhaseShiftingTransformers) {
         const std::vector<double> v6 = { 0.4, 0.03, 0.01, 1e-3, 5.0, phi };
         const std::vector<double> v8 = { 0.4, 0.03, 0.01, 1e-3, 2000.0, 8.0, 5.0, phi };
         std::vector<std::unique_ptr<Element>> t;
-        t.emplace_back(new TransformerYY_real("Syy6", "AC1", 3, v6));
-        t.emplace_back(new TransformerYDelta_real("Syd6", "AC1", 3, v6));
-        t.emplace_back(new TransformerDeltaY_real("Sdy6", "AC1", 3, v6));
-        t.emplace_back(new TransformerDeltaDelta_real("Sdd6", "AC1", 3, v6));
-        t.emplace_back(new TransformerYY_real("Syy8", "AC1", 3, v8));
-        t.emplace_back(new TransformerYDelta_real("Syd8", "AC1", 3, v8));
-        t.emplace_back(new TransformerDeltaY_real("Sdy8", "AC1", 3, v8));
-        t.emplace_back(new TransformerDeltaDelta_real("Sdd8", "AC1", 3, v8));
+        t.emplace_back(std::make_unique<TransformerYY_real>("Syy6", "AC1", 3, v6));
+        t.emplace_back(std::make_unique<TransformerYDelta_real>("Syd6", "AC1", 3, v6));
+        t.emplace_back(std::make_unique<TransformerDeltaY_real>("Sdy6", "AC1", 3, v6));
+        t.emplace_back(std::make_unique<TransformerDeltaDelta_real>("Sdd6", "AC1", 3, v6));
+        t.emplace_back(std::make_unique<TransformerYY_real>("Syy8", "AC1", 3, v8));
+        t.emplace_back(std::make_unique<TransformerYDelta_real>("Syd8", "AC1", 3, v8));
+        t.emplace_back(std::make_unique<TransformerDeltaY_real>("Sdy8", "AC1", 3, v8));
+        t.emplace_back(std::make_unique<TransformerDeltaDelta_real>("Sdd8", "AC1", 3, v8));
         for (auto& e : t)
             EXPECT_LT(maxRelError(*e), 1e-9) << e->getElementSymbol() << " phi " << phi;
     }
