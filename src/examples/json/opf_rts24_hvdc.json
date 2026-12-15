@@ -1,0 +1,20 @@
+{
+  "simulation": {
+    "title": "opf_rts24_hvdc",
+    "description": "JSON equivalent of example_OPF_rts24_hvdc: RTS-24 with an HVDC overlay (CSV cases).",
+    "output_directory": "./files"
+  },
+  "buses": [],
+  "components": [],
+  "computations": [
+    {
+      "type": "opf",
+      "case_name": "rts24hvdc",
+      "dc_case_name": "rts24hvdc",
+      "vsc_control": false,
+      "write_txt": false,
+      "plot_result": true,
+      "print_info": false
+    }
+  ]
+}

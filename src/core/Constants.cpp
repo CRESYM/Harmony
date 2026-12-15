@@ -4,3 +4,7 @@
  */
 #include "Constants.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+

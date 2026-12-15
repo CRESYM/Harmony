@@ -1,0 +1,600 @@
+{
+ "simulation": {
+  "title": "link_startup",
+  "description": "CIGRE B4 point-to-point link: cold start as in the PSCAD model: arm capacitor sums pre-charged to 400 kV, sources and arm voltages ramped over 0.05 s, controllers from zero, V_dc reference of A1 from 0 through 10 ms, P reference of C1 at 800 MW/s, P set-points limited to 1.2 pu, DC-voltage limiter of C1 (gain 14 outside 0.95-1.05 pu). The PLLs are not held: what the PSCAD PLL outputs before its release time is not visible offline.",
+  "output_directory": "./files",
+  "omega": 314.1592653589793
+ },
+ "buses": [
+  {
+   "id": "gnd",
+   "location": "GND",
+   "pins": 1
+  },
+  {
+   "id": "AC1G",
+   "location": "AC1",
+   "pins": 3
+  },
+  {
+   "id": "AC1C",
+   "location": "AC1",
+   "pins": 3
+  },
+  {
+   "id": "AC2G",
+   "location": "AC2",
+   "pins": 3
+  },
+  {
+   "id": "AC2C",
+   "location": "AC2",
+   "pins": 3
+  },
+  {
+   "id": "DC1",
+   "location": "DC1",
+   "pins": 2
+  },
+  {
+   "id": "DC2",
+   "location": "DC1",
+   "pins": 2
+  },
+  {
+   "id": "AC1M",
+   "location": "AC1",
+   "pins": 3
+  },
+  {
+   "id": "AC2M",
+   "location": "AC2",
+   "pins": 3
+  }
+ ],
+ "components": [
+  {
+   "id": "G1",
+   "location": "AC1",
+   "type": "ac_source",
+   "pins": 3,
+   "voltage": 179.12408758606887,
+   "values": [
+    0.001
+   ],
+   "connected_buses": [
+    {
+     "bus_id": "AC1G",
+     "terminal": 1
+    },
+    {
+     "bus_id": "gnd",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "angle": -25.0
+  },
+  {
+   "id": "Z1s",
+   "location": "AC1",
+   "type": "impedance",
+   "pins": 3,
+   "complex": [
+    1.1295731272294887,
+    10.89
+   ],
+   "connected_buses": [
+    {
+     "bus_id": "AC1G",
+     "terminal": 1
+    },
+    {
+     "bus_id": "AC1M",
+     "terminal": 2
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "Z1L",
+   "location": "AC1",
+   "type": "impedance",
+   "pins": 3,
+   "complex": [
+    0.0,
+    12.656023674628084
+   ],
+   "connected_buses": [
+    {
+     "bus_id": "AC1M",
+     "terminal": 1
+    },
+    {
+     "bus_id": "AC1C",
+     "terminal": 2
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "Z1R",
+   "location": "AC1",
+   "type": "impedance",
+   "pins": 3,
+   "complex": [
+    2302.021403091557,
+    0.0003141592653589793
+   ],
+   "connected_buses": [
+    {
+     "bus_id": "AC1M",
+     "terminal": 1
+    },
+    {
+     "bus_id": "AC1C",
+     "terminal": 2
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "C1",
+   "location": "AC1_DC1",
+   "type": "mmc",
+   "converter": {
+    "omega_0": 314.1592653589793,
+    "P_nom": -639984908.17,
+    "Q_nom": -25613.98,
+    "theta_nom": 0.0,
+    "V_ac": 165422.6187640554,
+    "P_dc": -639984908.17,
+    "V_dc": 410743.08,
+    "L_arm": 0.029,
+    "R_arm": 0.2722,
+    "C_arm": 0.01,
+    "N_sm": 200,
+    "L_reactor": 0.0,
+    "R_reactor": 0.0,
+    "t_delay": 1e-05
+   },
+   "controllers": {
+    "pll": {
+     "kp": 0.001813536759612627,
+     "ki": 0.0012090245064084182,
+     "ref": 0
+    },
+    "active_power": {
+     "kp": 0.0,
+     "ki": 0.0001224744871391589,
+     "ref": 0.0
+    },
+    "reactive_power": {
+     "kp": 0.0,
+     "ki": 0.0001224744871391589,
+     "ref": -0.0
+    },
+    "occ": {
+     "kp": 29.04,
+     "ki": 9029.850746268656,
+     "ref": [
+      0.0,
+      0.0
+     ]
+    },
+    "ccc": {
+     "kp": 76.21,
+     "ki": 9526.0,
+     "ref": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "filters": {
+    "ac_voltage_dq": {
+     "T": 0.0909
+    },
+    "active_power": {
+     "zeta": 0.7,
+     "omega_n": 100.5
+    },
+    "reactive_power": {
+     "zeta": 0.7,
+     "omega_n": 100.5
+    },
+    "ac_voltage": {
+     "zeta": 0.7,
+     "omega_n": 100.5
+    },
+    "dc_voltage": {
+     "zeta": 0.7,
+     "omega_n": 12566.4
+    }
+   },
+   "control_options": {
+    "decoupling_frequency": "nominal",
+    "decoupling_reactance_ohm": 4.5553093477052,
+    "ccc_decoupling": false,
+    "id_ref_max_A": 3265.9863237109043,
+    "i_ref_max_A": 3265.9863237109043,
+    "i_ref_priority": "d",
+    "outer_voltage_base_V": 179629.24780409972,
+    "occ_pi_max_V": 197592.1725845097,
+    "measurement_filter_Hz": 2000.0,
+    "measurement_filter_zeta": 0.7,
+    "modulation_gain": 1.1134,
+    "modulation_max": 1.5,
+    "third_harmonic": 0.15,
+    "dc_voltage_limiter": {
+     "gain": 14.0,
+     "low_pu": 0.95,
+     "high_pu": 1.05,
+     "S_base_VA": 800000000.0,
+     "V_base_V": 400000.0
+    },
+    "p_ref_max_W": 960000000.0,
+    "pll_dw_max_pu": 0.2,
+    "ccc_h3_on_base": true,
+    "occ_aw_gain_S": 0.01652892561983471,
+    "outer_aw_kaw": 1.0,
+    "outer_pi_max_A": 3265.9863237109043,
+    "outer_q_pi_max_A": 1484.5392380504109,
+    "outer_i_base_A": 2969.0784761008217,
+    "ccc_all_components": true,
+    "measurement_step_delay": false,
+    "instantaneous_measurement": true
+   },
+   "connected_buses": [
+    {
+     "bus_id": "AC1C",
+     "terminal": 1
+    },
+    {
+     "bus_id": "DC1",
+     "terminal": 2
+    }
+   ]
+  },
+  {
+   "id": "Cable",
+   "location": "DC1",
+   "type": "cable",
+   "cable_type": "underground",
+   "length": 200000.0,
+   "earth": [
+    1.0,
+    1.0,
+    100.0
+   ],
+   "pins": 2,
+   "conductors": [
+    {
+     "id": "C1",
+     "ri": 0.0,
+     "ro": 0.025125,
+     "resistivity": 2.2e-08
+    },
+    {
+     "id": "C2",
+     "ri": 0.045125,
+     "ro": 0.047125,
+     "resistivity": 2.74e-07
+    },
+    {
+     "id": "C3",
+     "ri": 0.050225,
+     "ro": 0.055725,
+     "resistivity": 1.815e-07
+    }
+   ],
+   "insulators": [
+    {
+     "id": "I1",
+     "ri": 0.025125,
+     "ro": 0.045125,
+     "permittivity": 2.3
+    },
+    {
+     "id": "I2",
+     "ri": 0.047125,
+     "ro": 0.050225,
+     "permittivity": 2.3
+    },
+    {
+     "id": "I3",
+     "ri": 0.055725,
+     "ro": 0.060725,
+     "permittivity": 2.3
+    }
+   ],
+   "positions": [
+    [
+     0.0,
+     1.5
+    ],
+    [
+     0.5,
+     1.5
+    ]
+   ],
+   "connected_buses": [
+    {
+     "bus_id": "DC1",
+     "terminal": 1
+    },
+    {
+     "bus_id": "DC2",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "line_model": "wideband",
+   "fit_frequency": 1.0,
+   "dc_resistance_scale": 0.979
+  },
+  {
+   "id": "A1",
+   "location": "AC2_DC1",
+   "type": "mmc",
+   "converter": {
+    "omega_0": 314.1592653589793,
+    "P_nom": 625789697.44,
+    "Q_nom": -782.6,
+    "theta_nom": 0.0,
+    "V_ac": 178278.7666687747,
+    "P_dc": 627366050.2,
+    "V_dc": 404000.05,
+    "L_arm": 0.029,
+    "R_arm": 0.2722,
+    "C_arm": 0.01,
+    "N_sm": 200,
+    "L_reactor": 0.0,
+    "R_reactor": 0.0,
+    "t_delay": 1e-05
+   },
+   "controllers": {
+    "pll": {
+     "kp": 0.001682757883093122,
+     "ki": 0.001121838588728748,
+     "ref": 0
+    },
+    "dc_voltage": {
+     "kp": 0.05938156952201643,
+     "ki": 2.022684711843685,
+     "ref": 404000.0
+    },
+    "reactive_power": {
+     "kp": 0.0,
+     "ki": 0.0001224744871391589,
+     "ref": -0.0
+    },
+    "occ": {
+     "kp": 29.04,
+     "ki": 9029.850746268656,
+     "ref": [
+      0.0,
+      0.0
+     ]
+    },
+    "ccc": {
+     "kp": 76.21,
+     "ki": 9526.0,
+     "ref": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "filters": {
+    "ac_voltage_dq": {
+     "T": 0.0909
+    },
+    "reactive_power": {
+     "zeta": 0.7,
+     "omega_n": 100.5
+    },
+    "ac_voltage": {
+     "zeta": 0.7,
+     "omega_n": 100.5
+    },
+    "dc_voltage": {
+     "zeta": 0.7,
+     "omega_n": 12566.4
+    }
+   },
+   "control_options": {
+    "decoupling_frequency": "nominal",
+    "decoupling_reactance_ohm": 4.5553093477052,
+    "ccc_decoupling": false,
+    "id_ref_max_A": 3265.9863237109043,
+    "i_ref_max_A": 3265.9863237109043,
+    "i_ref_priority": "d",
+    "outer_voltage_base_V": 179629.24780409972,
+    "occ_pi_max_V": 197592.1725845097,
+    "measurement_filter_Hz": 2000.0,
+    "measurement_filter_zeta": 0.7,
+    "modulation_gain": 1.1134,
+    "modulation_max": 1.5,
+    "third_harmonic": 0.15,
+    "p_ref_max_W": 960000000.0,
+    "pll_dw_max_pu": 0.2,
+    "ccc_h3_on_base": true,
+    "occ_aw_gain_S": 0.01652892561983471,
+    "outer_aw_kaw": 1.0,
+    "outer_pi_max_A": 3265.9863237109043,
+    "outer_q_pi_max_A": 1484.5392380504109,
+    "outer_i_base_A": 2969.0784761008217,
+    "ccc_all_components": true,
+    "measurement_step_delay": false,
+    "instantaneous_measurement": true
+   },
+   "connected_buses": [
+    {
+     "bus_id": "AC2C",
+     "terminal": 1
+    },
+    {
+     "bus_id": "DC2",
+     "terminal": 2
+    }
+   ]
+  },
+  {
+   "id": "Z2s",
+   "location": "AC2",
+   "type": "impedance",
+   "pins": 3,
+   "complex": [
+    0.5238864265927978,
+    10.89
+   ],
+   "connected_buses": [
+    {
+     "bus_id": "AC2G",
+     "terminal": 1
+    },
+    {
+     "bus_id": "AC2M",
+     "terminal": 2
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "Z2L",
+   "location": "AC2",
+   "type": "impedance",
+   "pins": 3,
+   "complex": [
+    0.0,
+    1.579498799519522
+   ],
+   "connected_buses": [
+    {
+     "bus_id": "AC2M",
+     "terminal": 1
+    },
+    {
+     "bus_id": "AC2C",
+     "terminal": 2
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "Z2R",
+   "location": "AC2",
+   "type": "impedance",
+   "pins": 3,
+   "complex": [
+    335.18005540166206,
+    0.0003141592653589793
+   ],
+   "connected_buses": [
+    {
+     "bus_id": "AC2M",
+     "terminal": 1
+    },
+    {
+     "bus_id": "AC2C",
+     "terminal": 2
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "G2",
+   "location": "AC2",
+   "type": "ac_source",
+   "pins": 3,
+   "voltage": 179.42391890611069,
+   "values": [
+    0.001
+   ],
+   "connected_buses": [
+    {
+     "bus_id": "AC2G",
+     "terminal": 1
+    },
+    {
+     "bus_id": "gnd",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "angle": -28.41
+  }
+ ],
+ "computations": [
+  {
+   "type": "dqsym",
+   "dt": 5e-06,
+   "t_start": 0.0,
+   "t_end": 2.0,
+   "frequency": 50.0,
+   "n_keep": 7,
+   "switch_count": 0,
+   "switch_on_resistance": [],
+   "switch_off_resistance": [],
+   "switch_types": [],
+   "output_bus_ids": [
+    "AC1C",
+    "AC2C",
+    "DC1",
+    "DC2"
+   ],
+   "plot": false,
+   "initial_state": "zero",
+   "output_step": 0.0002,
+   "setpoint_events": [
+    {
+     "component": "G1",
+     "quantity": "V",
+     "time": 0.0,
+     "value": 179124.08758606887,
+     "ramp": 0.05
+    },
+    {
+     "component": "G2",
+     "quantity": "V",
+     "time": 0.0,
+     "value": 179423.9189061107,
+     "ramp": 0.05
+    },
+    {
+     "component": "C1",
+     "quantity": "P",
+     "time": 0.0,
+     "value": -640000000.0,
+     "ramp": 0.8
+    },
+    {
+     "component": "A1",
+     "quantity": "Vdc",
+     "time": 0.0,
+     "from": 0.0,
+     "tau": 0.01
+    },
+    {
+     "component": "A1",
+     "quantity": "block_reset",
+     "time": 0.02002
+    },
+    {
+     "component": "C1",
+     "quantity": "block_reset",
+     "time": 0.02002
+    },
+    {
+     "component": "C1",
+     "quantity": "block_reset",
+     "time": 0.04005
+    }
+   ],
+   "mmc_start_ramp": 0.05,
+   "mmc_precharge_voltage_V": 400000.0,
+   "mmc_pll_release": 0.05
+  }
+ ]
+}

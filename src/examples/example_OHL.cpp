@@ -8,6 +8,10 @@
 #include "network/Bus.h"
 #include "core/Include_components.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 /**
  * @brief Example function to model and analyze an overhead line (OHL).
  *
@@ -24,12 +28,13 @@ void example_OHL(bool plotting_enabled /*=true*/) {
 		make_tuple("flat", numbers, distances, 0.01436, 0.06266, 10.0, 0.4572), // organization, number of bundles, distance parameters, rc, Rdc, dsag, dsb
 		make_tuple(2, values_g, 1.0));
 
+	// Same sweep as src/examples/json/ohl.json.
 	ohl->writeFile(1, 1e4, 1000);
 
 	cout << "Y-parameters printed in file." << endl;
 
 	if (plotting_enabled) {
-		ohl->plotYParameters(10, 1e3, 400);
+		ohl->plotYParameters(1, 1e4, 1000);
 	}
 	delete ohl;
 }

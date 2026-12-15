@@ -1,0 +1,312 @@
+{
+  "title": "Overhead lines and cables: Harmony vs PSCAD (harmonic impedance solution)",
+  "comparisons": {
+    "o1_multiport": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 3.6430838472858224e-07,
+      "max_rel_error": 7.3197807468706245e-06,
+      "max_error_frequency_Hz": 2749.0,
+      "median_rel_error": 1.05522337444673e-09,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/o1_multiport.svg",
+        "results/o1_multiport.pdf"
+      ]
+    },
+    "o2_multiport": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 7.643108730015796e-07,
+      "max_rel_error": 1.3707588248296854e-05,
+      "max_error_frequency_Hz": 5000.0,
+      "median_rel_error": 2.830932305761179e-09,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/o2_multiport.svg",
+        "results/o2_multiport.pdf"
+      ]
+    },
+    "o3_multiport": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 9.139241911903976e-07,
+      "max_rel_error": 1.2613334559275726e-05,
+      "max_error_frequency_Hz": 4860.0,
+      "median_rel_error": 1.802359487764736e-08,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/o3_multiport.svg",
+        "results/o3_multiport.pdf"
+      ]
+    },
+    "o4_open": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 6.243031009367825e-07,
+      "max_rel_error": 8.021471016121099e-06,
+      "max_error_frequency_Hz": 4336.0,
+      "median_rel_error": 1.4972217748073034e-09,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/o4_open.svg",
+        "results/o4_open.pdf"
+      ]
+    },
+    "o4_short": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 6.45683139015095e-07,
+      "max_rel_error": 1.0855455787437965e-05,
+      "max_error_frequency_Hz": 4096.0,
+      "median_rel_error": 9.112522028305468e-08,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/o4_short.svg",
+        "results/o4_short.pdf"
+      ]
+    },
+    "o5_open": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 6.297037915081318e-07,
+      "max_rel_error": 8.416531502735369e-06,
+      "max_error_frequency_Hz": 4336.0,
+      "median_rel_error": 1.3417057316677987e-09,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/o5_open.svg",
+        "results/o5_open.pdf"
+      ]
+    },
+    "o5_short": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 6.777569556975698e-07,
+      "max_rel_error": 1.1689213586645831e-05,
+      "max_error_frequency_Hz": 4214.0,
+      "median_rel_error": 1.0125858969003336e-07,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/o5_short.svg",
+        "results/o5_short.pdf"
+      ]
+    },
+    "c1_open": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 1.850127463075551e-07,
+      "max_rel_error": 4.231209540363582e-07,
+      "max_error_frequency_Hz": 57.0,
+      "median_rel_error": 1.7592903738741317e-07,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/c1_open.svg",
+        "results/c1_open.pdf"
+      ]
+    },
+    "c1_short": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 1.5847385465222752e-05,
+      "max_rel_error": 0.00019636419419178874,
+      "max_error_frequency_Hz": 2.0,
+      "median_rel_error": 5.044739023311919e-07,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/c1_short.svg",
+        "results/c1_short.pdf"
+      ]
+    },
+    "c2_multiport": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 3.7871137020616827e-06,
+      "max_rel_error": 9.33478156812926e-05,
+      "max_error_frequency_Hz": 831.0,
+      "median_rel_error": 1.4693954941181308e-06,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/c2_multiport.svg",
+        "results/c2_multiport.pdf"
+      ]
+    },
+    "c3_multiport": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 5.336653616845718e-07,
+      "max_rel_error": 1.7418464834622673e-06,
+      "max_error_frequency_Hz": 1793.0,
+      "median_rel_error": 5.267240124010949e-07,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/c3_multiport.svg",
+        "results/c3_multiport.pdf"
+      ]
+    },
+    "c4_open": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 1.3778064553707736e-09,
+      "max_rel_error": 4.174305281651935e-09,
+      "max_error_frequency_Hz": 4723.0,
+      "median_rel_error": 8.03492042723119e-10,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/c4_open.svg",
+        "results/c4_open.pdf"
+      ]
+    },
+    "c4_short": {
+      "points": 209,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 5000.0,
+      "mean_rel_error": 9.046825357365022e-08,
+      "max_rel_error": 4.544804007939577e-07,
+      "max_error_frequency_Hz": 1.0,
+      "median_rel_error": 7.383034197920822e-08,
+      "model": "Harmony",
+      "reference": "PSCAD (harmonic impedance solution)",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "passed": true,
+      "figures": [
+        "results/c4_short.svg",
+        "results/c4_short.pdf"
+      ]
+    },
+    "t1_va": {
+      "PSCAD (frequency-dependent phase model)": {
+        "max_abs_diff": 25.93024525611662,
+        "rel_rms_diff": 0.02386692528906375,
+        "time_range": [
+          0.02,
+          0.06
+        ]
+      },
+      "figures": [
+        "results/t1_va.svg",
+        "results/t1_va.pdf"
+      ]
+    },
+    "t1_va_front": {
+      "PSCAD (frequency-dependent phase model)": {
+        "max_abs_diff": 197.61481340531253,
+        "rel_rms_diff": 0.06554049443190106,
+        "time_range": [
+          0.0,
+          0.006
+        ]
+      },
+      "figures": [
+        "results/t1_va_front.svg",
+        "results/t1_va_front.pdf"
+      ]
+    },
+    "t1_ia": {
+      "PSCAD (frequency-dependent phase model)": {
+        "max_abs_diff": 0.06172654561643037,
+        "rel_rms_diff": 0.06575590996776896,
+        "time_range": [
+          0.02,
+          0.06
+        ]
+      },
+      "figures": [
+        "results/t1_ia.svg",
+        "results/t1_ia.pdf"
+      ]
+    }
+  },
+  "harmony_seconds": {
+    "lines": 8.258,
+    "t1": 443.102
+  },
+  "wall_seconds": 710.0
+}

@@ -2,16 +2,33 @@
  * @file Powerflow_network_params.cpp
  * @brief Implementation of PowerFlow network parameter assembly.
  */
+#include <cctype>
 #include "Powerflow.h"
 #include "Solver/Helper_Functions/Helper_Functions.h"
 
 #include "network/network.h"
 #include "network/Bus.h"
-#include "core/Include_components.h"
+#include "Elements/Element.h"
+#include "Elements/Impedance/Impedance_base.h"
+#include "Elements/Load/Load.h"
+#include "Elements/Load/Load_PQ.h"
+#include "Elements/Switch/Switch.h"
+#include "Elements/Transformer/Transformer_base.h"
+#include "Elements/Source/AC_source.h"
+#include "Elements/Machine/Generator.h"
+#include "Elements/Transmission_Line/Transmissionline.h"
+#include "Elements/Transmission_Line/overhead_line.h"
+#include "Elements/Transmission_Line/Cable.h"
+#include "Elements/Converter/Converter.h"
+#include "Elements/Converter/MMC.h"
+#include "Elements/RES/RES_base.h"
+#include "Elements/RES/WT4_plant.h"
+#include "Elements/RES/WT3_plant.h"
+#include "Elements/RES/PV_plant.h"
 #include "Elements/Converter/MMC.h"
 #include "Elements/RES/PV_plant.h"
-#include "Elements/RES/WT_type_3.h"
-#include "Elements/RES/WT_type_4.h"
+#include "Elements/RES/WT3_plant.h"
+#include "Elements/RES/WT4_plant.h"
 
 #include <map>
 #include <unordered_map>
@@ -19,6 +36,75 @@
 #include <iostream>
 #include <algorithm>
 #include <numeric>
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
+static void clampShortBranch(std::map<std::string, double>& br, bool dc, const std::string& name);
+
+/**
+ * @brief Voltage base (kV) of the AC or DC bus of an element.
+ *
+ * Every bus has its own base (bus opf_info "baseKV", else the base of the case), so a network can hold several
+ * voltage levels joined by transformers: a converter behind its station transformer, DC grids at different voltages.
+ * For a transformer this is the base of its secondary bus (the last one).
+ */
+double PowerFlow::busBaseKV(Element* element, bool ac, std::map<std::string, double>& global_params) const
+{
+    double kv = global_params[ac ? "ACbaseKV" : "DCbaseKV"];
+    if (!busBasesDiffer_ || !element) return kv;
+    for (Bus* b : element->getBuses()) {
+        if (b->getBusName() == "gnd" || (b->getPinNumber() == 3) != ac) continue;
+        const auto it = busBaseKV_.find(b->getBusName());
+        if (it != busBaseKV_.end()) kv = it->second;
+    }
+    return kv;
+}
+
+/**
+ * @brief Parameters of the case with the voltage bases of the buses of this element.
+ *
+ * The elements write their per-unit data from "ACbaseKV" / "ACZbase" and "DCbaseKV" / "DCZbase": here these are the
+ * bases of the element's own AC and DC bus. A transformer gets the base of its secondary bus (its series impedance
+ * is on that side) and that of its primary bus as "ACbaseKVfrom", which turns its voltage ratio into the per-unit
+ * ratio. Any other element between two buses of different bases is refused. Without a bus of another base the
+ * parameters of the case are returned as they are.
+ */
+std::map<std::string, double>& PowerFlow::paramsAt(Element* element, std::map<std::string, double>& global_params,
+    std::map<std::string, double>& local) const
+{
+    if (!busBasesDiffer_ || !element) return global_params;
+    double kvAc[2] = { 0.0, 0.0 }, kvDc[2] = { 0.0, 0.0 };   // first and last bus of each kind
+    for (Bus* b : element->getBuses()) {
+        if (b->getBusName() == "gnd") continue;
+        const auto it = busBaseKV_.find(b->getBusName());
+        if (it == busBaseKV_.end()) continue;
+        double* kv = b->getPinNumber() == 3 ? kvAc : kvDc;
+        if (kv[0] == 0.0) kv[0] = it->second;
+        kv[1] = it->second;
+    }
+    const bool transformer = dynamic_cast<Transformer_base*>(element) != nullptr;
+    for (const double* kv : { kvAc, kvDc }) {
+        if (kv[0] == 0.0 || std::abs(kv[0] / kv[1] - 1.0) < 1e-9) continue;
+        if (transformer && kv == kvAc) continue;
+        throw std::runtime_error("[make_OPF] " + element->getElementSymbol() + " joins buses with the voltage bases "
+            + std::to_string(kv[0]) + " kV and " + std::to_string(kv[1])
+            + " kV (bus opf_info baseKV): only a transformer joins two voltage levels.");
+    }
+    local = global_params;
+    const double baseMVA = global_params["baseMVA"];
+    if (kvAc[1] > 0.0) {
+        local["ACbaseKV"] = kvAc[1];
+        local["ACZbase"] = kvAc[1] * kvAc[1] / baseMVA;
+        if (transformer) local["ACbaseKVfrom"] = kvAc[0];
+    }
+    if (kvDc[1] > 0.0) {
+        local["DCbaseKV"] = kvDc[1];
+        local["DCZbase"] = kvDc[1] * kvDc[1] / baseMVA;
+    }
+    return local;
+}
 
 /**
  * @brief Renumber AC buses to ensure consistent indexing across all components.
@@ -39,64 +125,6 @@ static void reNumberBusAC(Eigen::MatrixXd& busAC,
     Eigen::MatrixXd& gencostAC,
     Eigen::MatrixXd& convDC);
 
-
-/**
- * @brief Extend AC bus data from the input map into the network structure.
- *
- * This function parses AC bus-related parameters from the hierarchical
- * `data` structure and appends or initializes corresponding bus elements
- * within the network model `net`. Global parameters may be used to fill
- * missing fields or apply scaling factors.
- *
- * @param data           Nested map containing parsed AC data.
- * @param net            Pointer to the Network object to be extended.
- * @param global_params  Map of global system parameters.
- */
-static void extendBusAC(std::map<std::string,
-    std::map<std::string, std::map<std::string, double>>>& data,
-    Network* net,
-    std::map<std::string, double>& global_params);
-
-
-/**
- * @brief Extend the AC branch dataset by adding new lines that 
- *        connect newly created buses or converter terminals.
- *
- * This function processes the hierarchical AC data map (`data["branchAC"]`)
- * and extends the branch list based on network topology changes introduced
- * by `extendBusAC()`. The function ensures proper connectivity between new 
- * and existing buses and may assign default line parameters (resistance,
- * reactance, susceptance, rate limits).
- *
- * @param data           Nested map containing parsed AC network data.
- * @param net            Pointer to the Network object to be extended.
- * @param global_params  Map of global parameters for base values or scaling.
- */
-static void extendBranchAC(std::map<std::string,
-    std::map<std::string, std::map<std::string, double>>>& data,
-    Network* net,
-    std::map<std::string, double>& global_params);
-
-
-/**
- * @brief Extend the AC generator dataset by adding generation units or
- *        converter-linked power sources associated with new buses.
- *
- * This function reads and augments the generator-related data
- * (`data["genAC"]`) to include generation units associated with
- * newly added AC buses. It ensures that generator attributes (e.g., 
- * active/reactive power limits, cost coefficients, grid ID) are
- * properly initialized and consistent with the extended network topology.
- *
- * @param data           Nested map containing parsed AC generation data.
- * @param net            Pointer to the Network object to be extended.
- * @param global_params  Map of global parameters used for initialization.
- */
-static void extendGenAC(
-std::map<std::string,
-    std::map<std::string, std::map<std::string, double>>>& data,
-    Network* net,
-    std::map<std::string, double>& global_params);
 
 /**
  * @brief Ensure generator availability when only RES units exist.
@@ -147,22 +175,27 @@ void PowerFlow::addBusAC(std::vector<std::vector<std::string>>& dict_ac,
     busRow["Qd"] = 0.0;
     busRow["Gs"] = 0.0;
     busRow["Bs"] = 0.0;
-	// busRow["area"] = 1; 
 	busRow["Vm"] = 1.0; 
     busRow["Va"] = 0.0;
     busRow["baseKV"] = global_params["ACbaseKV"];
     busRow["zone"] = 1.0;
     busRow["Vmax"] = 1.1; // Default, but bus can overwrite it    
 	busRow["Vmin"] = 0.9; // Default, but bus can overwrite it
-    // busRow["grid"] = 1; 
 
 	bus->computePowerFlowAC(busRow, global_params);
+
+    // Voltage base of the bus (kV): opf_info "baseKV", else the base of the case. Vmax, Vmin and every per-unit
+    // value of the elements at this bus are on it.
+    if (!(busRow["baseKV"] > 0.0))
+        throw std::runtime_error("[addBusAC] bus '" + bus->getBusName() + "': opf_info baseKV must be positive.");
+    busBaseKV_[bus->getBusName()] = busRow["baseKV"];
+    if (std::abs(busRow["baseKV"] / global_params["ACbaseKV"] - 1.0) > 1e-9) busBasesDiffer_ = true;
 
 	string area_id = std::to_string(busRow["area"]);
 	double v_upper = busRow["Vmax"];
     string v_upper_str = std::to_string(v_upper);
 	double v_lower = busRow["Vmin"];
-    string v_lower_str = std::to_string(v_upper);
+    string v_lower_str = std::to_string(v_lower);
 	double rated_kv = busRow["baseKV"];
 	string rated_kv_str = std::to_string(rated_kv);
 	double base_mw = global_params["baseMVA"];
@@ -235,7 +268,6 @@ void PowerFlow::addBusDC(std::vector<std::vector<std::string>>& dict_dc,
     busDCRow["Qd"] = 0.0;
     busDCRow["Gs"] = 0.0;
     busDCRow["Bs"] = 0.0;
-    // busDCRow["area"] = 1.0;
     busDCRow["Vm"] = 1.0;
     busDCRow["Va"] = 0.0;
     busDCRow["baseKV"] = global_params["DCbaseKV"];
@@ -244,6 +276,13 @@ void PowerFlow::addBusDC(std::vector<std::vector<std::string>>& dict_dc,
     busDCRow["Vmin"] = 0.9 ;
 
     bus->computePowerFlowDC(busDCRow, global_params);
+
+    // Voltage base of the bus (kV): opf_info "baseKV", else the base of the case. Vmax, Vmin and every per-unit
+    // value of the elements at this bus are on it.
+    if (!(busDCRow["baseKV"] > 0.0))
+        throw std::runtime_error("[addBusDC] bus '" + bus->getBusName() + "': opf_info baseKV must be positive.");
+    busBaseKV_[bus->getBusName()] = busDCRow["baseKV"];
+    if (std::abs(busDCRow["baseKV"] / global_params["DCbaseKV"] - 1.0) > 1e-9) busBasesDiffer_ = true;
 
     string area_id = std::to_string(busDCRow["area"]);
     double v_upper = busDCRow["Vmax"];
@@ -342,17 +381,24 @@ void PowerFlow::make_BranchAC(Element* element, std::map<std::string, double>& g
 
     brRow["fbus"] = fId;
     brRow["tbus"] = tId;
-    brRow["rateA"] = 100.0;
-    brRow["rateB"] = 100.0;
-    brRow["rateC"] = 100.0;
+    brRow["rateA"] = 0.0;   // 0: no thermal limit (MATPOWER); a rating comes from opf_info (rateA / rateAC)
+    brRow["rateB"] = 0.0;
+    brRow["rateC"] = 0.0;
     brRow["ratio"] = 0.0;
     brRow["angle"] = 0.0;
     brRow["status"] = 1.0;
     brRow["angmin"] = -360.0;
     brRow["angmax"] = 360.0;
-    // brRow["grid"] = std::stod(area_id);
 
-    element->computePowerFlow(data["branchAC"][row], global_params);
+    std::map<std::string, double> localParams;
+    std::map<std::string, double>& params = paramsAt(element, global_params, localParams);   // bases of its own buses
+    element->computePowerFlow(data["branchAC"][row], params);
+    // "rateAC" (older importer output and the examples' opf_info) is the MATPOWER rateA column
+    if (auto it = brRow.find("rateAC"); it != brRow.end()) {
+        brRow["rateA"] = it->second;
+        brRow.erase(it);
+    }
+    clampShortBranch(brRow, false, element->getElementSymbol());
 
     if (print_info)
     {
@@ -372,6 +418,35 @@ void PowerFlow::make_BranchAC(Element* element, std::map<std::string, double>& g
     }
 }
 
+
+/// Location of an element: "DC..." (DC network) or "AC..." (AC network), as Element::isDcLocation.
+static bool locationIsDc(Element* element)
+{
+    const std::string& loc = element->getElementLocation();
+    return loc.size() >= 2 && std::toupper(static_cast<unsigned char>(loc[0])) == 'D'
+        && std::toupper(static_cast<unsigned char>(loc[1])) == 'C';
+}
+static bool locationIsAc(Element* element)
+{
+    const std::string& loc = element->getElementLocation();
+    return loc.size() >= 2 && std::toupper(static_cast<unsigned char>(loc[0])) == 'A'
+        && std::toupper(static_cast<unsigned char>(loc[1])) == 'C';
+}
+
+/**
+ * @brief Loop factor of a simple two-terminal element on a two-pin DC network.
+ *
+ * A two-pin DC bus is the pole pair (+, -) and the OPF works with the pole-to-pole voltage and the loop current
+ * (pol = 1). A resistor, impedance, inductor, capacitor or switch with two pins has one conductor per pole, as in
+ * the circuit model: a series branch is the loop 2R (both conductors carry the current), a shunt is R from each
+ * pole to ground, V^2/(2R). computePowerFlow gives the value of one conductor (the first pin), so it is doubled.
+ * Lines and cables already return the loop (Element::reduceDcY).
+ */
+static double dcLoopFactor(Element* element)
+{
+    const bool passive = dynamic_cast<Impedance_base*>(element) || dynamic_cast<Switch*>(element);
+    return (passive && locationIsDc(element) && element->getInputPins() == 2) ? 2.0 : 1.0;
+}
 
 /**
  * @brief Add a DC branch entry to the system data table.
@@ -424,16 +499,20 @@ void PowerFlow::make_BranchDC(Element* element, std::map<std::string, double>& g
 
     brRow["fbus"] = fId;
     brRow["tbus"] = tId;
-    brRow["rateA"] = 100.0;
-    brRow["rateB"] = 100.0;
-    brRow["rateC"] = 100.0;
+    brRow["rateA"] = 0.0;   // 0: no limit; a rating (MW) comes from opf_info rateA
+    brRow["rateB"] = 0.0;
+    brRow["rateC"] = 0.0;
     brRow["ratio"] = 0.0;
     brRow["angle"] = 0.0;
     brRow["status"] = 1.0;
     brRow["angmin"] = -0.0;
     brRow["angmax"] = 0.0;
 
-    element->computePowerFlow(data["branchDC"][row], global_params);
+    std::map<std::string, double> localParams;
+    std::map<std::string, double>& params = paramsAt(element, global_params, localParams);   // bases of its own buses
+    element->computePowerFlow(data["branchDC"][row], params);
+    brRow["r"] *= dcLoopFactor(element);
+    clampShortBranch(brRow, true, element->getElementSymbol());
 
     if (print_info)
     {
@@ -480,6 +559,8 @@ void PowerFlow::make_Converter(Element* element, std::map<std::string, double>& 
 {
     std::string rowKey = std::to_string(data["conv"].size());
     auto& convRow = data["conv"][rowKey];
+    std::map<std::string, double> localParams;
+    std::map<std::string, double>& params = paramsAt(element, global_params, localParams);   // bases of its own buses
 
 	// Initialize the converter row with default values
     constexpr const char* keys[20] = {
@@ -493,7 +574,6 @@ void PowerFlow::make_Converter(Element* element, std::map<std::string, double>& 
         convRow[key] = 0.0; 
 	}
 
-	// convRow["gridac"] = 1; // Default grid area for AC
 	convRow["type_dc"] = 1; // Default type for DC
 	convRow["type_ac"] = 1; // Default type for AC
 	convRow["rtf"] = 0.0; // Default rftc
@@ -501,10 +581,10 @@ void PowerFlow::make_Converter(Element* element, std::map<std::string, double>& 
 	convRow["bf"] = 0.0887; // Default bf
 	convRow["rc"] = 0.0001; // Default rc
 	convRow["xc"] = 0.16428; // Default xc
-	convRow["basekVac"] = global_params["ACbaseKV"]; // Base voltage for AC
+	convRow["basekVac"] = params["ACbaseKV"]; // Base voltage for AC (that of the converter's AC bus)
 	convRow["Vmmax"] = 1.1; // Default maximum voltage
 	convRow["Vmmin"] = 0.9; // Default minimum voltage
-	convRow["Imax"] = 1.2; // Default maximum current
+	convRow["Imax"] = 1.2; // Default maximum current (pu of the system base); setConverterCurrentLimits replaces it
 	convRow["LossA"] = 1.103; // Default LossAC
 	convRow["LossB"] = 0.887; // Default LossB
 	convRow["LossCrec"] = 2.885; // Default LossCrec
@@ -519,9 +599,24 @@ void PowerFlow::make_Converter(Element* element, std::map<std::string, double>& 
 	convRow["Q_g"] = 0.0; // Default reactive power generation
 	convRow["Vtar"] = 1.0; // Default target voltage
 	convRow["status"] = 1.0; // Default status (1 = active, 0 = inactive)
+	// P/Q limits of the station at its AC bus (opf_info, MW / Mvar, power into the AC grid, as P_g and Q_g);
+	// a pair with max > min is a limit, 0 / 0 is none
+	convRow["Pacmax"] = 0.0; convRow["Pacmin"] = 0.0; convRow["Qacmax"] = 0.0; convRow["Qacmin"] = 0.0;
+	// Largest AC modulation index 2 |v_M| / V_dc of the station (opf_info; 0 = no limit in the OPF)
+	convRow["m_max"] = 0.0;
 	// Note: The keys in convRow should match the expected keys in the OPF data structure
 
-	element->computePowerFlow(convRow, global_params);
+	element->computePowerFlow(convRow, params);
+
+	// Two targets: Vtar is the AC voltage target (MatACDC; used with type_ac = 2) and Vdcset the DC voltage target
+	// of a DC-voltage controlled converter (type_dc = 2). The converter writes its DC voltage into Vtar, and the
+	// solver read both targets from it (the AC bus was held at the DC voltage in pu).
+	if (auto* cv = dynamic_cast<Converter*>(element)) {
+		if (static_cast<int>(convRow["type_dc"]) == 2)
+			convRow["Vdcset"] = convRow["Vtar"];
+		const double vac = cv->getVm() * std::sqrt(1.5) / 1e3 / params["ACbaseKV"];   // peak phase -> pu LL RMS
+		convRow["Vtar"] = vac > 0.0 ? vac : 1.0;
+	}
 
     std::vector<Bus*> ends = element->getBuses();
 
@@ -608,8 +703,11 @@ void PowerFlow::make_Generator(Element* element, std::map<std::string, double>& 
     int bus_id = idIt->second;
 
 
-    std::string rowGen = std::to_string(data["genAC"].size());
+    const size_t genRowIndex = data["genAC"].size();
+    std::string rowGen = std::to_string(genRowIndex);
     auto& gRow = data["genAC"][rowGen];
+    if (gen_point_.size() <= genRowIndex) gen_point_.resize(genRowIndex + 1, nullptr);
+    gen_point_[genRowIndex] = element;   // OPF result write-back (synchronous generators)
     std::vector<std::string> keys = {
             "bus","Pg","Qg","Qmax","Qmin","Vg","mBase","status","Pmax","Pmin",
             "Pc1","Pc2","Qc1min","Qc1max","Qc2min","Qc2max",
@@ -628,12 +726,14 @@ void PowerFlow::make_Generator(Element* element, std::map<std::string, double>& 
         cRow[key] = 0; 
     }
 
+    std::map<std::string, double> localParams;
+    std::map<std::string, double>& params = paramsAt(element, global_params, localParams);   // bases of its own buses
     gRow["bus"] = bus_id;
     gRow["Vg"] = 1.0;
     gRow["mBase"] = 100.0; // Default setting, can be changed
     gRow["status"] = 1.0;
 
-	element->computePowerFlow(gRow, global_params); // Sets grid, area, Vg and Zsrc
+	element->computePowerFlow(gRow, params); // Sets grid, area, Vg and Zsrc
 
     if (gRow["Pmax"] == 0.0 && gRow["Pmin"] == 0.0) {
         const double cap = 20.0 * global_params["baseMVA"];
@@ -668,8 +768,9 @@ void PowerFlow::make_Generator(Element* element, std::map<std::string, double>& 
     auto it_vg = gen_info.find("Vg");
     if (it_vg != gen_info.end()) {
         double Vg_value = it_vg->second;  // e.g., 345 (in kV)
-        double base_kv = global_params["ACbaseKV"];
+        double base_kv = params["ACbaseKV"];
         double Vg_pu = Vg_value / base_kv;
+        gRow["Vg"] = Vg_pu;   // the loop above copied the kV value; the gen table holds Vg in pu (MATPOWER)
 
         std::string bus_row_key = std::to_string(bus_id - 1);
         if (data["busAC"].count(bus_row_key)) {
@@ -714,7 +815,7 @@ void PowerFlow::make_Generator(Element* element, std::map<std::string, double>& 
     const std::string& pmax_s = to_string(gRow["Pmax"]);
     const std::string& pmin_s = to_string(gRow["Pmin"]);
     const std::string& qmax_s = to_string(gRow["Qmax"]);
-    const std::string& qmin_s = to_string(gRow["Qmax"]);
+    const std::string& qmin_s = to_string(gRow["Qmin"]);
 
     double Pmax = std::stod(pmax_s), Pmin = std::stod(pmin_s);
     double Qmax = std::stod(qmax_s), Qmin = std::stod(qmin_s); 
@@ -802,13 +903,14 @@ void PowerFlow::make_RES(Element* element, std::map<std::string, double>& global
     // Step 3. Parse the type and rated power
     double Presmax = 0.0;
     if (auto* pv = dynamic_cast<PVplant*>(element))
-        Presmax = pv->P_pv / 1e6;
-    else if (auto* wt3 = dynamic_cast<WTtype3*>(element))
-        Presmax = wt3->p / 1e6;
-    else if (auto* wt4 = dynamic_cast<WTtype4*>(element))
-        Presmax = wt4->Pwt / 1e6;
+        Presmax = pv->ratedPower() / 1e6;
+    else if (auto* wt3_plant = dynamic_cast<WT3plant*>(element))
+        Presmax = wt3_plant->ratedPower() / 1e6;
+    else if (auto* wt4_plant = dynamic_cast<WT4plant*>(element))
+        Presmax = wt4_plant->ratedPower() / 1e6;
     else
         throw std::runtime_error("[make_RES] Unknown RES type detected.");
+    if (auto* rb = dynamic_cast<RES_base*>(element)) Presmax *= rb->units();   // N parallel units
 
     // Step 4. Write to resAC (same structure as genAC)
     std::string found_key;
@@ -830,6 +932,9 @@ void PowerFlow::make_RES(Element* element, std::map<std::string, double>& global
         row["Sresmax"] = 1.1 * row["Presmax"];
         row["grid"] = grid_id;   
         row["vm"] = 1.0;
+        const int row_index = std::stoi(found_key);
+        if (row_index >= 0 && row_index < static_cast<int>(res_point_.size()))
+            res_point_[row_index].push_back(element);
     }
     else {
         // Create new row
@@ -848,6 +953,7 @@ void PowerFlow::make_RES(Element* element, std::map<std::string, double>& global
         row["c0"] = 0.0;
         row["vm"] = 1.0;
         row["grid"] = grid_id;
+        res_point_.push_back({ element });
     }
 
     if (print_info)
@@ -887,8 +993,11 @@ void PowerFlow::make_RES(Element* element, std::map<std::string, double>& global
  *        If no valid AC bus is connected or the bus entry is not found.
  */
 void PowerFlow::make_Load(Element* element, std::map<std::string, double>& global_params,
-    bool print_info /* = false */)
+    bool print_info /* = false */, bool include_dc /* = true */)
 {
+    const std::string loc = element->getElementLocation();
+    const bool dcLoad = loc.size() >= 2 && std::toupper(static_cast<unsigned char>(loc[0])) == 'D'
+        && std::toupper(static_cast<unsigned char>(loc[1])) == 'C';
     Bus* attachedBus = nullptr;
 
     for (Bus* b : element->getBuses()) {
@@ -904,12 +1013,23 @@ void PowerFlow::make_Load(Element* element, std::map<std::string, double>& globa
     int bus_id = busName2Id_.at(bus_name);        
     std::string row = std::to_string(bus_id - 1);   
 
+    std::map<std::string, double> localParams;
+    std::map<std::string, double>& params = paramsAt(element, global_params, localParams);   // bases of its own buses
+    if (dcLoad) {
+        // DC load: Pd (load_pq) or a conductance Gs (load) at the DC bus.
+        if (!include_dc) return;
+        if (!data["busDC"].count(row))
+            throw std::runtime_error("[make_Load] DC bus of " + element->getElementSymbol() + " not found");
+        element->computePowerFlow(data["busDC"][row], params);
+        return;
+    }
+
     if (!data["busAC"].count(row))
         throw std::runtime_error("[make_Load] AC bus not found)");
 
     auto& busRow = data["busAC"][row];
 
-	element->computePowerFlow(busRow, global_params);
+	element->computePowerFlow(busRow, params);
 
     if (print_info)
     {
@@ -933,6 +1053,134 @@ void PowerFlow::make_Load(Element* element, std::map<std::string, double>& globa
 }
 
 
+/**
+ * @brief Give a (near) zero-impedance branch 1e-4 pu.
+ *
+ * A closed switch, an inductor on a DC network or an almost ideal transformer would otherwise put
+ * 1/z of 1e10 and more into the bus admittance matrix, and the conic solvers stop with a numerical
+ * error. 1e-4 pu changes the power flow by less than the solver tolerance at normal loading.
+ */
+static void clampShortBranch(std::map<std::string, double>& br, bool dc, const std::string& name)
+{
+    constexpr double kShort = 1e-4;   // pu
+    const double z = dc ? std::abs(br["r"]) : std::hypot(br["r"], br["x"]);
+    if (z >= 1e-6) return;
+    if (dc) br["r"] = kShort;
+    else br["x"] = kShort;
+    cout << "[make_OPF] " << name << ": impedance " << z << " pu, used as " << kShort << " pu.\n";
+}
+
+/**
+ * @brief Add a two-terminal passive element to the OPF tables.
+ *
+ * Between two buses it is a branch (AC: r + jx, DC: r); a short circuit (closed switch, inductor
+ * on a DC network, zero impedance) becomes 1e-4 pu. At one bus (the other terminal grounded) it is
+ * a shunt: AC Gs + jBs, DC Gs, in MW at 1 pu. Open elements (open switch, capacitor on a DC network),
+ * single-phase elements and DC elements without the DC network are left out.
+ */
+bool PowerFlow::make_Passive(Element* element, std::map<std::string, double>& global_params,
+    bool include_dc, bool print_info /* = false */)
+{
+    const std::string name = element->getElementSymbol();
+    const std::string loc = element->getElementLocation();
+    const bool dc = loc.size() >= 2 && std::toupper(static_cast<unsigned char>(loc[0])) == 'D'
+        && std::toupper(static_cast<unsigned char>(loc[1])) == 'C';
+    if (dc && !include_dc) return false;
+    if (!dc && element->getInputPins() != 3) {
+        cout << "[make_OPF] " << name << ": " << element->getInputPins()
+             << "-phase element, not part of the three-phase OPF.\n";
+        return false;
+    }
+
+    std::vector<Bus*> ends;
+    for (Bus* b : element->getBuses())
+        if (b->getBusName() != "gnd" && busName2Id_.count(b->getBusName())) ends.push_back(b);
+    if (ends.size() == 2 && ends[0] == ends[1]) ends.pop_back();
+
+    std::map<std::string, double> localParams;
+    std::map<std::string, double>& params = paramsAt(element, global_params, localParams);   // bases of its own buses
+    std::map<std::string, double> row;
+    try {
+        element->computePowerFlow(row, params);
+    }
+    catch (const std::exception& ex) {
+        throw std::runtime_error("[make_OPF] " + name + ": " + ex.what());
+    }
+    if (row.count("open") && row["open"] != 0.0) {
+        cout << "[make_OPF] " << name << " carries no current at the power-flow frequency (open); left out.\n";
+        return false;
+    }
+    const std::complex<double> z(row["r"] * (dc ? dcLoopFactor(element) : 1.0), dc ? 0.0 : row["x"]);
+
+    if (ends.size() == 2) {
+        const std::string table = dc ? "branchDC" : "branchAC";
+        const std::string r = std::to_string(data[table].size());
+        if (dc) make_BranchDC(element, global_params, print_info);
+        else make_BranchAC(element, global_params, print_info);
+        auto& br = data[table][r];
+        // make_Branch* takes the buses in connection order and may include "gnd": use the found ones.
+        br["fbus"] = busName2Id_.at(ends[0]->getBusName());
+        br["tbus"] = busName2Id_.at(ends[1]->getBusName());
+        return true;
+    }
+    if (ends.size() == 1) {
+        if (std::abs(z) < 1e-9)
+            throw std::runtime_error("[make_OPF] " + name + " short-circuits bus " + ends[0]->getBusName() + " to ground.");
+        const std::complex<double> y = 1.0 / z;   // pu
+        const double base = global_params["baseMVA"];
+        auto& bus = data[dc ? "busDC" : "busAC"][std::to_string(busName2Id_.at(ends[0]->getBusName()) - 1)];
+        bus["Gs"] += y.real() * base;
+        if (!dc) bus["Bs"] += y.imag() * base;
+        return true;
+    }
+    cout << "[make_OPF] " << name << " is not connected to a bus of the OPF; left out.\n";
+    return false;
+}
+
+
+/**
+ * @brief Current limit of every converter of a built network from its own rating (column Imax, pu of the system base).
+ *
+ * The limit was 1.2 pu of the system base for every station: a station larger than baseMVA could not carry its own
+ * power, and the result depended on the base. In this order:
+ *  1. opf_info "Imax" (pu of the system base, as in a MatACDC case) is kept;
+ *  2. the converter's own current limit (MMC control_options i_ref_max, peak phase current in A);
+ *  3. 1.2 x the nominal apparent power sqrt(P^2 + Q^2) of the station; a station whose power is no set-point
+ *     (DC voltage or droop control) carries the balance of its DC grid: at least the sum of |P| of the other
+ *     stations of that grid;
+ *  4. without any of these (all powers zero): 1.2 pu of the system base, as before.
+ */
+void PowerFlow::setConverterCurrentLimits(std::map<std::string, double>& global_params)
+{
+    if (!data.count("conv")) return;
+    auto& conv = data["conv"];
+    const double baseMVA = global_params["baseMVA"];
+    const size_t n = conv.size();
+    if (n == 0 || !(baseMVA > 0.0) || conv_point.size() != n) return;
+    auto gridOf = [&](const std::map<std::string, double>& row) {
+        const auto b = data["busDC"].find(std::to_string(static_cast<int>(row.at("busdc_i")) - 1));
+        return b != data["busDC"].end() && b->second.count("grid") ? b->second.at("grid") : 0.0;
+    };
+    for (size_t k = 0; k < n; ++k) {
+        auto& row = conv[std::to_string(k)];
+        Element* element = conv_point[k];
+        if (element->getOPFInfo().count("Imax")) continue;
+        if (const auto* mmc = dynamic_cast<const MMC*>(element); mmc && mmc->controlOptions().i_ref_max > 0.0) {
+            const double iBase = std::sqrt(2.0 / 3.0) * baseMVA * 1e6 / (row["basekVac"] * 1e3);   // peak phase, A
+            row["Imax"] = mmc->controlOptions().i_ref_max / iBase;
+            continue;
+        }
+        double s = std::hypot(row["P_g"], row["Q_g"]);   // MW, Mvar
+        if (static_cast<int>(row["type_dc"]) != 1) {
+            double others = 0.0;
+            for (size_t j = 0; j < n; ++j)
+                if (j != k && gridOf(conv[std::to_string(j)]) == gridOf(row)) others += std::abs(conv[std::to_string(j)]["P_g"]);
+            s = std::max(s, others);
+        }
+        if (s > 0.0) row["Imax"] = 1.2 * s / baseMVA;
+    }
+}
+
 void PowerFlow::make_AC_OPF(Network* net, std::map<std::string, double>& global_params,
     bool writeTxt, bool plotResult, bool print_info)
 {
@@ -943,6 +1191,10 @@ void PowerFlow::make_OPF(Network* net, std::map<std::string, double>& global_par
     bool writeTxt, bool plotResult, bool print_info, bool include_dc, bool MISOCP)
 {
     conv_point.clear();
+    res_point_.clear();
+    gen_point_.clear();
+    busBaseKV_.clear();
+    busBasesDiffer_ = false;
     opf_user_base_mva_ = global_params.count("baseMVA") ? global_params["baseMVA"] : 100.0;
 
     // Initialize specific elements of the data map
@@ -980,6 +1232,7 @@ void PowerFlow::make_OPF(Network* net, std::map<std::string, double>& global_par
     std::vector<Bus*> acBuses, dcBuses;
     for (auto& kv : net->getBuses()) {
         Bus* b = kv.second;
+        if (b->getBusName() == "gnd") continue;   // the ground node is not a bus of the power flow
         (b->getPinNumber() == 3 ? acBuses : dcBuses).push_back(b);
     }
 
@@ -999,16 +1252,44 @@ void PowerFlow::make_OPF(Network* net, std::map<std::string, double>& global_par
     auto& elements = net->getElements();
     for (const auto& [element_name, element] : elements)
     {
-		//cout << "[make_OPF] Checking element: " << element_name << endl;
         if (dynamic_cast<Load*>(element) || dynamic_cast<LoadPQ*>(element)) {
-            make_Load(element, global_params, print_info);
+            make_Load(element, global_params, print_info, include_dc);
         }
-        else if (dynamic_cast<Source_base*>(element)) {
+        else if (dynamic_cast<Source_base*>(element) || dynamic_cast<Generator*>(element)) {
+            // A source on a DC network (dc_source) is not an AC generator: the DC voltage of the OPF is
+            // set by the converters' DC control, so the source is left out of the OPF tables.
+            const std::string loc = element->getElementLocation();
+            const bool ac = loc.size() >= 2 && std::toupper(static_cast<unsigned char>(loc[0])) == 'A'
+                && std::toupper(static_cast<unsigned char>(loc[1])) == 'C';
+            if (!ac) {
+                // A DC voltage source fixes the voltage of its DC bus and absorbs or supplies any power
+                // there (DC bus type -1); without the DC network in the OPF it is left out.
+                auto* src = dynamic_cast<Source_base*>(element);
+                Bus* dcBus = nullptr;
+                for (Bus* b : element->getBuses())
+                    if (b->getBusName() != "gnd" && b->getPinNumber() != 3) dcBus = b;
+                auto idIt = dcBus ? busName2Id_.find(dcBus->getBusName()) : busName2Id_.end();
+                if (include_dc && src && idIt != busName2Id_.end()) {
+                    auto& row = data["busDC"][std::to_string(idIt->second - 1)];
+                    row["type"] = -1.0;   // marker, not a bus index (CSV bus_dc files keep the AC bus there)
+                    row["Vm"] = std::abs(src->getVspan()) / 1e3 / busBaseKV(element, false, global_params);
+                    // The source voltage is imposed, so the bus limits must contain it (a case without
+                    // simulation.dc_nominal_voltage has a 400 kV base).
+                    row["Vmax"] = std::max(row["Vmax"], row["Vm"]);
+                    row["Vmin"] = std::min(row["Vmin"], row["Vm"]);
+                    cout << "[make_OPF] " << element_name << ": DC voltage source, DC bus "
+                         << dcBus->getBusName() << " at " << row["Vm"] << " pu.\n";
+                } else {
+                    cout << "[make_OPF] " << element_name << " (location " << loc
+                         << ") is not on an AC network; left out of the OPF.\n";
+                }
+                continue;
+            }
             make_Generator(element, global_params, print_info);
         }
         else if (dynamic_cast<PVplant*>(element) ||
-            dynamic_cast<WTtype3*>(element) ||
-            dynamic_cast<WTtype4*>(element)) {
+            dynamic_cast<WT3plant*>(element) ||
+            dynamic_cast<WT4plant*>(element)) {
             make_RES(element, global_params, print_info);
         }
     }
@@ -1016,29 +1297,40 @@ void PowerFlow::make_OPF(Network* net, std::map<std::string, double>& global_par
 	// Process branches: AC and DC branches, i.e., transmission lines, impedances, etc.
     for (const auto& [element_name, element] : elements)
     {
-        const bool lumped_imp = dynamic_cast<Impedance*>(element) != nullptr;
+        const bool passive = dynamic_cast<Impedance_base*>(element) || dynamic_cast<Switch*>(element);
         const bool transformer = dynamic_cast<Transformer_base*>(element) != nullptr;
         const bool ohl = dynamic_cast<Overhead_Line*>(element) != nullptr;
         const bool cable = dynamic_cast<Cable*>(element) != nullptr;
         const bool tline = dynamic_cast<TransmissionLine*>(element) != nullptr;
-        const int pins = element->getInputPins();
 
-        if (ohl || transformer || (lumped_imp && pins == 3) || (tline && pins == 3)) {
+        if (passive) {
+            make_Passive(element, global_params, include_dc, print_info);
+        }
+        else if (transformer || ((ohl || cable || tline) && locationIsAc(element))) {
             make_BranchAC(element, global_params, print_info);
         }
-        else if (include_dc && (cable || (lumped_imp && pins == 2) || (tline && pins == 2))) {
+        else if (include_dc && (ohl || cable || tline) && locationIsDc(element)) {
             make_BranchDC(element, global_params, print_info);
         }
-        else if (include_dc && dynamic_cast<MMC*>(element)) {
+        else if (include_dc && dynamic_cast<Converter*>(element)) {
             make_Converter(element, global_params, print_info);
+        }
+        else if (!include_dc && (((ohl || cable || tline) && locationIsDc(element)) || dynamic_cast<Converter*>(element))) {
+            cout << "[make_OPF] " << element_name << ": DC side not in this OPF (include_dc false); left out.\n";
+        }
+        else if (!(dynamic_cast<Load*>(element) || dynamic_cast<LoadPQ*>(element)
+            || dynamic_cast<Source_base*>(element) || dynamic_cast<Generator*>(element)
+            || dynamic_cast<RES_base*>(element))) {
+            cout << "[make_OPF] " << element_name << ": element type not represented in the OPF; left out.\n";
         }
     }
 
-    extendBusAC(data, net, global_params);
-    extendBranchAC(data, net, global_params);
-    extendGenAC(data, net, global_params);
+    // An AC source stays a generator at its terminal bus. Its source impedance was a lossless radial branch
+    // (x = Zsrc / Zbase, r = 0) to an extra bus before: a lossless branch is not exact in the cone relaxation (it
+    // produced Mvar that no reactance consumes, 54.75 Mvar in opf_pv). The internal EMF is recovered after the solve.
 
     ensureRESGen(data);
+    setConverterCurrentLimits(global_params);
 
 	cout << "[make_OPF] Finished processing elements.\n";
 
@@ -1059,7 +1351,8 @@ void PowerFlow::make_OPF(Network* net, std::map<std::string, double>& global_par
           "rtf","xtf","bf","rc","xc",
           "basekVac","Vmmax","Vmmin","Imax","status",
           "LossA","LossB","LossCrec","LossCinv",
-          "droop","Pdcset","Vdcset","dvdcset" });
+          "droop","Pdcset","Vdcset","dvdcset",
+          "Pacmax","Pacmin","Qacmax","Qacmin","m_max" });
 
     // The OPF model couples converter row i to DC bus i (pn_dc(i), vn2_dc(i)).
     // Elements come from an unordered_map, so re-order by BUSDC_I and keep
@@ -1085,7 +1378,7 @@ void PowerFlow::make_OPF(Network* net, std::map<std::string, double>& global_par
           "baseKV","zone","Vmax","Vmin","grid" });
 
     MatrixXd branchAC = map2dense(data.at("branchAC"),
-        { "fbus","tbus","r","x","b","rateAC","rateB","rateC",
+        { "fbus","tbus","r","x","b","rateA","rateB","rateC",
           "ratio","angle","status","angmin","angmax","grid" });
 
     MatrixXd genAC = map2dense(data.at("genAC"),
@@ -1128,11 +1421,67 @@ void PowerFlow::make_OPF(Network* net, std::map<std::string, double>& global_par
 
 	cout << "[make_OPF] Finished transforming data to Eigen::MatrixXd.\n";
 
-    //solveHmo_opf(dataOPF, vscControl, writeTxt, plotResult);
     solve_opf("", "", &dataOPF, vscControl, writeTxt, plotResult, print_info, MISOCP);
 
-    
-    // Update each MMC element with OPF results
+    // AC sources: internal EMF V_int = V_t + Z I with I = conj(S / V_t) (S the source output at its terminal) and
+    // the power at the EMF S_int = S + Z |I|^2. Z is the source impedance Zsrc, a series resistance in every other
+    // model of the AC source (MNA stamp, compute_y_parameters); the OPF took it as a reactance before. The angle
+    // reference of a grid whose reference bus is an AC source terminal is moved to the EMF, as before (the source
+    // behind its impedance was the reference): the angles handed to the devices below are referred to the EMF;
+    // the printed OPF tables keep the terminal as reference.
+    if (opf_solved_ && !gen_point_.empty()) {
+        for (int ng = 0; ng < static_cast<int>(gen_source_row_.size()); ++ng) {
+            if (ng >= static_cast<int>(pgen_ac_k.size()) || ng >= static_cast<int>(qgen_ac_k.size())
+                || ng >= static_cast<int>(vn2_ac_k.size()) || ng >= static_cast<int>(theta_ac_k.size())
+                || ng >= static_cast<int>(generator_ac.size()) || ng >= static_cast<int>(IDtoCountmap.size()))
+                continue;
+            const int refRow = ng < static_cast<int>(refBus_ac_.size()) ? refBus_ac_[static_cast<size_t>(ng)] : -1;
+            bool shifted = false;
+            for (int i = 0; i < static_cast<int>(gen_source_row_[ng].size()); ++i) {
+                const int row = gen_source_row_[ng][i];
+                if (row < 0 || row >= static_cast<int>(gen_point_.size())) continue;
+                auto* src = dynamic_cast<AC_source*>(gen_point_[row]);
+                if (!src || i >= pgen_ac_k[ng].size() || i >= qgen_ac_k[ng].size() || i >= generator_ac[ng].rows()) continue;
+                const int slot = static_cast<int>(generator_ac[ng](i, 0)) - 1;
+                if (slot < 0 || slot >= IDtoCountmap[ng].size()) continue;
+                const int bus_row = IDtoCountmap[ng](slot);
+                if (bus_row < 0 || bus_row >= vn2_ac_k[ng].size() || bus_row >= theta_ac_k[ng].size()) continue;
+                const double v_pu = std::sqrt(std::max(0.0, vn2_ac_k[ng](bus_row)));
+                if (v_pu <= 1e-9 || !std::isfinite(theta_ac_k[ng](bus_row))) continue;
+                const double kvSrc = busBaseKV(src, true, global_params);
+                const std::complex<double> z_pu(src->getZsrc() / (kvSrc * kvSrc / global_params["baseMVA"]), 0.0);
+                const std::complex<double> Vt = std::polar(v_pu, theta_ac_k[ng](bus_row));
+                const std::complex<double> S(pgen_ac_k[ng](i), qgen_ac_k[ng](i));
+                const std::complex<double> I = std::conj(S / Vt);
+                const std::complex<double> Vint = Vt + z_pu * I;
+                const std::complex<double> Sint = S + z_pu * std::norm(I);
+                const double st = generator_ac[ng](i, 7);
+                std::cout << "[make_OPF] AC source " << src->getElementSymbol() << ": internal EMF " << std::abs(Vint)
+                          << " pu / " << std::arg(Vint) * 180.0 / M_PI << " deg (terminal " << v_pu << " pu / "
+                          << theta_ac_k[ng](bus_row) * 180.0 / M_PI << " deg), at the EMF " << Sint.real() * baseMVA_ac
+                          << " MW / " << Sint.imag() * baseMVA_ac << " Mvar (terminal " << S.real() * baseMVA_ac
+                          << " MW / " << S.imag() * baseMVA_ac << " Mvar).\n";
+                // The P and Q limits of the source are applied at its terminal; the EMF adds Z |I|^2.
+                if (Sint.real() > generator_ac[ng](i, 8) * st / baseMVA_ac + 1e-6 || Sint.real() < generator_ac[ng](i, 9) * st / baseMVA_ac - 1e-6
+                    || Sint.imag() > generator_ac[ng](i, 3) * st / baseMVA_ac + 1e-6 || Sint.imag() < generator_ac[ng](i, 4) * st / baseMVA_ac - 1e-6)
+                    std::cerr << "[WARN] OPF: AC source " << src->getElementSymbol() << ": at the internal EMF "
+                              << Sint.real() * baseMVA_ac << " MW / " << Sint.imag() * baseMVA_ac
+                              << " Mvar is outside its P or Q limits (the OPF applies them at the terminal).\n";
+                if (!shifted && bus_row == refRow) {
+                    const double delta = std::arg(Vint);   // EMF angle; after the shift the EMF is at 0
+                    theta_ac_k[ng].array() -= delta;
+                    for (int k = 0; k < nconvs_dc && k < theta_s_k.size() && k < conv_dc.rows(); ++k)
+                        if (static_cast<int>(conv_dc(k, 2)) == ng + 1) {
+                            theta_s_k(k) -= delta;
+                            if (k < theta_c_k.size()) theta_c_k(k) -= delta;
+                        }
+                    shifted = true;
+                }
+            }
+        }
+    }
+
+    // Update each converter (MMC, 2LC) with the OPF results
     if (!conv_point.empty() && opf_solved_
         && nconvs_dc > 0
         && static_cast<int>(conv_point.size()) == nconvs_dc
@@ -1150,12 +1499,9 @@ void PowerFlow::make_OPF(Network* net, std::map<std::string, double>& global_par
             Element* elem = conv_point[k];
             if (!elem) continue;
 
-            auto* mmc = dynamic_cast<MMC*>(elem);
-            if (!mmc) continue;
-
             const int dc_bus_idx = static_cast<int>(conv_dc(k, 0)) - 1;
             if (dc_bus_idx < 0 || dc_bus_idx >= vn2_dc_k.size()) {
-                std::cerr << "[make_OPF] Skip MMC update: invalid DC bus index "
+                std::cerr << "[make_OPF] Skip converter update: invalid DC bus index "
                     << dc_bus_idx << " for converter " << k << std::endl;
                 continue;
             }
@@ -1166,51 +1512,200 @@ void PowerFlow::make_OPF(Network* net, std::map<std::string, double>& global_par
             // Q = 1.5(Vd Iq − Vq Id), vq = −Vm sin θ. Bridge: Pac = -ps, Qac = -qs, Pdc = -pn.
             const double Pac_MW = -ps_dc_k(k) * baseMW_dc;
             const double Qac_MVar = -qs_dc_k(k) * baseMW_dc;
-            // AC filter-bus voltage / angle from OPF (v2s in pu^2 of ACbaseKV LL-RMS,
+            // AC filter-bus voltage / angle from OPF (v2s in pu^2 of the base of the converter's AC bus, LL-RMS,
             // theta_s in rad). MMC V_m is peak phase: Vpeak = Vll_rms * sqrt(2/3).
             const double Vll_rms_V = std::sqrt(std::max(0.0, v2s_dc_k(static_cast<Eigen::Index>(k))))
-                * global_params["ACbaseKV"] * 1e3;
+                * busBaseKV(elem, true, global_params) * 1e3;
             const double Vm_V = Vll_rms_V * std::sqrt(2.0 / 3.0);
             // theta_s_k is reconstructed with atan2 (radians), not degrees.
             const double theta_rad = theta_s_k(static_cast<Eigen::Index>(k));
             // DC bus-indexed OPF quantities
-            const double Vdc_kV = std::sqrt(std::max(0.0, vn2_dc_k(dc_bus_idx))) * global_params["DCbaseKV"];
-            const double Pdc_MW = -pn_dc_k(dc_bus_idx) * baseMW_dc;
+            const double Vdc_kV = std::sqrt(std::max(0.0, vn2_dc_k(dc_bus_idx))) * busBaseKV(elem, false, global_params);
+            const double Pdc_MW = -(k < pcv_dc_k.size() ? pcv_dc_k(k) : pn_dc_k(dc_bus_idx)) * baseMW_dc;
 
             const double Pac_W = Pac_MW * 1e6;
             const double Qac_Var = Qac_MVar * 1e6;
             const double Vdc_V = Vdc_kV * 1e3;
             const double Pdc_W = Pdc_MW * 1e6;
 
+            elem->update_operating_point(Vm_V, theta_rad, Pac_W, Qac_Var, Vdc_V, Pdc_W);
 
-            // Update the MMC (Pac/Qac/Pdc in MMC machine convention)
-            mmc->update_MMC(Vm_V, theta_rad, Pac_W, Qac_Var, Vdc_V, Pdc_W);
+            auto* conv = dynamic_cast<Converter*>(elem);
+            if (!conv) continue;
+            auto* mmc = dynamic_cast<MMC*>(elem);
 
-            // Solve equilibrium and compute state-space matrices
             try {
-                mmc->solveEquilibrium();
-                mmc->computeABCD();
+                conv->solveEquilibrium();
+                conv->computeABCD();
             }
             catch (const std::exception& e) {
-                std::cerr << "[make_OPF] MMC equilibrium failed for "
-                    << elem->getElementSymbol() << ": " << e.what() << std::endl;
+                // the converter would keep its previous equilibrium and linearization: results after it are wrong
+                throw std::runtime_error("[make_OPF] converter equilibrium failed at the OPF operating point for "
+                    + elem->getElementSymbol() + ": " + e.what());
             }
 
             if (print_info) {
                 const double theta_deg = theta_rad * 180.0 / M_PI;
-                std::cout << "[Updated MMC] " << elem->getElementSymbol()
+                std::cout << (mmc ? "[Updated MMC] " : "[Updated converter] ") << elem->getElementSymbol()
                     << " | Vm=" << Vm_V / 1e3 << " kVpk, theta=" << theta_deg
                     << " deg, Pac=" << Pac_MW << " MW, Qac=" << Qac_MVar
                     << " MVar, Vdc=" << Vdc_kV << " kV, Pdc=" << Pdc_MW
                     << " MW" << std::endl;
-                const Eigen::VectorXd x_eq = mmc->getEquilibriumState();
-                std::cout << "Equilibrium state:\n" << x_eq.tail(12).transpose() << "\n";
-                mmc->dumpLinearizationOp(elem->getElementSymbol());
+                const Eigen::VectorXd x_eq = conv->getEquilibriumState();
+                std::cout << "Equilibrium state:\n" << x_eq.tail(std::min<Eigen::Index>(12, x_eq.size())).transpose() << "\n";
+                conv->dumpLinearizationOp(elem->getElementSymbol());
             }
         }
     }
     else if (!conv_point.empty() && !opf_solved_) {
-        std::cerr << "[make_OPF] OPF did not succeed; skipping MMC updates.\n";
+        std::cerr << "[make_OPF] OPF did not succeed; skipping converter updates.\n";
+    }
+
+    // DC constant-power loads: the operating voltage of their circuit model is the DC voltage of their bus.
+    if (opf_solved_ && include_dc && vn2_dc_k.size() > 0) {
+        for (const auto& [name, element] : net->getElements()) {
+            auto* cpl = dynamic_cast<LoadPQ*>(element);
+            if (!cpl || !cpl->onDcNetwork()) continue;
+            for (Bus* b : element->getBuses()) {
+                if (b->getBusName() == "gnd" || !busName2Id_.count(b->getBusName())) continue;
+                const int idx = busName2Id_.at(b->getBusName()) - 1;
+                if (idx < 0 || idx >= vn2_dc_k.size()) continue;
+                const double v = std::sqrt(std::max(0.0, vn2_dc_k(idx))) * busBaseKV(element, false, global_params) * 1e3;
+                if (v > 0.0) {
+                    cpl->setDcOperatingVoltage(v);
+                    std::cout << "[make_OPF] " << name << ": constant-power load at " << v / 1e3
+                        << " kV (g = " << cpl->dcConductance() << " S).\n";
+                }
+            }
+        }
+    }
+
+    // Synchronous generators: operating point (terminal voltage, angle, P, Q) from the OPF.
+    if (opf_solved_ && !gen_point_.empty()) {
+        for (int ng = 0; ng < static_cast<int>(gen_source_row_.size()); ++ng) {
+            if (ng >= static_cast<int>(pgen_ac_k.size()) || ng >= static_cast<int>(qgen_ac_k.size())
+                || ng >= static_cast<int>(vn2_ac_k.size()) || ng >= static_cast<int>(theta_ac_k.size())
+                || ng >= static_cast<int>(generator_ac.size()) || ng >= static_cast<int>(IDtoCountmap.size()))
+                continue;
+            for (int i = 0; i < static_cast<int>(gen_source_row_[ng].size()); ++i) {
+                const int row = gen_source_row_[ng][i];
+                if (row < 0 || row >= static_cast<int>(gen_point_.size())) continue;
+                auto* sg = dynamic_cast<Generator*>(gen_point_[row]);
+                if (!sg || i >= pgen_ac_k[ng].size() || i >= generator_ac[ng].rows()) continue;
+                const int slot = static_cast<int>(generator_ac[ng](i, 0)) - 1;
+                if (slot < 0 || slot >= IDtoCountmap[ng].size()) continue;
+                const int bus_row = IDtoCountmap[ng](slot);
+                if (bus_row < 0 || bus_row >= vn2_ac_k[ng].size() || bus_row >= theta_ac_k[ng].size()) continue;
+                const double v_pu = std::sqrt(std::max(0.0, vn2_ac_k[ng](bus_row)));
+                const double Vm_V = v_pu * busBaseKV(sg, true, global_params) * 1e3 * std::sqrt(2.0 / 3.0);
+                const double P_W = pgen_ac_k[ng](i) * baseMVA_ac * 1e6;
+                const double Q_var = qgen_ac_k[ng](i) * baseMVA_ac * 1e6;
+                // bus voltage -> machine terminal (unit transformer, "ideal_transformer")
+                sg->update_operating_point(Vm_V / sg->voltageRatio(), theta_ac_k[ng](bus_row), P_W / sg->units(), Q_var / sg->units(), 0.0, 0.0);
+                try {
+                    sg->solveEquilibrium();
+                    sg->computeABCD();
+                }
+                catch (const std::exception& ex) {
+                    // The machine would keep its previous equilibrium and linearization, which do not belong to
+                    // this operating point: every result after it would be wrong.
+                    throw std::runtime_error("[make_OPF] generator equilibrium failed at the OPF operating point for "
+                        + sg->getElementSymbol() + ": " + ex.what());
+                }
+                if (print_info)
+                    std::cout << "[Updated SG] " << sg->getElementSymbol() << " | V=" << v_pu << " pu, theta="
+                              << theta_ac_k[ng](bus_row) * 180.0 / M_PI << " deg, P=" << P_W / 1e6 << " MW, Q="
+                              << Q_var / 1e6 << " MVAr, Efd=" << sg->fieldVoltage() << " pu\n";
+            }
+        }
+    }
+
+    if (opf_solved_ && !res_point_.empty()) {
+        std::cout << "\n=== Updating " << res_point_.size()
+            << " RES rows with OPF results ===" << std::endl;
+        for (int ng = 0; ng < static_cast<int>(res_source_row_.size()); ++ng) {
+            if (ng >= static_cast<int>(pres_ac_k.size()) || ng >= static_cast<int>(qres_ac_k.size())
+                || ng >= static_cast<int>(vn2_ac_k.size()) || ng >= static_cast<int>(theta_ac_k.size())
+                || ng >= static_cast<int>(res_ac.size()) || ng >= static_cast<int>(IDtoCountmap.size()))
+                continue;
+            for (int i = 0; i < static_cast<int>(res_source_row_[ng].size()); ++i) {
+                const int source = res_source_row_[ng][i];
+                if (source < 0 || source >= static_cast<int>(res_point_.size()))
+                    continue;
+                if (i >= pres_ac_k[ng].size() || i >= qres_ac_k[ng].size() || i >= res_ac[ng].rows())
+                    continue;
+                const int bus_id = static_cast<int>(res_ac[ng](i, 0));
+                const int slot = bus_id - 1;
+                if (slot < 0 || slot >= IDtoCountmap[ng].size())
+                    continue;
+                const int bus_row = IDtoCountmap[ng](slot);
+                if (bus_row < 0 || bus_row >= vn2_ac_k[ng].size() || bus_row >= theta_ac_k[ng].size())
+                    continue;
+
+                const double v_pu = std::sqrt(std::max(0.0, vn2_ac_k[ng](bus_row)));
+                const double theta_rad = theta_ac_k[ng](bus_row);
+                const double Pac_W = pres_ac_k[ng](i) * baseMVA_ac * 1e6;
+                const double Qac_Var = qres_ac_k[ng](i) * baseMVA_ac * 1e6;
+
+                const auto& plants = res_point_[source];
+                double rated_sum = 0.0;
+                std::vector<double> rated(plants.size(), 0.0);
+                for (size_t e = 0; e < plants.size(); ++e) {
+                    if (auto* pv = dynamic_cast<PVplant*>(plants[e]))
+                        rated[e] = std::abs(pv->ratedPower());
+                    else if (auto* wt3_plant = dynamic_cast<WT3plant*>(plants[e]))
+                        rated[e] = std::abs(wt3_plant->ratedPower());
+                    else if (auto* wt4_plant = dynamic_cast<WT4plant*>(plants[e]))
+                        rated[e] = std::abs(wt4_plant->ratedPower());
+                    if (auto* rb = dynamic_cast<RES_base*>(plants[e])) rated[e] *= rb->units();
+                    rated_sum += rated[e];
+                }
+                for (size_t e = 0; e < plants.size(); ++e) {
+                    Element* plant = plants[e];
+                    if (!plant) continue;
+                    const double share = (rated_sum > 0.0) ? rated[e] / rated_sum
+                        : 1.0 / static_cast<double>(plants.size());
+                    // The OPF voltage is per-unit on the base of the plant's bus. A PV plant is built
+                    // at its own line voltage, so scale that nominal peak by v_pu.
+                    double Vm_V = v_pu * busBaseKV(plant, true, global_params) * 1e3 * std::sqrt(2.0 / 3.0);
+                    // With "ideal_transformer" the unit transformer ratio refers the bus voltage to the unit.
+                    auto* res_ratio = dynamic_cast<RES_base*>(plant);
+                    if (res_ratio && res_ratio->gridVoltage() > 0.0)
+                        Vm_V /= res_ratio->voltageRatio();
+                    else if (auto* pv_nom = dynamic_cast<PVplant*>(plant))
+                        Vm_V = pv_nom->nominalPeakVoltage() * v_pu;
+                    else if (auto* wt4_nom = dynamic_cast<WT4plant*>(plant))
+                        Vm_V = wt4_nom->nominalPeakVoltage() * v_pu;
+                    else if (auto* wt3_nom = dynamic_cast<WT3plant*>(plant))
+                        Vm_V = wt3_nom->nominalPeakVoltage() * v_pu;
+                    const double nUnits = dynamic_cast<RES_base*>(plant) ? dynamic_cast<RES_base*>(plant)->units() : 1.0;
+                    plant->update_operating_point(Vm_V, theta_rad, Pac_W * share / nUnits, Qac_Var * share / nUnits, 0.0, 0.0);
+                    auto* pv = dynamic_cast<PVplant*>(plant);
+                    auto* wt4_plant = dynamic_cast<WT4plant*>(plant);
+                    auto* wt3_plant = dynamic_cast<WT3plant*>(plant);
+                    if (!pv && !wt4_plant && !wt3_plant) continue;
+                    try {
+                        // WT3 too: its update_operating_point only stores the new references; without the
+                        // re-solve the plant kept the equilibrium of its input data.
+                        if (pv) { pv->solveEquilibrium(); pv->computeABCD(); }
+                        else if (wt4_plant) { wt4_plant->solveEquilibrium(); wt4_plant->computeABCD(); }
+                        else { wt3_plant->solveEquilibrium(); wt3_plant->computeABCD(); }
+                    }
+                    catch (const std::exception& ex) {
+                        // the plant would keep its previous equilibrium and linearization: results after it are wrong
+                        throw std::runtime_error("[make_OPF] plant equilibrium failed at the OPF operating point for "
+                            + plant->getElementSymbol() + ": " + ex.what());
+                    }
+                    if (print_info) {
+                        const double theta_deg = theta_rad * 180.0 / M_PI;
+                        std::cout << "[Updated PV] " << plant->getElementSymbol()
+                            << " | Vm=" << Vm_V << " Vpk, theta=" << theta_deg
+                            << " deg, P=" << Pac_W * share / 1e6
+                            << " MW, Q=" << Qac_Var * share / 1e6 << " MVAr" << std::endl;
+                    }
+                }
+            }
+        }
     }
 
 }
@@ -1293,230 +1788,6 @@ static void reNumberBusAC(
 }
 
 /**
- * @brief Extend the AC bus dataset by creating additional buses for AC sources.
- *
- * This function scans the network for `AC_source` elements and creates an
- * additional internal AC bus for each detected source. The newly created bus
- * represents the internal terminal of the voltage source, while the original
- * bus remains as the external network connection point.
- *
- * The function first determines the maximum existing bus index within each
- * grid area and assigns a new local bus index accordingly. The newly created
- * bus is initialized with default electrical parameters and inherits the grid
- * information from the original bus.
- *
- * In addition, metadata describing the relationship between the original bus
- * and the newly created bus, together with the source impedance (`Zsrc`), is
- * stored in `data["acsrcMeta"]`. This metadata is subsequently used by
- * `extendBranchAC()` to create the equivalent source impedance branch and by
- * `extendGenAC()` to relocate generators to the newly created buses.
- *
- * @param data           Nested map containing AC network data.
- * @param net            Pointer to the network object.
- * @param global_params  Global parameters used to initialize bus attributes
- *                       (e.g., base voltage).
- */
-static void extendBusAC(
-    std::map<std::string,
-    std::map<std::string, std::map<std::string, double>>>& data,
-    Network* net,
-    std::map<std::string, double>& global_params)
-{
-    // get the maximum bus_i according to grid area
-    std::unordered_map<int, int> max_bus_by_grid;
-    for (auto& [rowKey, row] : data["busAC"]) {
-        int g = static_cast<int>(row["grid"]);
-        int b = static_cast<int>(row["bus_i"]);
-        max_bus_by_grid[g] = std::max(max_bus_by_grid[g], b);
-    }
-
-    // When AC_source is connected, add a new bus
-    for (auto& kv : net->getElements()) {
-        Element* elem = kv.second;
-        auto* src = dynamic_cast<AC_source*>(elem);
-        if (!src) continue;
-
-        // find the connected bus with AC_source（terminal==1）
-        Bus* bus1 = nullptr;
-        for (auto& cx : elem->getConnections()) {
-            if (cx.second == 1) { bus1 = cx.first; break; }
-        }
-        if (!bus1) continue;
-
-        // get order form bus name
-        std::string bus_name = bus1->getBusName();
-        int bus1_id = -1;
-        {
-            std::smatch m;
-            if (std::regex_search(bus_name, m, std::regex(R"((\d+)$)")))
-                bus1_id = std::stoi(m[1].str());
-        }
-        if (bus1_id < 0) continue;
-
-        // find grid that the bus belong
-        int grid = -1;
-        for (auto& [k, row] : data["busAC"]) {
-            if (static_cast<int>(row["bus_i"]) == bus1_id) {
-                grid = static_cast<int>(row["grid"]);
-                break;
-            }
-        }
-        if (grid < 0) continue;
-
-        // create new bus_id
-        int new_bus_id = ++max_bus_by_grid[grid];
-
-        std::string new_row_key = std::to_string(static_cast<int>(data["busAC"].size()));
-        auto& newRow = data["busAC"][new_row_key];
-        newRow["bus_i"] = new_bus_id;
-        newRow["type"] = 1.0;
-        newRow["Pd"] = 0.0;
-        newRow["Qd"] = 0.0;
-        newRow["Gs"] = 0.0;
-        newRow["Bs"] = 0.0;
-        newRow["area"] = grid;
-        newRow["Vm"] = 1.0;
-        newRow["Va"] = 0.0;
-        newRow["baseKV"] = global_params["ACbaseKV"];
-        newRow["zone"] = 1.0;
-        newRow["Vmax"] = 1.1;
-        newRow["Vmin"] = 0.9;
-        newRow["grid"] = grid;
-
-        double zsrc = src->getZsrc();
-
-        std::string metaKey = std::to_string(static_cast<int>(data["acsrcMeta"].size()));
-        auto& meta = data["acsrcMeta"][metaKey];
-        meta["bus1_id"] = bus1_id;
-        meta["new_bus_id"] = new_bus_id;
-        meta["grid"] = grid;
-        meta["Zsrc"] = zsrc;
-    }
-}
-
-/**
- * @brief Extend the AC branch dataset by adding equivalent source impedance branches.
- *
- * This function appends additional AC branches associated with `AC_source`
- * elements. The required information, including the original bus index,
- * the newly created internal bus index, the grid identifier, and the source
- * impedance (`Zsrc`), is retrieved from `data["acsrcMeta"]`, which is
- * generated by `extendBusAC()`.
- *
- * For each `AC_source`, an equivalent branch is created between the original
- * network bus and the newly added internal bus. The branch reactance is
- * obtained by converting the source impedance into the per-unit system using
- * `ACZbase`, while the branch resistance is assumed to be zero. Default
- * thermal limits, tap ratio, phase shift, and operating status are also
- * assigned.
- *
- * The generated branches explicitly model the internal impedance of AC sources
- * and are appended to `data["branchAC"]` for subsequent OPF formulation.
- *
- * @param data           Nested map containing AC network data.
- * @param net            Pointer to the network object (currently reserved for
- *                       interface consistency and future extensions).
- * @param global_params  Map of global parameters used for per-unit conversion
- *                       and branch initialization.
- */
-static void extendBranchAC(
-    std::map<std::string,
-    std::map<std::string, std::map<std::string, double>>>& data,
-    Network* net,
-    std::map<std::string, double>& global_params)
-{
-    // If no AC_source connected, return
-    if (data.find("acsrcMeta") == data.end()) return;
-
-    for (auto& [k, meta] : data["acsrcMeta"]) {
-        int fbus = static_cast<int>(meta["bus1_id"]);
-        int tbus = static_cast<int>(meta["new_bus_id"]);
-        int grid = static_cast<int>(meta["grid"]);
-        double zsrc = meta["Zsrc"];
-
-        std::string brKey = std::to_string(static_cast<int>(data["branchAC"].size()));
-        auto& br = data["branchAC"][brKey];
-
-        br["fbus"] = fbus;
-        br["tbus"] = tbus;
-        br["r"] = 0.0;
-        br["x"] = zsrc/global_params["ACZbase"];
-        br["b"] = 0.0;
-        br["rateAC"] = 100.0;
-        br["rateB"] = 100.0;
-        br["rateC"] = 100.0;
-        br["ratio"] = 0.0;
-        br["angle"] = 0.0;
-        br["status"] = 1.0;
-        br["angmin"] = -360.0;
-        br["angmax"] = 360.0;
-        br["grid"] = grid;
-    }
-
-}
-
-/**
- * @brief Relocate generators to the newly created internal AC source buses.
- *
- * This function updates the generator connection buses after the AC bus
- * extension process. For each `AC_source` element, the original network bus
- * is identified and matched with the corresponding newly created internal bus
- * generated by `extendBusAC()`.
- *
- * The function then scans the generator dataset (`data["genAC"]`) and replaces
- * the bus index of any generator connected to the original bus with the newly
- * created bus index within the same grid. This effectively moves the generator
- * behind the equivalent source impedance branch introduced by
- * `extendBranchAC()`, resulting in a physically consistent network model for
- * OPF analysis.
- *
- * @param data           Nested map containing AC network data.
- * @param net            Pointer to the network object used to identify
- *                       `AC_source` elements and their connections.
- * @param global_params  Map of global parameters (currently unused, reserved
- *                       for interface consistency and future extensions).
- */
-static void extendGenAC(
-    std::map<std::string,
-    std::map<std::string, std::map<std::string, double>>>& data,
-    Network* net,
-    std::map<std::string, double>& global_params)
-{
-    if (data.find("acsrcMeta") == data.end()) return;
-
-    for (const auto& [metaKey, meta] : data["acsrcMeta"]) {
-        const int old_bus_id = static_cast<int>(meta.at("bus1_id"));
-        const int new_bus_id = static_cast<int>(meta.at("new_bus_id"));
-        const int grid = static_cast<int>(meta.at("grid"));
-
-        bool moved_slack_generator = false;
-        for (auto& [key, genRow] : data["genAC"]) {
-            int gen_bus = static_cast<int>(genRow.at("bus"));
-            int gen_grid = static_cast<int>(genRow.at("grid"));
-            if (gen_bus == old_bus_id && gen_grid == grid) {
-                genRow["bus"] = new_bus_id;
-                moved_slack_generator = true;
-            }
-        }
-
-        if (!moved_slack_generator) continue;
-
-        for (auto& [key, busRow] : data["busAC"]) {
-            int bus_id = static_cast<int>(busRow.at("bus_i"));
-            int bus_grid = static_cast<int>(busRow.at("grid"));
-            if (bus_grid != grid) continue;
-
-            if (bus_id == old_bus_id && busRow["type"] == 3.0) {
-                busRow["type"] = 1.0;
-            }
-            else if (bus_id == new_bus_id) {
-                busRow["type"] = 3.0;
-            }
-        }
-    }
-}
-
-/**
  * @brief Ensure the existence of at least one generator for OPF formulation.
  *
  * This function checks whether the AC generator dataset (`data["genAC"]`)
@@ -1548,7 +1819,8 @@ static void ensureRESGen(
     if (!data["genAC"].empty()) return;
 
     if (data["resAC"].empty())
-        throw std::runtime_error("[ensureRESGen] No generator exists, and no RES bus is available.");
+        throw std::runtime_error("the OPF needs an AC source, a generator or a renewable plant in the AC network "
+            "(none found: a device-only case has no power flow).");
 
     const auto& resRow = data["resAC"].begin()->second;
 
@@ -1655,6 +1927,10 @@ void PowerFlow::load_params_ac(const std::string& acgrid_name, const std::unorde
         gencost_entire_ac = dataOPF.at("gencost");
         res_entire_ac = dataOPF.at("res");
     }
+    // An empty RES file reads as one zero entry: no RES (the filters below index column 11, which a matrix
+    // with fewer columns does not have).
+    if (res_entire_ac.cols() < 12)
+        res_entire_ac.resize(0, 12);
 
 
 
@@ -1670,6 +1946,8 @@ void PowerFlow::load_params_ac(const std::string& acgrid_name, const std::unorde
     generator_ac.resize(ngrids);
     gencost_ac.resize(ngrids);
     res_ac.resize(ngrids);
+    res_source_row_.assign(ngrids, {});
+    gen_source_row_.assign(ngrids, {});
     pd_ac.resize(ngrids);
     qd_ac.resize(ngrids);
     sres_ac.resize(ngrids);
@@ -1719,6 +1997,7 @@ void PowerFlow::load_params_ac(const std::string& acgrid_name, const std::unorde
         generator_ac[ng].resize(gen_rows.size(), gen_entire_ac.cols());
         for (size_t i = 0; i < gen_rows.size(); ++i)
             generator_ac[ng].row(i) = gen_entire_ac.row(gen_rows[i]);
+        gen_source_row_[ng] = gen_rows;
 
         // Filter gencosts
         for (int i = 0; i < gencost_entire_ac.rows(); ++i) {
@@ -1739,6 +2018,7 @@ void PowerFlow::load_params_ac(const std::string& acgrid_name, const std::unorde
         for (size_t i = 0; i < res_rows.size(); ++i) {
             res_ac[ng].row(i) = res_entire_ac.row(res_rows[i]);
         }
+        res_source_row_[ng] = res_rows;
 
         //Local index and references
         nbuses_ac[ng] = static_cast<int>(bus_ac[ng].rows());
@@ -1770,8 +2050,6 @@ void PowerFlow::load_params_ac(const std::string& acgrid_name, const std::unorde
         // Normalize RES capacity
         if (res_ac[ng].size() == 0) {
             sres_ac[ng] = Eigen::VectorXd::Zero(0);
-            // pres_ac[ng] = Eigen::VectorXd::Zero(0);
-            // qres_ac[ng] = Eigen::VectorXd::Zero(0);
             continue;
         }
         else {
@@ -1808,8 +2086,12 @@ void PowerFlow::load_params_ac(const std::string& acgrid_name, const std::unorde
  *
  * @note The converter operating state (`convState_dc`) is determined from the
  *       sign of the active power injection (`P_g`), where a non-negative value
- *       denotes rectifier operation and a negative value denotes inverter
- *       operation.
+ *       denotes inverter operation and a negative value denotes rectifier
+ *       operation (convState_dc 1 = inverter, 0 = rectifier). It selects
+ *       LossCinv / LossCrec. The direction is imposed (vsc_control) only for
+ *       P-controlled converters (type_dc 1); a DC-voltage or droop converter
+ *       takes the direction the optimum needs, and a warning is printed when
+ *       it differs from the one of the loss coefficient.
  *
  * @note The converter loss coefficients (`aloss_dc`, `bloss_dc`, and
  *       `closs_dc`) are converted into the per-unit system using the system
@@ -1891,6 +2173,16 @@ void PowerFlow::load_params_dc(const std::string& dcgrid_name, const std::unorde
     bf_dc = conv_dc.col(10);
     rc_dc = conv_dc.col(11);
     xc_dc = conv_dc.col(12);
+    // Not in the converter model of this OPF: the filter between transformer and reactor (rtf + jxtf and rc + jxc
+    // are one series impedance) and the status column (every row is in service).
+    for (int i = 0; i < nconvs_dc; ++i) {
+        if (bf_dc(i) != 0.0)
+            std::cerr << "[WARN] OPF: converter " << i + 1 << ": filter susceptance bf = " << bf_dc(i)
+                << " pu is not modelled (ignored).\n";
+        if (conv_dc(i, 17) == 0.0)
+            std::cerr << "[WARN] OPF: converter " << i + 1 << " has status 0; converter status is not supported, "
+                "it is in the OPF.\n";
+    }
 
     ztfc_dc = (rtf_dc + rc_dc).array().cast<std::complex<double>>()
         + std::complex<double>(0.0, 1.0) * (xtf_dc + xc_dc).array().cast<std::complex<double>>();
@@ -1912,8 +2204,12 @@ void PowerFlow::load_params_dc(const std::string& dcgrid_name, const std::unorde
         }
     }
 
+    // MatACDC units and per-unit rule (the column names, defaults 1.103 MW / 0.887 kV / 2.885 and 4.371 Ohm and the
+    // case data are MatACDC's): LossA [MW], LossB [MW/kA], LossC [MW/kA^2] with the phase current in kA and
+    // I_base = S_base / (sqrt(3) basekVac). So b_pu = LossB / (sqrt(3) kV) and c_pu = LossC S_base / (3 kV^2).
+    // It was LossB / kV and LossC S_base / kV^2 (losses too large by sqrt(3) and 3).
     aloss_dc = conv_dc.col(18) / baseMW_dc;
-    bloss_dc = conv_dc.col(19).array() / basekV_dc.array();
-    closs_dc = closs_dc.array() / (basekV_dc.array().square() / baseMW_dc);
+    bloss_dc = conv_dc.col(19).array() / (std::sqrt(3.0) * basekV_dc.array());
+    closs_dc = closs_dc.array() * baseMW_dc / (3.0 * basekV_dc.array().square());
 
 }

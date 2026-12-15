@@ -19,6 +19,8 @@
  */
 class Admittance : public Impedance_base {
 public:
+    /// A Y-matrix only (no state-space realisation).
+    bool hasTimeDomainModel() const override { return false; }
     /**
      * @brief Construct an admittance element from a dense value matrix.
      * @param symbol Element identifier (e.g. Y1, Y2).

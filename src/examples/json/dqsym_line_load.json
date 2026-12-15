@@ -1,0 +1,106 @@
+{
+  "simulation": {
+    "title": "dqsym_line_load",
+    "description": "DQsym time-domain run of a 100 km three-phase line (lumped T-section ladder, automatic sections) feeding an R-L load; the load current matches the distributed-line phasor solution (14.164 A peak).",
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "gnd",
+      "location": "GND",
+      "pins": 1
+    },
+    {
+      "id": "B1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "B2",
+      "location": "AC1",
+      "pins": 3
+    }
+  ],
+  "components": [
+    {
+      "id": "Vs",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 1000.0,
+      "values": [
+        0.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "B1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TL",
+      "location": "AC1",
+      "type": "transmission_line",
+      "pins": 3,
+      "values": [
+        3e-05,
+        1e-06,
+        0.0,
+        1.2e-11,
+        100000.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "B1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "B2",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "Ld",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        50.0,
+        0.05,
+        0.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "B2",
+          "terminal": 1
+        }
+      ]
+    }
+  ],
+  "computations": [
+    {
+      "type": "dqsym",
+      "dt": 1e-05,
+      "t_start": 0.0,
+      "t_end": 0.1,
+      "frequency": 50.0,
+      "n_keep": 2,
+      "switch_count": 0,
+      "switch_on_resistance": [],
+      "switch_off_resistance": [],
+      "switch_types": [],
+      "output_bus_ids": [
+        "B2"
+      ],
+      "initial_state": "steady_state",
+      "csv_file": "dqsym_line_load.csv",
+      "plot": true
+    }
+  ]
+}

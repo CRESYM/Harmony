@@ -4,6 +4,10 @@
  */
 #include "DC_source.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 DC_source::DC_source(const std::string& symbol, const std::string& location, int pins, double Vi, double Z)
 	: Source_base(symbol, location, pins){
 	// For a DC source, the Y-parameter matrix is not frequency-dependent and can have resistive conductance entries based on the internal resistance
@@ -123,7 +127,7 @@ DC_source::DC_source(const std::string& symbol, const std::string& location, int
 std::vector<std::vector<complex<double>>> DC_source::compute_y_parameters(double /*frequency*/)
 {
 	auto Y = yFromSeriesResistance();
-	if (transformation && isDcLocation())
+	if (transformationActive() && isDcLocation())
 		return reduceDcY(Y);
 	return Y;
 }
@@ -140,27 +144,32 @@ void DC_source::writeMNAmatrix(SymEngine::DenseMatrix& matrix,
     }
 
     std::vector<RCP<const Basic>> symbols;
+    const bool has1 = node1 && (bus_indices.count(node1) != 0);
+    const bool has2 = node2 && (bus_indices.count(node2) != 0);
 
     for (int p = 0; p < input_pins; ++p) {
         int row = location + p;
         RCP<const Basic> v_sym = symbol("V_" + getElementSymbol() + std::to_string(p));
         symbols.push_back(v_sym);
 
-        if (node1 && (bus_indices.count(node1) != 0)) {
-            int r = bus_indices[node1] + p;
+        // Branch equation v1 - v2 - R i = V: the source voltage enters once (as in AC_source). With both
+        // terminals on buses the two contributions cancelled before. Only terminal 2 on a bus: -v2 = -V, unchanged.
+        if (has1 || has2)
             matrix.set(row, matrix.ncols() - 1,
-                addSym(matrix.get(row, matrix.ncols() - 1), v_sym));
+                addSym(matrix.get(row, matrix.ncols() - 1), has1 ? v_sym : mul(minus_one, v_sym)));
+        if (has1) {
+            int r = bus_indices[node1] + p;
             matrix.set(row, r, one);
             matrix.set(r, row, one);
         }
-        if (node2 && (bus_indices.count(node2) != 0)) {
+        if (has2) {
             int r = bus_indices[node2] + p;
-            matrix.set(row, matrix.ncols() - 1,
-                addSym(matrix.get(row, matrix.ncols() - 1), mul(minus_one, v_sym)));
             matrix.set(row, r, mul(integer(-1), one));
             matrix.set(r, row, mul(integer(-1), one));
         }
     }
+    // Internal resistance: the same series R as in the frequency-domain Y (yFromSeriesResistance).
+    stampSeriesResistance(matrix, location);
     symbol_map[this] = symbols;
 }
 

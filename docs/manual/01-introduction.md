@@ -45,7 +45,7 @@ Harmony models:
 - **AC grids** — three-phase (or reduced pin count) buses and branches
 - **DC grids** — two-conductor buses typical of HVDC networks
 - **Converters** — especially MMC with full control chain (PLL, power/voltage controllers, filters)
-- **Renewable plants** — wind (type 3 and 4), PV, wind-power plant aggregations
+- **Renewable plants** — wind (type 3 and 4), PV; a park of N identical units with `"units"`
 - **Passives** — R, L, C, transformers (ideal and real), transmission lines, cables, overhead lines
 - **Sources and loads** — AC/DC sources, generators, PQ loads
 
@@ -111,7 +111,7 @@ Before running studies you need:
 
 - A working **Harmony build** (see [Chapter 2](02-getting-started.md))
 - **`conda activate harmony`** before each run (see [`../running-harmony.md`](../running-harmony.md))
-- **Gurobi** license for OPF studies (free academic licenses available)
+- An **OPF solver** for OPF studies: Ipopt (default), Clarabel or SCIP (open, part of the conda environment) or Gurobi (licence; free for academics; loaded at run time when installed)
 - Basic familiarity with power-system concepts (buses, per-unit, converters)
 - For plotting examples: display/OpenGL support (ImPlot/GLFW)
 

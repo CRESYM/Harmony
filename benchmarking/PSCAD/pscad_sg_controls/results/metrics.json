@@ -1,0 +1,176 @@
+{
+  "title": "Synchronous machine with exciter, governor and PSS: Harmony vs PSCAD (DLIA)",
+  "comparisons": {
+    "st1a": {
+      "points": 25,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 300.0,
+      "mean_rel_error": 0.017978596684078686,
+      "max_rel_error": 0.09954779763419622,
+      "max_error_frequency_Hz": 1.6,
+      "median_rel_error": 0.004388743002681899,
+      "band_mean_rel_error": {
+        "0.5-1.4 Hz": 0.01519082940041012,
+        "1.4-2.1 Hz": 0.07423844442761202,
+        "2.1-10 Hz": 0.0043881650256062344,
+        "10-70 Hz": 0.0027882592574506376,
+        "70-301 Hz": 0.013178312707792728
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 20 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_st1a.svg",
+        "results/overlay_st1a.pdf"
+      ]
+    },
+    "st1a_tm02": {
+      "points": 25,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 300.0,
+      "mean_rel_error": 0.01825894969296934,
+      "max_rel_error": 0.08835814769391052,
+      "max_error_frequency_Hz": 1.25,
+      "median_rel_error": 0.004567987021127519,
+      "band_mean_rel_error": {
+        "0.5-1.4 Hz": 0.041369052650429235,
+        "1.4-2.1 Hz": 0.05578330091509432,
+        "2.1-10 Hz": 0.005003661349658282,
+        "10-70 Hz": 0.002852789837974303,
+        "70-301 Hz": 0.013138899656770137
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 20 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_st1a_tm02.svg",
+        "results/overlay_st1a_tm02.pdf"
+      ]
+    },
+    "st1a_tm08": {
+      "points": 25,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 300.0,
+      "mean_rel_error": 0.015703885196297847,
+      "max_rel_error": 0.10084628756437156,
+      "max_error_frequency_Hz": 1.75,
+      "median_rel_error": 0.004391540978961558,
+      "band_mean_rel_error": {
+        "0.5-1.4 Hz": 0.014193842928290018,
+        "1.4-2.1 Hz": 0.06015542572139629,
+        "2.1-10 Hz": 0.005394854314737768,
+        "10-70 Hz": 0.002725008864209169,
+        "70-301 Hz": 0.01319184933013719
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 20 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_st1a_tm08.svg",
+        "results/overlay_st1a_tm08.pdf"
+      ]
+    },
+    "gen_tgov1": {
+      "points": 28,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 300.0,
+      "mean_rel_error": 0.02335614652332847,
+      "max_rel_error": 0.09116620085573676,
+      "max_error_frequency_Hz": 1.622,
+      "median_rel_error": 0.008530269129319451,
+      "band_mean_rel_error": {
+        "0.5-1.4 Hz": 0.01658557383213476,
+        "1.4-2.1 Hz": 0.07076180763237917,
+        "2.1-10 Hz": 0.005280198408006236,
+        "10-70 Hz": 0.002738376551291925,
+        "70-301 Hz": 0.013131673398640149
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 20 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_gen_tgov1.svg",
+        "results/overlay_gen_tgov1.pdf"
+      ]
+    },
+    "gen_pss": {
+      "points": 28,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 300.0,
+      "mean_rel_error": 0.018417079581058714,
+      "max_rel_error": 0.05460994257548607,
+      "max_error_frequency_Hz": 1.75,
+      "median_rel_error": 0.008527290986269314,
+      "band_mean_rel_error": {
+        "0.5-1.4 Hz": 0.021005738477570313,
+        "1.4-2.1 Hz": 0.04909263322220024,
+        "2.1-10 Hz": 0.0054231193394690845,
+        "10-70 Hz": 0.0027103903205027693,
+        "70-301 Hz": 0.013127863811619298
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 20 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_gen_pss.svg",
+        "results/overlay_gen_pss.pdf"
+      ]
+    },
+    "ac1a": {
+      "points": 25,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 300.0,
+      "mean_rel_error": 0.034315512663018306,
+      "max_rel_error": 0.14959301782673784,
+      "max_error_frequency_Hz": 1.6,
+      "median_rel_error": 0.010680282816403396,
+      "band_mean_rel_error": {
+        "0.5-1.4 Hz": 0.02724478679014421,
+        "1.4-2.1 Hz": 0.12255545732556418,
+        "2.1-10 Hz": 0.06376441672533505,
+        "10-70 Hz": 0.0028672534443370283,
+        "70-301 Hz": 0.013193168456678566
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 20 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_ac1a.svg",
+        "results/overlay_ac1a.pdf"
+      ]
+    }
+  },
+  "harmony_seconds": {
+    "st1a": 0.271,
+    "st1a_tm02": 0.197,
+    "st1a_tm08": 0.239,
+    "gen_tgov1": 0.323,
+    "gen_pss": 0.245,
+    "ac1a": 0.369
+  },
+  "wall_seconds": 101.1
+}

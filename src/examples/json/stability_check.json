@@ -1,21 +1,55 @@
 {
     "simulation": {
         "title": "stability_check",
-        "description": "JSON equivalent of example_stability_check.cpp — same network, OPF, and stability plots as the C++ example.",
+        "description": "JSON equivalent of example_stability_check.cpp \u2014 same network, OPF, and stability plots as the C++ example; grid equivalents in both AC areas.",
         "output_directory": "./files",
-        "frequency_range": { "start": 0.1, "end": 10000, "points": 100 },
+        "frequency_range": {
+            "start": 0.1,
+            "end": 10000,
+            "points": 100
+        },
         "nominal_power": 100.0,
         "nominal_voltage": 345.0,
-        "dc_nominal_voltage": 400.0,
+        "dc_nominal_voltage": 640.0,
         "omega": 314.1592653589793
     },
     "buses": [
-        { "id": "ACBUS01", "location": "AC1", "pins": 3, "enabled": true },
-        { "id": "ACBUS02", "location": "AC1", "pins": 3, "enabled": true },
-        { "id": "ACBUS03", "location": "AC2", "pins": 3, "enabled": true },
-        { "id": "ACBUS04", "location": "AC2", "pins": 3, "enabled": true },
-        { "id": "DCBUS01", "location": "DC1", "pins": 2, "enabled": true },
-        { "id": "DCBUS02", "location": "DC1", "pins": 2, "enabled": true }
+        {
+            "id": "ACBUS01",
+            "location": "AC1",
+            "pins": 3,
+            "enabled": true
+        },
+        {
+            "id": "ACBUS02",
+            "location": "AC1",
+            "pins": 3,
+            "enabled": true
+        },
+        {
+            "id": "ACBUS03",
+            "location": "AC2",
+            "pins": 3,
+            "enabled": true
+        },
+        {
+            "id": "ACBUS04",
+            "location": "AC2",
+            "pins": 3,
+            "enabled": true
+        },
+        {
+            "id": "DCBUS01",
+            "location": "DC1",
+            "pins": 2,
+            "enabled": true
+        },
+        {
+            "id": "DCBUS02",
+            "location": "DC1",
+            "pins": 2,
+            "enabled": true
+        }
     ],
     "components": [
         {
@@ -23,8 +57,15 @@
             "location": "AC2",
             "type": "load",
             "pins": 3,
-            "values": [3859.46, 2.047, 0.0],
-            "connected_bus": { "bus_id": "ACBUS04", "terminal": 1 },
+            "values": [
+                3859.46,
+                2.047,
+                0.0
+            ],
+            "connected_bus": {
+                "bus_id": "ACBUS04",
+                "terminal": 1
+            },
             "enabled": true
         },
         {
@@ -32,8 +73,10 @@
             "location": "AC1",
             "type": "ac_source",
             "pins": 3,
-            "voltage": 345000.0,
-            "values": [0.1],
+            "voltage": 281691.3786616803,
+            "values": [
+                0.025
+            ],
             "opf_info": {
                 "Pmax": 250.0,
                 "Pmin": 0.0,
@@ -47,7 +90,10 @@
                 "Vg": 365.7,
                 "Ref": 1.0
             },
-            "connected_bus": { "bus_id": "ACBUS01", "terminal": 1 },
+            "connected_bus": {
+                "bus_id": "ACBUS01",
+                "terminal": 1
+            },
             "enabled": true
         },
         {
@@ -55,10 +101,19 @@
             "location": "AC1",
             "type": "impedance",
             "pins": 3,
-            "complex": [1.0, 40.0],
+            "complex": [
+                1.0,
+                40.0
+            ],
             "connected_buses": [
-                { "bus_id": "ACBUS01", "terminal": 1 },
-                { "bus_id": "ACBUS02", "terminal": 2 }
+                {
+                    "bus_id": "ACBUS01",
+                    "terminal": 1
+                },
+                {
+                    "bus_id": "ACBUS02",
+                    "terminal": 2
+                }
             ],
             "enabled": true
         },
@@ -67,10 +122,19 @@
             "location": "AC2",
             "type": "impedance",
             "pins": 3,
-            "complex": [1.0, 40.0],
+            "complex": [
+                1.0,
+                40.0
+            ],
             "connected_buses": [
-                { "bus_id": "ACBUS03", "terminal": 1 },
-                { "bus_id": "ACBUS04", "terminal": 2 }
+                {
+                    "bus_id": "ACBUS03",
+                    "terminal": 1
+                },
+                {
+                    "bus_id": "ACBUS04",
+                    "terminal": 2
+                }
             ],
             "enabled": true
         },
@@ -79,10 +143,18 @@
             "location": "DC1",
             "type": "impedance",
             "pins": 2,
-            "values": [10.0],
+            "values": [
+                10.0
+            ],
             "connected_buses": [
-                { "bus_id": "DCBUS01", "terminal": 1 },
-                { "bus_id": "DCBUS02", "terminal": 2 }
+                {
+                    "bus_id": "DCBUS01",
+                    "terminal": 1
+                },
+                {
+                    "bus_id": "DCBUS02",
+                    "terminal": 2
+                }
             ],
             "enabled": true
         },
@@ -90,78 +162,108 @@
             "id": "MMC1",
             "location": "AC1_DC1",
             "type": "mmc",
-            "converter_params": [
-                314.1592653589793,
-                50000000.0,
-                0.0,
-                0.0,
-                281691.3786616803,
-                50000000.0,
-                400000.0,
-                0.05,
-                1.07,
-                0.01,
-                400.0,
-                0.0005,
-                0.0001,
-                0.0
-            ],
-            "controller_params": [
-                1, 0, 0.001103374, 0.00073, 1, 0,
-                0,
-                1, 0, 6.6667e-07, 3.3333e-04, 1, 50000000.0,
-                0,
-                1, 0, 6.6667e-07, 3.3333e-04, 1, 0,
-                1, 0, 120.0, 400.0, 1, 0.0,
-                1, 0, 19.93, 4500.0, 1, 166.67,
-                1, 0, 117.93, 85000.0, 2, 666.67, 0.0,
-                1, 0, 19.93, 4500.0, 2, 0.0, 0.0,
-                0
-            ],
+            "converter": {
+                "omega_0": 314.1592653589793,
+                "P_nom": 50000000.0,
+                "Q_nom": 0.0,
+                "theta_nom": 0.0,
+                "V_ac": 281691.3786616803,
+                "P_dc": 50000000.0,
+                "V_dc": 640000.0,
+                "L_arm": 0.05,
+                "R_arm": 1.07,
+                "C_arm": 0.01,
+                "N_sm": 400.0,
+                "L_reactor": 0.0005,
+                "R_reactor": 0.0001,
+                "t_delay": 0.0
+            },
+            "controllers": {
+                "pll": { "kp": 0.001103374, "ki": 0.00073, "ref": 0 },
+                "active_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": 50000000.0 },
+                "reactive_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": 0 },
+                "energy": { "kp": 120.0, "ki": 400.0, "ref": 0.0 },
+                "zcc": { "kp": 19.93, "ki": 4500.0, "ref": 166.67 },
+                "occ": { "kp": 117.93, "ki": 85000.0, "ref": [666.67, 0.0] },
+                "ccc": { "kp": 19.93, "ki": 4500.0, "ref": [0.0, 0.0] }
+            },
             "connected_buses": [
-                { "bus_id": "ACBUS02", "terminal": 1 },
-                { "bus_id": "DCBUS01", "terminal": 2 }
+                {
+                    "bus_id": "ACBUS02",
+                    "terminal": 1
+                },
+                {
+                    "bus_id": "DCBUS01",
+                    "terminal": 2
+                }
             ],
-            "opf_info": { "type_dc": 1, "type_ac": 1 },
             "enabled": true
         },
         {
             "id": "MMC2",
             "location": "AC2_DC1",
             "type": "mmc",
-            "converter_params": [
-                314.1592653589793,
-                -50000000.0,
-                -10000000.0,
-                0.0,
-                281691.3786616803,
-                -50000000.0,
-                400000.0,
-                0.05,
-                1.07,
-                0.01,
-                400.0,
-                0.0005,
-                0.0001,
-                0.0
-            ],
-            "controller_params": [
-                1, 0, 0.001103374, 0.00073, 1, 0,
-                1, 0, 2.0, 82.0, 1, 400000.0,
-                0,
-                0,
-                1, 0, 6.6667e-07, 3.3333e-04, 1, -10000000.0,
-                1, 0, 120.0, 400.0, 1, 0.0,
-                1, 0, 19.93, 4500.0, 1, -41.66,
-                1, 0, 117.93, 85000.0, 2, -89.71, 0.0,
-                1, 0, 19.93, 4500.0, 2, 0.0, 0.0,
-                0
-            ],
+            "converter": {
+                "omega_0": 314.1592653589793,
+                "P_nom": -50000000.0,
+                "Q_nom": -10000000.0,
+                "theta_nom": 0.0,
+                "V_ac": 281691.3786616803,
+                "P_dc": -50000000.0,
+                "V_dc": 640000.0,
+                "L_arm": 0.05,
+                "R_arm": 1.07,
+                "C_arm": 0.01,
+                "N_sm": 400.0,
+                "L_reactor": 0.0005,
+                "R_reactor": 0.0001,
+                "t_delay": 0.0
+            },
+            "controllers": {
+                "pll": { "kp": 0.001103374, "ki": 0.00073, "ref": 0 },
+                "dc_voltage": { "kp": 0.05, "ki": 2.0, "ref": 640000.0 },
+                "reactive_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": -10000000.0 },
+                "energy": { "kp": 120.0, "ki": 400.0, "ref": 0.0 },
+                "zcc": { "kp": 19.93, "ki": 4500.0, "ref": -41.66 },
+                "occ": { "kp": 117.93, "ki": 85000.0, "ref": [-89.71, 0.0] },
+                "ccc": { "kp": 19.93, "ki": 4500.0, "ref": [0.0, 0.0] }
+            },
             "connected_buses": [
-                { "bus_id": "ACBUS03", "terminal": 1 },
-                { "bus_id": "DCBUS02", "terminal": 2 }
+                {
+                    "bus_id": "ACBUS03",
+                    "terminal": 1
+                },
+                {
+                    "bus_id": "DCBUS02",
+                    "terminal": 2
+                }
             ],
-            "opf_info": { "type_dc": 2, "type_ac": 1 },
+            "enabled": true
+        },
+        {
+            "id": "GRID2",
+            "location": "AC2",
+            "type": "ac_source",
+            "pins": 3,
+            "voltage": 281691.3786616803,
+            "values": [
+                0.025
+            ],
+            "opf_info": {
+                "Pmax": 250.0,
+                "Pmin": -250.0,
+                "Qmax": 100.0,
+                "Qmin": -100.0,
+                "c2": 0.11,
+                "c1": 5.0,
+                "c0": 150.0,
+                "Vg": 345.0,
+                "Ref": 1.0
+            },
+            "connected_bus": {
+                "bus_id": "ACBUS04",
+                "terminal": 1
+            },
             "enabled": true
         }
     ],
@@ -177,7 +279,11 @@
             "type": "stability_assessment",
             "converter_id": "MMC2",
             "location": "DC",
-            "frequency_range": { "start": 0.1, "end": 10000, "points": 100 },
+            "frequency_range": {
+                "start": 0.1,
+                "end": 10000,
+                "points": 100
+            },
             "plot": true,
             "plot_type": "bode"
         },
@@ -185,14 +291,22 @@
             "type": "stability_assessment",
             "converter_id": "MMC2",
             "location": "DC",
-            "frequency_range": { "start": 10, "end": 2000, "points": 200 },
+            "frequency_range": {
+                "start": 10,
+                "end": 2000,
+                "points": 200
+            },
             "plot": true,
             "plot_type": "nyquist"
         },
         {
             "type": "y_matrix",
             "component_id": "MMC2",
-            "frequency_range": { "start": 1, "end": 1000, "points": 100 },
+            "frequency_range": {
+                "start": 1,
+                "end": 1000,
+                "points": 100
+            },
             "plot": true
         }
     ]

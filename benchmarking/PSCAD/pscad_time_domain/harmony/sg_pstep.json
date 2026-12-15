@@ -1,0 +1,171 @@
+{
+ "simulation": {
+  "title": "sg_pstep",
+  "description": "SG of pscad_sg_controls/harmony/gen_tgov1.json on the 13.8 kV infinite bus behind 0.01 ohm (10 nH added)",
+  "output_directory": "./files"
+ },
+ "buses": [
+  {
+   "id": "gnd",
+   "location": "GND",
+   "pins": 1,
+   "enabled": true
+  },
+  {
+   "id": "b0",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  },
+  {
+   "id": "b1",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  },
+  {
+   "id": "b1_r",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  }
+ ],
+ "components": [
+  {
+   "id": "Vs",
+   "location": "AC1",
+   "type": "ac_source",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "b0",
+     "terminal": 1
+    },
+    {
+     "bus_id": "gnd",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "voltage": 11267.65281680262,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "id": "Rs",
+   "location": "AC1",
+   "type": "resistor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "b0",
+     "terminal": 1
+    },
+    {
+     "bus_id": "b1_r",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    0.01,
+    0.01,
+    0.01
+   ]
+  },
+  {
+   "id": "Ls",
+   "location": "AC1",
+   "type": "inductor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "b1_r",
+     "terminal": 1
+    },
+    {
+     "bus_id": "b1",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    1e-08,
+    1e-08,
+    1e-08
+   ]
+  },
+  {
+   "id": "G1",
+   "location": "AC1",
+   "type": "generator",
+   "pins": 3,
+   "voltage": 13800.0,
+   "machine": {
+    "S_MVA": 120,
+    "V_kV": 13.8,
+    "f_Hz": 60,
+    "Ra": 0.003059,
+    "Xl": 0.163,
+    "Xd": 1.014,
+    "Xd_p": 0.314,
+    "Xd_pp": 0.28,
+    "Xq": 0.77,
+    "Xq_pp": 0.375,
+    "Td0_p": 6.55,
+    "Td0_pp": 0.039,
+    "Tq0_pp": 0.071,
+    "H": 3.117,
+    "D": 0
+   },
+   "exciter": {
+    "type": "st1a",
+    "TR": 0.02,
+    "TS": 0.02
+   },
+   "governor": {
+    "type": "tgov1"
+   },
+   "operating_point": {
+    "P_MW": 60.00008273413289,
+    "Q_MVAr": 0.01060501965658711,
+    "V_pu": 1.0031407389268339,
+    "angle_deg": 3.6033589040626306e-05
+   },
+   "connected_bus": {
+    "bus_id": "b1",
+    "terminal": 1
+   }
+  }
+ ],
+ "computations": [
+  {
+   "type": "dqsym",
+   "dt": 5e-06,
+   "t_start": 0.0,
+   "t_end": 3.5,
+   "frequency": 60.0,
+   "n_keep": 2,
+   "switch_count": 0,
+   "switch_on_resistance": [],
+   "switch_off_resistance": [],
+   "switch_types": [],
+   "output_bus_ids": [
+    "b1"
+   ],
+   "initial_state": "steady_state",
+   "plot": false,
+   "output_step": 0.0001,
+   "setpoint_events": [
+    {
+     "component": "G1",
+     "quantity": "P",
+     "time": 0.5,
+     "value": 48000082.734132886
+    }
+   ],
+   "res_operating_point": "parameters"
+  }
+ ]
+}

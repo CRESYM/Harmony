@@ -77,6 +77,9 @@
 #include <deque>
 #include <cstdlib>
 
+/// pi (one definition for all translation units; also in unity builds)
+inline constexpr double kPi = 3.14159265358979323846;
+
 using SymEngine::RCP;
 using SymEngine::Basic;
 using SymEngine::DenseMatrix;
@@ -96,9 +99,6 @@ using SymEngine::Symbol;
 using SymEngine::SymEngineException;
 using SymEngine::RealMPFR;
 
-using namespace std;
-using namespace std::complex_literals;
-using namespace Eigen;
 
 /**
  * @brief Convert a nested string-keyed table to a dense Eigen matrix.

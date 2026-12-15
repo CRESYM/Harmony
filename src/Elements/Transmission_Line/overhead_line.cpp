@@ -6,6 +6,10 @@
 
 #include <algorithm>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 
 // Define constructors for Conductors
 Overhead_Line::Conductors::Conductors(std::string organization, std::vector<int>& numbers, std::vector<double>& values_distances, double rc, double Rdc, double dsag, double dsb = 0, std::tuple<std::vector<double>, std::vector<double>> pos = { {},{} })
@@ -53,6 +57,9 @@ Overhead_Line::Conductors::Conductors(std::string organization, std::vector<int>
 		estimate_offset();
 	else if (organization == "absolute") {
 		positions = pos;
+		if (std::get<0>(positions).empty())
+			throw std::invalid_argument("Organization \"absolute\" needs the bundle positions (JSON conductor \"positions\": "
+				"[[x, y], ...], one per bundle, in m, before the sag correction).");
 		if (std::get<0>(positions).size() != static_cast<size_t>(number_bundles)
 			|| std::get<1>(positions).size() != static_cast<size_t>(number_bundles)) {
 			throw std::invalid_argument("Incorrect absolute positions. Number of positions does not match the number of bundles.");
@@ -67,6 +74,9 @@ Overhead_Line::Conductors::Conductors(std::string organization, std::vector<int>
 	std::vector<double> x;
 	std::vector<double> y;
 	std::tie(x, y) = positions;
+	if (x.size() != static_cast<size_t>(number_bundles) || y.size() != static_cast<size_t>(number_bundles))
+		throw std::invalid_argument("Organization \"" + organization + "\" gives " + std::to_string(x.size())
+			+ " bundle positions for " + std::to_string(number_bundles) + " bundles.");
 
 	std::vector<double> xsb;
 	std::vector<double> ysb;
@@ -105,9 +115,10 @@ void Overhead_Line::Conductors::estimate_flat() {
 
 void Overhead_Line::Conductors::estimate_vertical() {
 	if (number_bundles == 3) {
+		// lowest bundle at ybc (as for six bundles); it started one spacing higher, at ybc + deltaYbc
 		std::vector<double> x;
 		std::vector<double> y;
-		for (int i = 1; i <= number_bundles; ++i) {
+		for (int i = 0; i < number_bundles; ++i) {
 			x.push_back(deltaXbc / 2);
 			y.push_back(ybc + i * deltaYbc);
 		}
@@ -127,7 +138,9 @@ void Overhead_Line::Conductors::estimate_vertical() {
 void Overhead_Line::Conductors::estimate_delta() {
 	if (number_bundles % 3 == 0) {
 		if (number_bundles == 3) {
-			std::vector<double> x = { -deltaXbc / 2, deltaXbc / 2, 0 };
+			// documented arrangement (manual figure, PSCAD 3H5): outer bundles at -deltaXbc and +deltaXbc,
+			// the middle one raised by deltaYbc
+			std::vector<double> x = { -deltaXbc, 0, deltaXbc };
 			std::vector<double> y = { ybc, ybc + deltaYbc, ybc };
 			positions = std::make_tuple(x, y);
 		}
@@ -136,6 +149,9 @@ void Overhead_Line::Conductors::estimate_delta() {
 									  deltaXbc / 2, deltaXbc / 2 + deltaTildeXbc / 2, deltaXbc / 2 + deltaTildeXbc };
 			std::vector<double> y = { ybc, ybc + deltaYbc, ybc, ybc, ybc + deltaYbc, ybc };
 			positions = std::make_tuple(x, y);
+		}
+		else {
+			throw std::invalid_argument("Delta is defined for 3 or 6 bundles, not " + std::to_string(number_bundles) + ".");
 		}
 	}
 	else {
@@ -158,6 +174,9 @@ void Overhead_Line::Conductors::estimate_concentric() {
 									  ybc, ybc + 2 * deltaYbc, ybc + deltaYbc };
 			positions = std::make_tuple(x, y);
 		}
+		else {
+			throw std::invalid_argument("Concentric is defined for 3 or 6 bundles, not " + std::to_string(number_bundles) + ".");
+		}
 	}
 	else {
 		throw std::invalid_argument("Concentric cannot be constructed from " + std::to_string(number_bundles) + " conductors.");
@@ -168,16 +187,17 @@ void Overhead_Line::Conductors::estimate_concentric() {
 void Overhead_Line::Conductors::estimate_offset() {
 	if (number_bundles % 3 == 0) {
 		if (number_bundles == 3) {
-			std::vector<double> x = { -deltaTildeXbc, 0, 0 };
-			std::vector<double> y = { ybc + deltaYbc, ybc, ybc + 2 * deltaYbc };
+			// documented arrangement (manual figure, PSCAD 3LOffset): two bundles side by side at ybc,
+			// deltaTildeXbc apart about the tower axis, the third above the first by deltaYbc.
+			// (It was a copy of the concentric arrangement.)
+			std::vector<double> x = { -deltaTildeXbc / 2, deltaTildeXbc / 2, -deltaTildeXbc / 2 };
+			std::vector<double> y = { ybc, ybc, ybc + deltaYbc };
 			positions = std::make_tuple(x, y);
 		}
-		else if (number_bundles == 6) {
-			std::vector<double> x = { -deltaXbc / 2 - deltaTildeXbc, -deltaXbc / 2, -deltaXbc / 2,
-									  deltaXbc / 2, deltaXbc / 2, deltaXbc / 2 + deltaTildeXbc };
-			std::vector<double> y = { ybc + deltaYbc, ybc, ybc + 2 * deltaYbc,
-									  ybc, ybc + 2 * deltaYbc, ybc + deltaYbc };
-			positions = std::make_tuple(x, y);
+		else {
+			// no documented double-circuit offset arrangement (it silently gave the concentric one)
+			throw std::invalid_argument("Offset is defined for 3 bundles only, not " + std::to_string(number_bundles)
+				+ "; use \"concentric\" or \"absolute\" positions.");
 		}
 	}
 	else {
@@ -257,9 +277,10 @@ Overhead_Line::Groundwires::Groundwires(int ng, std::vector<double>& values, dou
 
 Overhead_Line::Overhead_Line(const std::string& symbol, const std::string& location, double len, std::tuple<double, double, double> earth,
 	std::tuple<std::string, std::vector<int>, std::vector<double>, double, double, double, double> conductor,
-	std::tuple<int, std::vector<double>, double> groundwire) : length(len), earthParameters(earth), Element(symbol, location, 1, 1) {
+	std::tuple<int, std::vector<double>, double> groundwire,
+	std::tuple<std::vector<double>, std::vector<double>> conductor_positions) : length(len), earthParameters(earth), Element(symbol, location, 1, 1) {
 
-	conductors = std::make_unique<Conductors>(std::get<0>(conductor), std::get<1>(conductor), std::get<2>(conductor), std::get<3>(conductor), std::get<4>(conductor), std::get<5>(conductor), std::get<6>(conductor));
+	conductors = std::make_unique<Conductors>(std::get<0>(conductor), std::get<1>(conductor), std::get<2>(conductor), std::get<3>(conductor), std::get<4>(conductor), std::get<5>(conductor), std::get<6>(conductor), conductor_positions);
 	groundwires = std::make_unique<Groundwires>(std::get<0>(groundwire), std::get<1>(groundwire), conductors->ybc, std::get<2>(groundwire));
 
 	// Calculate earth parameters
@@ -313,7 +334,6 @@ Overhead_Line::Overhead_Line(const std::string& symbol, const std::string& locat
 		double rho = rho_array[iPhase] * (M_PI * r_i * r_i);
 		double mu = mu_array[iPhase];
 		RCP<const Basic> m = sqrt(mul(s, real_double(mu / rho))); // m = sqrt(jωμ/ρ) as symbolic values
-		// cout << m->__str__() << endl;
 	
 		for (int jPhase = 0; jPhase < Num; ++jPhase) {
 			double x_j = x_array[jPhase];
@@ -390,6 +410,12 @@ Overhead_Line::Overhead_Line(const std::string& symbol, const std::string& locat
 
 std::vector<std::vector<complex<double>>> Overhead_Line::compute_y_at_omega(double omega_rad)
 {
+	if (rationalLineAdmittance()) {
+		// lumped port model (ladder / wideband) for the exact Nyquist count, see Element.h
+		std::vector<std::vector<complex<double>>> Yr;
+		if (rationalPortAdmittance(omega_rad, Yr) && static_cast<int>(Yr.size()) == 2 * static_cast<int>(Z.nrows()))
+			return Yr;
+	}
 	double angular_frequency = finiteOmega(omega_rad);
 	int n = Z.nrows();  // Size of the original matrices
 	std::vector<std::vector<complex<double>>> Y_val_exact(2 * n);
@@ -407,17 +433,18 @@ std::vector<std::vector<complex<double>>> Overhead_Line::compute_y_at_omega(doub
 	Eigen::MatrixXcd Z_inv = Z_num.inverse();  // Inverse of Z
 	Eigen::MatrixXcd Yc = Z_inv * Gamma;  // Compute Yc
 
-	// Step 4–5: Γl, then sinh/cosh via matrix exp (do not chain .sinh().inverse()).
+	// Step 4–5: Γl and E = exp(-Γl) only (Γ = principal root, so E decays). With exp(+Γl) the full
+	// matrix lost about eps * exp(alpha_max l): a 1000 km line was wrong above about 50 kHz.
+	//   coth(Γl) = (I + E²)(I - E²)^-1,  csch(Γl) = 2 E (I - E²)^-1  (functions of Γl, they commute).
 	const Eigen::MatrixXcd Gamma_l = Gamma * length;
-	const Eigen::MatrixXcd exp_p = Gamma_l.exp();
-	const Eigen::MatrixXcd exp_m = (-Gamma_l).exp();
-	const Eigen::MatrixXcd sinh_Gl = 0.5 * (exp_p - exp_m);
-	const Eigen::MatrixXcd cosh_Gl = 0.5 * (exp_p + exp_m);
-	const Eigen::MatrixXcd sinh_inv = sinh_Gl.inverse();
+	const Eigen::MatrixXcd E = (-Gamma_l).exp();
+	const Eigen::MatrixXcd E2 = E * E;
+	const Eigen::MatrixXcd I_n = Eigen::MatrixXcd::Identity(n, n);
+	const Eigen::MatrixXcd M_inv = (I_n - E2).inverse();
 
 	// Step 6: Initialize the matrix blocks
-	Eigen::MatrixXcd Y11 = Yc * cosh_Gl * sinh_inv;  // Yc * coth(Γl)
-	Eigen::MatrixXcd Y12 = -Yc * sinh_inv;           // -Yc * csch(Γl)
+	Eigen::MatrixXcd Y11 = Yc * (I_n + E2) * M_inv;  // Yc * coth(Γl)
+	Eigen::MatrixXcd Y12 = -2.0 * Yc * E * M_inv;    // -Yc * csch(Γl)
 
 	// Step 7: Fill in the Y parameters matrix
 	for (int i = 0; i < Y11.rows(); ++i) {
@@ -429,22 +456,86 @@ std::vector<std::vector<complex<double>>> Overhead_Line::compute_y_at_omega(doub
 		}
 	}
 
-	//cout << Y_val_exact[0][0] << endl;
-
 	return Y_val_exact;
+}
+
+void Overhead_Line::setShuntConductance(double gc)
+{
+	if (!(gc >= 0.0)) throw std::invalid_argument("overhead_line conductor gc must be >= 0 (S/m).");
+	const double dg = gc - conductors->gc;
+	if (dg == 0.0) return;
+	for (unsigned i = 0; i < Y.nrows(); ++i)
+		Y.set(i, i, add(Y.get(i, i), real_double(dg)));
+	conductors->gc = gc;
+}
+
+void Overhead_Line::setTransposed()
+{
+	// Ideal transposition of a three-phase line (each phase in each position for a third of the length):
+	// Z' and the potential coefficients become circulant with equal self and equal mutual terms, the means of
+	// the untransposed ones. Y' = s P^-1 + gc follows from the averaged P.
+	const int n = static_cast<int>(Z.nrows());
+	if (n != 3)
+		throw std::invalid_argument("overhead_line '" + element_symbol + "': \"transposed\" needs exactly three phases (has "
+			+ std::to_string(n) + ").");
+	RCP<const Basic> zs = div(add(add(Z.get(0, 0), Z.get(1, 1)), Z.get(2, 2)), integer(3));
+	RCP<const Basic> zm = div(add(add(Z.get(0, 1), Z.get(0, 2)), Z.get(1, 2)), integer(3));
+	for (int i = 0; i < 3; ++i)
+		for (int j = 0; j < 3; ++j)
+			Z.set(i, j, i == j ? zs : zm);
+	// Y = s P^-1 (+ gc on the diagonal): average P = (Y - gc) / s, invert, rebuild
+	Eigen::Matrix3cd Pinv;
+	const double w1 = 1.0;   // Y is linear in s: its coefficient is read at omega = 1 rad/s
+	const Eigen::MatrixXcd Y1 = substitute_symbol(Y, omega, w1);
+	for (int i = 0; i < 3; ++i)
+		for (int j = 0; j < 3; ++j)
+			Pinv(i, j) = (Y1(i, j) - (i == j ? conductors->gc : 0.0)) / std::complex<double>(0.0, w1);
+	const Eigen::Matrix3d Pm = Pinv.real().inverse();
+	const double ps = Pm.trace() / 3.0, pm = (Pm(0, 1) + Pm(0, 2) + Pm(1, 2)) / 3.0;
+	Eigen::Matrix3d Pt;
+	for (int i = 0; i < 3; ++i)
+		for (int j = 0; j < 3; ++j)
+			Pt(i, j) = i == j ? ps : pm;
+	const Eigen::Matrix3d Ct = Pt.inverse();
+	for (int i = 0; i < 3; ++i)
+		for (int j = 0; j < 3; ++j) {
+			RCP<const Basic> y = mul(s, real_double(Ct(i, j)));
+			Y.set(i, j, i == j ? add(y, real_double(conductors->gc)) : y);
+		}
+}
+
+void Overhead_Line::perUnitLength(Eigen::MatrixXd& Rp, Eigen::MatrixXd& Lp, Eigen::MatrixXd& Gp, Eigen::MatrixXd& Cp) const
+{
+    // Freeze the frequency-dependent Z'(jw), Y'(jw) at the fit frequency.
+    const double w = 2.0 * M_PI * ladder_fit_hz_;
+    const Eigen::MatrixXcd Zn = substitute_symbol(Z, omega, w);
+    const Eigen::MatrixXcd Yn = substitute_symbol(Y, omega, w);
+    Rp = Zn.real();
+    Lp = Zn.imag() / w;
+    Gp = Yn.real();
+    Cp = Yn.imag() / w;
+}
+
+bool Overhead_Line::portStateSpace(Eigen::MatrixXd& A, Eigen::MatrixXd& B, Eigen::MatrixXd& C, Eigen::MatrixXd& D) const
+{
+    Eigen::MatrixXd Rp, Lp, Gp, Cp;
+    perUnitLength(Rp, Lp, Gp, Cp);
+    // "line_model": "wideband" fits the frequency-dependent Z'(jw) (see Line_ladder.h)
+    return linePortStateSpace(element_symbol, [this](double w) { return Eigen::MatrixXcd(substitute_symbol(Z, omega, w)); },
+        Rp, Lp, Gp, Cp, length, A, B, C, D);
 }
 
 std::vector<std::vector<complex<double>>> Overhead_Line::compute_y_parameters(double frequency)
 {
 	const double omega = 2.0 * frequency * M_PI;
-	const double omega_0 = 100.0 * M_PI;
-	if (transformation && isAcLocation() && !isMmcLocation()) {
+	const double omega_0 = nominal_omega_;   // network frequency of the dq transformation
+	if (transformationActive() && isAcLocation() && !isMmcLocation()) {
 		auto Y1 = compute_y_at_omega(omega - omega_0);
 		auto Y2 = compute_y_at_omega(omega + omega_0);
 		return apply_transformation(Y1, Y2);
 	}
 	auto Y = compute_y_at_omega(omega);
-	if (transformation && isDcLocation())
+	if (transformationActive() && isDcLocation())
 		return reduceDcY(Y);
 	return Y;
 }
@@ -452,9 +543,10 @@ std::vector<std::vector<complex<double>>> Overhead_Line::compute_y_parameters(do
 void Overhead_Line::computePowerFlow(std::map<std::string, double>& branchData,
 	std::map<std::string, double>& globalParams) const
 {
-	const double f = globalParams.at("omega") / (2.0 * M_PI);
+	// DC lines: series R at a low frequency so shunt C does not dominate (as cables).
+	const double f = isDcLocation() ? 1.0 : globalParams.at("omega") / (2.0 * M_PI);
 	auto Y = const_cast<Overhead_Line*>(this)->compute_y_parameters(f);
-	if (isDcLocation() && !transformation)
+	if (isDcLocation() && !transformationActive())
 		Y = reduceDcY(Y);
 	fillOpfBranchFromY(branchData, globalParams, Y);
 }

@@ -29,6 +29,7 @@ public:
     double getMutualInductance() const { return M; } // get mutual inductance
 
 protected:
+    bool windingStateSpace(Eigen::MatrixXd& A, Eigen::MatrixXd& B, Eigen::MatrixXd& C) const override;
 	double M; // mutual inductance
 };
 

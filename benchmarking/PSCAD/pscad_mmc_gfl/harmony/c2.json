@@ -1,0 +1,138 @@
+{
+  "simulation": {
+    "title": "pscad_mmc_c2",
+    "description": "CIGRE B4 MMC station (averaged arms), grid following, P control, inverter, P = 0.5 pu, Q = 0. Values from the PSCAD model and its steady state; nothing fitted.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 0.5,
+      "end": 2000,
+      "points": 300
+    }
+  },
+  "buses": [
+    {
+      "id": "ac",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "dc",
+      "location": "DC1",
+      "pins": 2
+    }
+  ],
+  "components": [
+    {
+      "id": "MMC1",
+      "location": "AC1_DC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.1592653589793,
+        "P_nom": 399990563.7080595,
+        "Q_nom": -32733.825666718833,
+        "theta_nom": 0.0,
+        "V_ac": 177384.69502793573,
+        "P_dc": 399990563.7080595,
+        "V_dc": 400000.0,
+        "L_arm": 0.029,
+        "R_arm": 0.2722,
+        "C_arm": 0.01,
+        "N_sm": 200,
+        "L_reactor": 0.0,
+        "R_reactor": 0.0,
+        "t_delay": 1e-05
+      },
+      "controllers": {
+        "pll": {
+          "kp": 0.0016912394835008398,
+          "ki": 0.00112749298900056,
+          "ref": 0
+        },
+        "active_power": {
+          "kp": 0.0,
+          "ki": 0.0001224744871391589,
+          "ref": 400000000.0
+        },
+        "reactive_power": {
+          "kp": 0.0,
+          "ki": 0.0001224744871391589,
+          "ref": -0.0
+        },
+        "occ": {
+          "kp": 29.04,
+          "ki": 9029.850746268656,
+          "ref": [
+            0.0,
+            0.0
+          ]
+        },
+        "ccc": {
+          "kp": 76.21,
+          "ki": 9526.0,
+          "ref": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "filters": {
+        "ac_voltage_dq": {
+          "T": 0.0909
+        },
+        "active_power": {
+          "zeta": 0.7,
+          "omega_n": 100.5
+        },
+        "reactive_power": {
+          "zeta": 0.7,
+          "omega_n": 100.5
+        },
+        "ac_voltage": {
+          "zeta": 0.7,
+          "omega_n": 100.5
+        },
+        "dc_voltage": {
+          "zeta": 0.7,
+          "omega_n": 12566.4
+        }
+      },
+      "control_options": {
+        "decoupling_frequency": "nominal",
+        "decoupling_reactance_ohm": 4.5553093477052,
+        "ccc_decoupling": false,
+        "id_ref_max_A": 3265.9863237109043,
+        "outer_voltage_base_V": 179629.24780409972,
+        "occ_pi_max_V": 197592.1725845097,
+        "measurement_filter_Hz": 2000.0,
+        "measurement_filter_zeta": 0.7,
+        "modulation_gain": 1.1134,
+        "modulation_max": 1.5,
+        "third_harmonic": 0.15,
+        "pll_dw_max_pu": 0.2,
+        "ccc_h3_on_base": true,
+        "occ_aw_gain_S": 0.01652892561983471,
+        "outer_aw_kaw": 1.0,
+        "outer_pi_max_A": 3265.9863237109043,
+        "outer_q_pi_max_A": 1484.5392380504109,
+        "outer_i_base_A": 2969.0784761008217
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ac",
+          "terminal": 1
+        },
+        {
+          "bus_id": "dc",
+          "terminal": 2
+        }
+      ]
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "MMC1",
+      "plot": false
+    }
+  ]
+}

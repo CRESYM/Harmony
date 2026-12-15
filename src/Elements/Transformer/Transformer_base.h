@@ -45,7 +45,36 @@ public:
 
     double getPhaseShift() const { return phase_shift; }
 
+    /**
+     * @brief Ungrounded (floating) star neutral on the primary and/or secondary winding.
+     *
+     * The neutral carries no current, so the winding takes no zero-sequence current: Kron reduction
+     * of the neutral node, Y <- Y - (Y u)(u^T Y)/(u^T Y u) with u = 1 on that winding's pins. When the
+     * other winding is a delta or floats too, this equals Y <- P Y P with P = I - J/3 on the floating
+     * winding(s), which is used then. The state-space port model applies the same constraint (P on the
+     * ports, or the neutral voltage eliminated and one state per floating winding removed).
+     * Only for a 3-pin star winding; a delta winding has no neutral.
+     */
+    void setFloatingNeutral(bool primary, bool secondary);
+    bool floatingNeutralPrimary() const { return float_primary_; }
+    bool floatingNeutralSecondary() const { return float_secondary_; }
+
+    /// abc state-space port model: winding model (wye-wye equivalent) with the
+    /// delta connection matrices applied, B = Bw N2 and C = N1 Cw (same N1/N2 as Y).
+    bool portStateSpace(Eigen::MatrixXd& A, Eigen::MatrixXd& B,
+        Eigen::MatrixXd& C, Eigen::MatrixXd& D) const override;
+    bool usesPortStateSpace() const override { return true; }
+    int getNumberOfPlantStates() const override { return portStateCount(); }
+    void writeMNAmatrix(SymEngine::DenseMatrix& m, std::unordered_map<Bus*, int>& idx, int loc,
+        std::map<Element*, std::vector<RCP<const Basic>>>& syms) override { stampPortStateSpace(m, idx, loc, syms); }
+
 protected:
+    /// Wye-wye winding model over ports [primary pins; secondary pins] (D = 0).
+    virtual bool windingStateSpace(Eigen::MatrixXd& A, Eigen::MatrixXd& B, Eigen::MatrixXd& C) const = 0;
+    bool delta_primary_ = false;
+    bool delta_secondary_ = false;
+    bool float_primary_ = false;     ///< star neutral of the primary not grounded
+    bool float_secondary_ = false;   ///< star neutral of the secondary not grounded
     /**
      * @brief Apply paper eqs. (9)–(12): Y ← blkdiag(Ti_p, Ti_s) Y' blkdiag(Tv_p, Tv_s).
      * @param deltaPrimary If true, replace the primary 3×3 identity with Ti / Tv.
@@ -57,10 +86,9 @@ protected:
     std::vector<double> L;  // Inductances for primary and secondary windings, and for the magnetization inductance if given
     int m_pins = 0; // Store the pins value passed in the constructor
     double phase_shift = 0.0; // Paper eq. (1) phase shift φ [rad]; unused (0) for classic models
-    
+    mutable bool opf_warned_ = false; ///< the OPF warnings (phase shift, voltage levels) are printed once
+
     //// Voltage variables for primary and secondary windings OPF
-    //std::complex<double> voltage_primary;   // Primary winding voltage
-    //std::complex<double> voltage_secondary; // Secondary winding voltage
 };
 
 #endif // HARMONY_ELEMENTS_TRANSFORMER_TRANSFORMER_BASE_H

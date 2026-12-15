@@ -7,12 +7,17 @@
 #include "network/network.h"
 #include "network/Bus.h"
 #include "core/Include_components.h"
+#include "json/analysis_computations.h"
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 void example_MMC(bool plotting_enabled /*=true*/) {
 	//// Numerically computes the Jacobian matrices A = ∂f/∂x and B = ∂f/∂u at a specified operating point
 	double f = 50;
 	double omega = 2 * M_PI * f; // Nominal frequency in rad/s
-	double Vdc = 200e3; // DC voltage in Volts
+	double Vdc = 240e3; // DC voltage in Volts (100 kV peak phase: AC modulation index about 0.84)
 	std::vector<double> converter_params = { omega, 100.0e6, 0, 0.0, 100.0e3, 100e6, Vdc, 50e-3, 1.07, 0.01, 400, 0.06, 0.535, 150e-6 };
 	std::vector<double> controller_params = { 
 		0, //1, 0, 0.001103374, 0.00073, 1, 0, // PLL controller parameters
@@ -44,31 +49,9 @@ void example_MMC(bool plotting_enabled /*=true*/) {
 	const Eigen::VectorXd x_eq = mmc1->getEquilibriumState();
 	std::cout << std::setprecision(6) << "Equilibrium state:\n" << x_eq.transpose() << "\n";
 
-	cout << "\nComputing Jacobian matrices A, B, C using numerical differentiation...\n";
-
-	// Numerical Jacobian
+	// A, B, C, D by finite differences at the equilibrium (as the JSON y_matrix computation)
+	cout << "\nComputing Jacobian matrices A, B, C...\n";
 	mmc1->computeABCD();
-	auto A1 = mmc1->getA(); 
-	auto B1 = mmc1->getB();
-	auto C1 = mmc1->getC();
-
-	cout << "\nComputing Jacobian matrices A, B, C using analytical differentiation...\n";
-
-	mmc1->computeABCD_analytical();
-	auto A2 = mmc1->getA();
-	auto B2 = mmc1->getB();
-	auto C2 = mmc1->getC();
-
-	double err1 = (A1 - A2).norm() / A1.norm();
-	double err2 = (B1 - B2).norm() / B1.norm();
-	double err3 = (C1 - C2).norm() / C1.norm();
-
-	std::cout << "Relative error A: " << err1 << "\n";  // should be < 1e-6
-	std::cout << "Relative error B: " << err2 << "\n";  // should be < 1e-6
-	std::cout << "Relative error C: " << err3 << "\n";  // should be < 1e-6
-
-	//mmc1->printElementValues();  // Print MMC parameters, together with the reference values for the controllers
-
 	MatrixXcd Y = vectorToMatrix(mmc1->compute_y_parameters(50));
 	cout << "\nY-parameters at 50 Hz:\n" << std::setprecision(10) << Y << "\n";
 
@@ -80,9 +63,9 @@ void example_MMC(bool plotting_enabled /*=true*/) {
 		-50.0 * 1e6,    // Active Power (P) in W
 		-20e6,          // Reactive Power (Q) in VA
 		0.0,            // Theta (Voltage Angle in rad)
-		345.0 * 1e3,    // AC Voltage (V_m) in V
+		345e3 * std::sqrt(2.0 / 3.0),    // AC Voltage (V_m) in V (peak phase)
 		-50 * 1e6,       // DC power (P_dc) in W
-		440.0 * 1e3,    // DC Voltage (V_dc) in kV
+		640.0 * 1e3,    // DC Voltage (V_dc) in V (AC modulation index about 0.88)
 		0.05,           // Arm Inductance (L_arm) in H
 		1.07,           // Arm Resistance (R_arm) in Ω
 		0.01,           // Capacitance per Submodule (C_arm) in F
@@ -93,7 +76,7 @@ void example_MMC(bool plotting_enabled /*=true*/) {
 	};
 	std::vector<double> controller_params2 = {
 		1, 0, 0.001103374, 0.00073, 1, 0, // PLL controller parameters
-		1, 0, 2, 82, 1, 440e3, // DC voltage controller parameters
+		1, 0, 0.05, 2.0, 1, 640e3, // DC voltage controller parameters
 		0, // active power
 		0, // AC voltage
 		1, 0, 6.6667e-07, 3.3333e-04, 1, -20e6, // reactive power
@@ -103,7 +86,7 @@ void example_MMC(bool plotting_enabled /*=true*/) {
 		1, 0, 19.93, 4500, 2, 0, 0, // ccc controller parameters
 		0  // droop control
 	};
-	MMC* mmc2 = new MMC("MMC2", "AC2_DC1", converter_params2, controller_params2);
+	MMC* mmc2 = new MMC("MMC2", "AC2_DC2", converter_params2, controller_params2);
 
 	mmc2->solveEquilibrium();
 	cout << std::setprecision(6);
@@ -111,32 +94,22 @@ void example_MMC(bool plotting_enabled /*=true*/) {
 	std::cout << std::setprecision(6) << "Equilibrium state:\n" << x_eq2.transpose() << "\n";
 
 	mmc2->computeABCD();
-	auto A3 = mmc2->getA();
-	auto B3 = mmc2->getB();
-	auto C3 = mmc2->getC();
-	
-	mmc2->computeABCD_analytical();
-	auto A4 = mmc2->getA();
-	auto B4 = mmc2->getB();
-	auto C4 = mmc2->getC();
-
-	double err4 = (A3 - A4).norm() / A3.norm();
-	double err5 = (B3 - B4).norm() / B3.norm();
-	double err6 = (C3 - C4).norm() / C3.norm();
-
-	std::cout << "Relative error A: " << err4 << "\n";  // should be < 1e-6
-	std::cout << "Relative error B: " << err5 << "\n";  // should be < 1e-6
-	std::cout << "Relative error C: " << err6 << "\n";  // should be < 1e-6
-
 	MatrixXcd Y2 = vectorToMatrix(mmc2->compute_y_parameters(50));
 	cout << "\nY-parameters at 50 Hz:\n" << std::setprecision(10) << Y2 << "\n";
 
 	mmc2->printEigenvalues();
 
+	// Same sweep as src/examples/json/mmc.json: 1 Hz - 1 kHz, 1000 log points for both MMCs.
+	mmc2->writeFile(1.0, 1000.0, 1000);
+	// Eigenvalues and participation factors, as the JSON "eigen_analysis" computation writes them.
+	analysis_computations::writeEigenFiles(mmc1, "MMC1", false);
+	analysis_computations::writeEigenFiles(mmc2, "MMC2", false);
+
 	if (plotting_enabled){
 		mmc2->plotParticipationFactors();
 		mmc1->plotEigenvalues();
 		mmc2->plotEigenvalues();
-		mmc2->plotYParameters(1, 1000, 500);
+		mmc1->plotYParameters(1, 1000, 1000);
+		mmc2->plotYParameters(1, 1000, 1000);
 	}
 }

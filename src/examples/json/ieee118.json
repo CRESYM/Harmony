@@ -1,0 +1,9857 @@
+{
+  "simulation": {
+    "title": "ieee118",
+    "description": "IEEE 118-bus network, MATPOWER case118 imported with python -m harmony import (54 generators, 99 loads, 177 lines, 9 transformers; generator costs and limits from the case). Large-network example: AC OPF (SOCP; cost $129582.62/h, MATPOWER AC OPF $129660.69/h) and the exact Nyquist count of the whole network (about 2 000 frequency points, about 10 s).",
+    "nominal_power": 100.0,
+    "nominal_voltage": 345.0,
+    "omega": 314.1592653589793,
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "ACBUS1",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS2",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS3",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS4",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS5",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS6",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS7",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS8",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS9",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS10",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS11",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS12",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS13",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS14",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS15",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS16",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS17",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS18",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS19",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS20",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS21",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS22",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS23",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS24",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS25",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS26",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS27",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS28",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS29",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS30",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS31",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS32",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS33",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS34",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS35",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS36",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS37",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS38",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS39",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS40",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS41",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS42",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS43",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS44",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS45",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS46",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS47",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS48",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS49",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS50",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS51",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS52",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS53",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS54",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS55",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS56",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS57",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS58",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS59",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS60",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS61",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS62",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS63",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS64",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS65",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS66",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS67",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS68",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS69",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS70",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS71",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS72",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS73",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS74",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS75",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS76",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS77",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS78",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS79",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS80",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS81",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS82",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS83",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS84",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS85",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS86",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS87",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS88",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS89",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS90",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS91",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS92",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS93",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS94",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS95",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS96",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS97",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS98",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS99",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS100",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS101",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS102",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS103",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS104",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS105",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS106",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS107",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS108",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS109",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS110",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS111",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS112",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS113",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS114",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS115",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS116",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS117",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    },
+    {
+      "id": "ACBUS118",
+      "location": "AC1",
+      "pins": 3,
+      "opf_info": {
+        "Vmax": 1.06,
+        "Vmin": 0.94
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "LD1",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1822.9054054054054,
+        3.0719054759210014,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS1",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD2",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        4949.064449064449,
+        7.089012636740773,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS2",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD3",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2863.648982109809,
+        2.3372507219633363,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS3",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD4",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2787.972972972973,
+        2.7305826452631123,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS4",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD6",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1941.4366373902133,
+        2.6145243176492006,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS6",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD7",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        6195.821917808219,
+        2.0759909152342844,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS7",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD8",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        4250.892857142857,
+        0.0,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS8",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD11",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1534.674894087309,
+        1.6050786271313147,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS11",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD12",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2422.769597228237,
+        1.6408330100920607,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS12",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD13",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2866.041076487252,
+        4.293125688728123,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS13",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD14",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        8458.629441624365,
+        1.9231895534530803,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS14",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD15",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1190.25,
+        1.2628944734341896,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS15",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD16",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        4104.310344827586,
+        5.225770234900094,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS16",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD17",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        10071.346153846154,
+        8.74311558531362,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS17",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD18",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1501.5769554247267,
+        2.7084784754055367,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS18",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD19",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2021.1792452830189,
+        3.574229641794876,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS19",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD20",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        6433.783783783784,
+        3.4132283065788904,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS20",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD21",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        6409.038461538462,
+        11.657487447084826,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS21",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD22",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        9522.0,
+        15.154733681210274,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS22",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD23",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        14365.086206896553,
+        19.596638380875355,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS23",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD24",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        9155.76923076923,
+        0.0,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS24",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD27",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1622.0297504798464,
+        0.9453528687895085,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS27",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD28",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        5986.46449704142,
+        7.84638578169171,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS28",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD29",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        4825.3378378378375,
+        2.559921229934168,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS29",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD31",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1985.288983708301,
+        3.967977205126817,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS31",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD32",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1751.2406483790523,
+        2.1730603158842663,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS32",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD33",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        4487.827868852459,
+        5.58986078405297,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS33",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD34",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1689.3132066394035,
+        2.3696360098115656,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS34",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD35",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        3357.1153846153848,
+        2.9143718617712064,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS35",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD36",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2951.82,
+        5.152609451611493,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS36",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD39",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        3780.794117647059,
+        4.903002073332735,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS39",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD40",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1608.1166837256908,
+        1.7838222859152317,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS40",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD41",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2997.906739278421,
+        2.57909014316036,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS41",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD42",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1172.539763981529,
+        0.8941992680036847,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS42",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD43",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        5743.833780160858,
+        7.110129743195169,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS43",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD44",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        5951.25,
+        9.471708550756421,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS44",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD45",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1915.6771940479805,
+        2.531158070047267,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS45",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD46",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        3770.022624434389,
+        4.285840973192951,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS46",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD47",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        3500.735294117647,
+        0.0,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS47",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD48",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        4569.097888675624,
+        7.999139658988148,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS48",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD49",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1222.7151965993623,
+        1.342077017464601,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS49",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD50",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        6634.180327868852,
+        4.968765141380418,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS50",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD51",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        5732.082152974504,
+        8.586251377456247,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS51",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD52",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        6138.8252148997135,
+        5.427913209602534,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS52",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD53",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        4211.653846153846,
+        6.411618095896654,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS53",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD54",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        975.1196258971943,
+        0.8789811458687898,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS54",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD55",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1683.9377947451158,
+        1.8717950875063216,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS55",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD56",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1354.7560975609756,
+        0.9240691269030655,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS56",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD57",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        9335.29411764706,
+        7.428791020201115,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS57",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD58",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        9335.29411764706,
+        7.428791020201115,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS58",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD59",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        368.387282397372,
+        0.47835842867347905,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS59",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD60",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1523.7075332348597,
+        0.1865427582620664,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS60",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD62",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1496.3142857142857,
+        0.8659847817834443,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS62",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD66",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2515.9756097560976,
+        3.696276507612262,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS66",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD67",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        4000.840336134454,
+        3.183767580086192,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS67",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD70",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1651.7346509671993,
+        1.5932226325914922,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS70",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD72",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        9918.75,
+        0.0,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS72",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD73",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        19837.5,
+        0.0,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS73",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD74",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1511.993274799178,
+        1.9109742639299336,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS74",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD75",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2400.93347639485,
+        1.7886488250355472,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS75",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD76",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1367.179054054054,
+        2.303929106940751,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS76",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD77",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1611.6592674805772,
+        2.3547865875354477,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS77",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD78",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1478.1834878432744,
+        1.7230325157926674,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS78",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD79",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1823.958742632613,
+        4.763766972482601,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS79",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD80",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        880.362426035503,
+        0.5604561272636935,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS80",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD82",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1763.3333333333333,
+        2.8064321631870874,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS82",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD83",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        4761.0,
+        7.577366840605137,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS83",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD84",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        7701.617647058823,
+        15.600461142422342,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS84",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD85",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        3566.2921348314608,
+        7.094912772102188,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS85",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD86",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        4620.194085027726,
+        7.003111682629517,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS86",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD88",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2376.5391014975044,
+        1.5759914393937473,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS88",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD90",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        684.7518794338757,
+        0.5616232084590684,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS90",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD91",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        11902.5,
+        0.0,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS91",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD92",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1788.8150289017342,
+        0.8759961665439464,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS92",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD93",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        7400.518134715026,
+        13.74133883011294,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS93",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD94",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        3088.8840830449826,
+        5.243852484847845,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS94",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD95",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1834.51376146789,
+        4.310061872637784,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS95",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD96",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2709.976033553026,
+        3.4050480110568317,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS96",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD97",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        5834.558823529412,
+        11.143186530301671,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS97",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD98",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        3317.090163934426,
+        2.484382570690209,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS98",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD99",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2833.9285714285716,
+        0.0,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS99",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD100",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2601.2551683402244,
+        4.028133583310469,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS100",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD101",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        3693.3004231311706,
+        8.015550254518832,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS101",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD102",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        17503.676470588234,
+        33.429559590905015,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS102",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD103",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        3487.356687898089,
+        7.722157289788674,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS103",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD104",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2186.0560657322376,
+        4.577916167596144,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS104",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD105",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2253.985949908369,
+        6.017456867921001,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS105",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD106",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2431.3895486935867,
+        2.8797593693511208,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS106",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD107",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2250.8509833585476,
+        1.7195234887908784,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS107",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD108",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        47610.0,
+        75.77366840605137,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS108",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD109",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        13043.835616438357,
+        15.56993186425713,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS109",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD110",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1917.3791821561338,
+        4.694774994179143,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS110",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD112",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1688.650114750678,
+        1.027600343499549,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS112",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD113",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        19837.5,
+        0.0,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS113",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD114",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        13043.835616438357,
+        15.56993186425713,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS114",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD115",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        4912.851782363978,
+        4.975756837170352,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS115",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD116",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        646.875,
+        0.0,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS116",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD117",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        5130.387931034483,
+        6.532212793625118,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS117",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "LD118",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2989.2123287671234,
+        4.324981073404759,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS118",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHL5",
+      "location": "AC1",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        9.471708550756421
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS5",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC34",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        3.7440356282907534e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS34",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHL37",
+      "location": "AC1",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        15.154733681210274
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS37",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC44",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        2.674311163064824e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS44",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC45",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        2.674311163064824e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS45",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC46",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        2.674311163064824e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS46",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC48",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        4.0114667445972355e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS48",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC74",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        3.2091733956777886e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS74",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC79",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        5.348622326129648e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS79",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC82",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        5.348622326129648e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS82",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC83",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        2.674311163064824e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS83",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC105",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        5.348622326129648e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS105",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC107",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        1.6045866978388943e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS107",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "SHC110",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        1.6045866978388943e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS110",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G1",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 329474.99999999994,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 15.0,
+        "Qmin": -5.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS1",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G4",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 344310.0,
+      "machine": {
+        "S_MVA": 330.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS4",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G6",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 341550.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 50.0,
+        "Qmin": -13.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS6",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G8",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 350174.99999999994,
+      "machine": {
+        "S_MVA": 330.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS8",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G10",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 362250.0,
+      "machine": {
+        "S_MVA": 605.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 450.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 200.0,
+        "Qmin": -147.0,
+        "Pmax": 550.0,
+        "Pmin": 0.0,
+        "c2": 0.0222222,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS10",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G12",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 341550.0,
+      "machine": {
+        "S_MVA": 203.50000000000003,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 85.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 120.0,
+        "Qmin": -35.0,
+        "Pmax": 185.0,
+        "Pmin": 0.0,
+        "c2": 0.117647,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS12",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G15",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 334650.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 30.0,
+        "Qmin": -10.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS15",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G18",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 335685.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 50.0,
+        "Qmin": -16.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS18",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G19",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 331890.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 24.0,
+        "Qmin": -8.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS19",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G24",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 342240.0,
+      "machine": {
+        "S_MVA": 330.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS24",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G25",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 362250.0,
+      "machine": {
+        "S_MVA": 352.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 220.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 140.0,
+        "Qmin": -47.0,
+        "Pmax": 320.0,
+        "Pmin": 0.0,
+        "c2": 0.0454545,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS25",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G26",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 350174.99999999994,
+      "machine": {
+        "S_MVA": 1100.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 314.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 1000.0,
+        "Qmin": -1000.0,
+        "Pmax": 414.0,
+        "Pmin": 0.0,
+        "c2": 0.0318471,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS26",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G27",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 333960.0,
+      "machine": {
+        "S_MVA": 330.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS27",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G31",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 333615.0,
+      "machine": {
+        "S_MVA": 330.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 7.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 107.0,
+        "Pmin": 0.0,
+        "c2": 1.42857,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS31",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G32",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 332235.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 42.0,
+        "Qmin": -14.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS32",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G34",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 339480.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 24.0,
+        "Qmin": -8.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS34",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G36",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 338099.99999999994,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 24.0,
+        "Qmin": -8.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS36",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G40",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 334650.0,
+      "machine": {
+        "S_MVA": 330.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS40",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G42",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 339825.0,
+      "machine": {
+        "S_MVA": 330.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS42",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G46",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 346724.99999999994,
+      "machine": {
+        "S_MVA": 130.9,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 19.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 100.0,
+        "Qmin": -100.0,
+        "Pmax": 119.0,
+        "Pmin": 0.0,
+        "c2": 0.526316,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS46",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G49",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 353624.99999999994,
+      "machine": {
+        "S_MVA": 334.40000000000003,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 204.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 210.0,
+        "Qmin": -85.0,
+        "Pmax": 304.0,
+        "Pmin": 0.0,
+        "c2": 0.0490196,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS49",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G54",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 329474.99999999994,
+      "machine": {
+        "S_MVA": 330.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 48.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 148.0,
+        "Pmin": 0.0,
+        "c2": 0.208333,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS54",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G55",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 328440.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 23.0,
+        "Qmin": -8.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS55",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G56",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 329130.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 15.0,
+        "Qmin": -8.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS56",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G59",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 339825.0,
+      "machine": {
+        "S_MVA": 280.5,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 155.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 180.0,
+        "Qmin": -60.0,
+        "Pmax": 255.0,
+        "Pmin": 0.0,
+        "c2": 0.0645161,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS59",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G61",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 343275.0,
+      "machine": {
+        "S_MVA": 330.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 160.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -100.0,
+        "Pmax": 260.0,
+        "Pmin": 0.0,
+        "c2": 0.0625,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS61",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G62",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 344310.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 20.0,
+        "Qmin": -20.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS62",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G65",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 346724.99999999994,
+      "machine": {
+        "S_MVA": 540.1,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 391.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 200.0,
+        "Qmin": -67.0,
+        "Pmax": 491.0,
+        "Pmin": 0.0,
+        "c2": 0.0255754,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS65",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G66",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 362250.0,
+      "machine": {
+        "S_MVA": 541.2,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 392.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 200.0,
+        "Qmin": -67.0,
+        "Pmax": 492.0,
+        "Pmin": 0.0,
+        "c2": 0.0255102,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS66",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G69",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 357075.0,
+      "machine": {
+        "S_MVA": 885.7200000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 516.4,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 805.2,
+        "Pmin": 0.0,
+        "c2": 0.0193648,
+        "c1": 20.0,
+        "c0": 0.0,
+        "Ref": 1.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS69",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G70",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 339480.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 32.0,
+        "Qmin": -10.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS70",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G72",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 338099.99999999994,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 100.0,
+        "Qmin": -100.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS72",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G73",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 341895.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 100.0,
+        "Qmin": -100.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS73",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G74",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 330510.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 9.0,
+        "Qmin": -6.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS74",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G76",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 325335.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 23.0,
+        "Qmin": -8.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS76",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G77",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 347070.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 70.0,
+        "Qmin": -20.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS77",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G80",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 358800.0,
+      "machine": {
+        "S_MVA": 634.7,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 477.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 280.0,
+        "Qmin": -165.0,
+        "Pmax": 577.0,
+        "Pmin": 0.0,
+        "c2": 0.0209644,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS80",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G85",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 339825.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 23.0,
+        "Qmin": -8.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS85",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G87",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 350174.99999999994,
+      "machine": {
+        "S_MVA": 1100.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 4.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 1000.0,
+        "Qmin": -100.0,
+        "Pmax": 104.0,
+        "Pmin": 0.0,
+        "c2": 2.5,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS87",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G89",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 346724.99999999994,
+      "machine": {
+        "S_MVA": 777.7,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 607.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -210.0,
+        "Pmax": 707.0,
+        "Pmin": 0.0,
+        "c2": 0.0164745,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS89",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G90",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 339825.0,
+      "machine": {
+        "S_MVA": 330.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS90",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G91",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 338099.99999999994,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 100.0,
+        "Qmin": -100.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS91",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G92",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 341550.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 9.0,
+        "Qmin": -3.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS92",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G99",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 348450.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 100.0,
+        "Qmin": -100.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS99",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G100",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 350864.99999999994,
+      "machine": {
+        "S_MVA": 387.20000000000005,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 252.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 155.0,
+        "Qmin": -50.0,
+        "Pmax": 352.0,
+        "Pmin": 0.0,
+        "c2": 0.0396825,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS100",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G103",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 348450.0,
+      "machine": {
+        "S_MVA": 154.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 40.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 40.0,
+        "Qmin": -15.0,
+        "Pmax": 140.0,
+        "Pmin": 0.0,
+        "c2": 0.25,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS103",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G104",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 334995.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 23.0,
+        "Qmin": -8.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS104",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G105",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 332925.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 23.0,
+        "Qmin": -8.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS105",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G107",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 328440.0,
+      "machine": {
+        "S_MVA": 220.00000000000003,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 200.0,
+        "Qmin": -200.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS107",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G110",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 335685.0,
+      "machine": {
+        "S_MVA": 110.00000000000001,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 23.0,
+        "Qmin": -8.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS110",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G111",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 338099.99999999994,
+      "machine": {
+        "S_MVA": 1100.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 36.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 1000.0,
+        "Qmin": -100.0,
+        "Pmax": 136.0,
+        "Pmin": 0.0,
+        "c2": 0.277778,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS111",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G112",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 336375.0,
+      "machine": {
+        "S_MVA": 1100.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 1000.0,
+        "Qmin": -100.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS112",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G113",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 342585.0,
+      "machine": {
+        "S_MVA": 220.00000000000003,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 200.0,
+        "Qmin": -100.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS113",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "G116",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 346724.99999999994,
+      "machine": {
+        "S_MVA": 1100.0,
+        "V_kV": 345.0
+      },
+      "operating_point": {
+        "P_MW": 0.0,
+        "Q_MVAr": 0.0
+      },
+      "opf_info": {
+        "Qmax": 1000.0,
+        "Qmin": -1000.0,
+        "Pmax": 100.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 40.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS116",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "BR1_1_2",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        36.064575,
+        0.3784894736882266,
+        0.0,
+        6.792750354184653e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS2",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR2_1_3",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        15.354225,
+        0.1606401770208289,
+        0.0,
+        2.8936046784361396e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS3",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR3_4_5",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        2.09484,
+        0.030233693694014494,
+        0.0,
+        5.61605344243613e-09,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS4",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS5",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR4_3_5",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        28.685025,
+        0.4091778093926774,
+        0.0,
+        7.5950437031041e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS3",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS5",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR5_5_6",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        14.163975,
+        0.2045889046963387,
+        0.0,
+        3.813567718530439e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS5",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS6",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR6_6_7",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        5.4632475000000005,
+        0.07880461514229342,
+        0.0,
+        1.4708711396856532e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS6",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS7",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR7_8_9",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        2.90421,
+        0.11555484431922833,
+        0.0,
+        3.1075495714813254e-06,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS8",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS9",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TR8_8_5",
+      "location": "AC1",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.3854179397109375,
+        "L_primary": 1837.9867586677387,
+        "R_secondary": 0.39724593750000003,
+        "L_secondary": 1894.3922890749452,
+        "M": 1865.9265844990148
+      },
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS8",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS5",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR9_9_10",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        3.070845,
+        0.1219956061337427,
+        0.0,
+        3.2894027305697336e-06,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS9",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS10",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR10_4_11",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        24.876224999999998,
+        0.2606614193168167,
+        0.0,
+        4.674695913037312e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS4",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS11",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR11_5_11",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        24.162074999999998,
+        0.2583882092646352,
+        0.0,
+        4.647952801406664e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS5",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS11",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR12_11_12",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        7.0819875,
+        0.07425819503793034,
+        0.0,
+        1.3425042038585418e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS11",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS12",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR13_2_12",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        22.257675000000003,
+        0.23338289869063822,
+        0.0,
+        4.2040171483379034e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS2",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS12",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR14_3_12",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        57.6081,
+        0.6061893472484109,
+        0.0,
+        1.0857703322043185e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS3",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS12",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR15_7_12",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        10.259955,
+        0.12881523629028735,
+        0.0,
+        2.337347956518656e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS7",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS12",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR16_11_13",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        26.4830625,
+        0.27695275802411773,
+        0.0,
+        5.017007741909609e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS11",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS13",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR17_12_14",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        25.590374999999998,
+        0.2678599178153916,
+        0.0,
+        4.85654907212572e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS12",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS14",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR18_13_15",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        88.5546,
+        0.9259542279219478,
+        0.0,
+        1.6762582370090318e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS13",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS15",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR19_14_15",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        70.819875,
+        0.7387932669590008,
+        0.0,
+        1.3425042038585418e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS14",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS15",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR20_12_16",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        25.2333,
+        0.3159761972532342,
+        0.0,
+        5.7230258889587234e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS12",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS16",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR21_15_17",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        15.7113,
+        0.16556546546722226,
+        0.0,
+        1.1873941564007819e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS15",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS17",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR22_16_17",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        54.03735,
+        0.6823418839964925,
+        0.0,
+        1.246229001988208e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS16",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS17",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR23_17_18",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        14.640075,
+        0.19132851272527973,
+        0.0,
+        3.4712558896581416e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS17",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS18",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR24_18_19",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        13.3188975,
+        0.1867820926209166,
+        0.0,
+        3.054063348220029e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS18",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS19",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR25_19_20",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        29.9943,
+        0.44327596017540055,
+        0.0,
+        7.969447265933176e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS19",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS20",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR26_15_19",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        14.283,
+        0.1492741267599212,
+        0.0,
+        2.7010542746954723e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS15",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS19",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR27_20_21",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        21.781575,
+        0.3216592223836881,
+        0.0,
+        5.77651211222002e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS20",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS21",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR28_21_22",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        24.876224999999998,
+        0.3675022917693491,
+        0.0,
+        6.578805461139467e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS21",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS22",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR29_22_23",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        40.70655,
+        0.6024006638281084,
+        0.0,
+        1.0804217098781889e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS22",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS23",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR30_23_24",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        16.068375,
+        0.18640322427888636,
+        0.0,
+        1.3318069592062824e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS23",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS24",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR31_23_25",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        18.567899999999998,
+        0.30309467362420545,
+        0.0,
+        2.310604844888008e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS23",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS25",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TR32_26_25",
+      "location": "AC1",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.5237861759999999,
+        "L_primary": 1745.8920106026503,
+        "R_secondary": 0.5683443749999999,
+        "L_secondary": 1894.4140740046118,
+        "M": 1818.5680417452327
+      },
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS26",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS25",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR33_25_27",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        37.84995,
+        0.6175553975093186,
+        0.0,
+        4.71748489164635e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS25",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS27",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR34_27_28",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        22.769482500000002,
+        0.3239324324358696,
+        0.0,
+        5.77651211222002e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS27",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS28",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR35_28_29",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        28.208924999999997,
+        0.3572728465345322,
+        0.0,
+        6.364860568094282e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS28",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS29",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TR36_30_17",
+      "location": "AC1",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.532013184,
+        "L_primary": 1745.8930580978424,
+        "R_secondary": 0.57727125,
+        "L_secondary": 1894.415210609638,
+        "M": 1818.5680417452327
+      },
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS30",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS17",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR37_8_30",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        5.1299775,
+        0.19094964438324943,
+        0.0,
+        1.3745959378153195e-06,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS8",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS30",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR38_26_30",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        9.5100975,
+        0.32582677414602085,
+        0.0,
+        2.4282745360628605e-06,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS26",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS30",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR39_17_31",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        56.417849999999994,
+        0.5921712185932914,
+        0.0,
+        1.0670501540628648e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS17",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS31",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR40_29_31",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        12.854700000000001,
+        0.125405421212015,
+        0.0,
+        2.219678265343804e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS29",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS31",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR41_23_32",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        37.730925,
+        0.43683519836088613,
+        0.0,
+        3.136966994275039e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS23",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS32",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR42_31_32",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        35.46945,
+        0.373185316899803,
+        0.0,
+        6.712521019292709e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS31",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS32",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR43_27_32",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        27.256725,
+        0.2860455982328439,
+        0.0,
+        5.150723300062851e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS27",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS32",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR44_15_33",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        45.2295,
+        0.47131221748563945,
+        0.0,
+        8.541749854829048e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS15",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS33",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR45_19_34",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        89.5068,
+        0.9358048048147345,
+        0.0,
+        1.690164655056969e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS19",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS34",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR46_35_36",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        2.6661599999999996,
+        0.0386445708870862,
+        0.0,
+        7.167153917013729e-09,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS35",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS36",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR47_35_37",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        13.092749999999999,
+        0.18829756598903766,
+        0.0,
+        3.5247421129194385e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS35",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS37",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR48_33_37",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        49.395375,
+        0.5379930456829647,
+        0.0,
+        9.787978856817256e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS33",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS37",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR49_34_36",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        10.3670775,
+        0.10153671566410884,
+        0.0,
+        1.51900874062082e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS34",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS36",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR50_34_37",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        3.0470400000000004,
+        0.035613624150844146,
+        0.0,
+        2.631522184455787e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS34",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS37",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TR51_38_37",
+      "location": "AC1",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.48775608105468754,
+        "L_primary": 1656.142984590065,
+        "R_secondary": 0.5579296874999999,
+        "L_secondary": 1894.4127479654148,
+        "M": 1771.2094989914508
+      },
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS38",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS37",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR52_37_39",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        38.207024999999994,
+        0.4016004425520723,
+        0.0,
+        7.220640140275025e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS37",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS39",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR53_37_40",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        70.581825,
+        0.6364988146108316,
+        0.0,
+        1.1232106884872262e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS37",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS40",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR54_30_38",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        5.52276,
+        0.2045889046963387,
+        0.0,
+        1.1285593108133556e-06,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS30",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS38",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR55_39_40",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        21.9006,
+        0.2292153469283054,
+        0.0,
+        4.150530925076607e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS39",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS40",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR56_40_41",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        17.258625000000002,
+        0.1845088825687351,
+        0.0,
+        3.268008241265215e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS40",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS41",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR57_40_42",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        66.058875,
+        0.69332906591537,
+        0.0,
+        1.246229001988208e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS40",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS42",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR58_41_42",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        48.800250000000005,
+        0.5114722617408467,
+        0.0,
+        9.199630400942994e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS41",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS42",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR59_43_44",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        72.3672,
+        0.9297429113422503,
+        0.0,
+        1.6227720137477352e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS43",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS44",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR60_34_43",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        49.15732500000001,
+        0.6368776829528618,
+        0.0,
+        1.1301638975111946e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS34",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS43",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR61_44_45",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        26.6616,
+        0.3413603761692614,
+        0.0,
+        5.990457005265205e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS44",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS45",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR62_45_46",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        47.61,
+        0.5137454717930282,
+        0.0,
+        8.878713061375215e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS45",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS46",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR63_46_47",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        45.2295,
+        0.48116279437842624,
+        0.0,
+        8.450823275284845e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS46",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS47",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR64_46_48",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        71.534025,
+        0.7160611664371854,
+        0.0,
+        1.2622748689665968e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS46",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS48",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR65_47_49",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        22.733774999999998,
+        0.23679271376891053,
+        0.0,
+        4.289595105555977e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS47",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR66_42_49",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        85.102875,
+        1.2237447447577297,
+        0.0,
+        2.2999076002357485e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS42",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR67_42_49",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        85.102875,
+        1.2237447447577297,
+        0.0,
+        2.2999076002357485e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS42",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR68_45_49",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        81.4131,
+        0.7046951161762778,
+        0.0,
+        1.1873941564007819e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS45",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR69_48_49",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        21.305474999999998,
+        0.19132851272527973,
+        0.0,
+        3.3642834431355485e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS48",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR70_49_50",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        31.779675,
+        0.28490899320675317,
+        0.0,
+        5.01165911958348e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS50",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR71_49_51",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        57.846149999999994,
+        0.5190496285814519,
+        0.0,
+        9.146144177681699e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS51",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR72_51_52",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        24.162074999999998,
+        0.22277458511379103,
+        0.0,
+        3.733338383638494e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS51",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS52",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR73_52_53",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        48.205125,
+        0.6194497392194699,
+        0.0,
+        1.0852354699717055e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS52",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS53",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR74_53_54",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        31.303575000000002,
+        0.4622193772769133,
+        0.0,
+        8.290364605500955e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS53",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS54",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR75_49_54",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        86.88825,
+        1.0949295084674422,
+        0.0,
+        1.9736416383418402e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS54",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR76_49_54",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        103.432725,
+        1.1025068753080474,
+        0.0,
+        1.9522471490373214e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS54",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR77_54_55",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        20.115225,
+        0.2678599178153916,
+        0.0,
+        5.4021085493909446e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS54",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS55",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR78_54_56",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        3.2731874999999997,
+        0.03618192666388952,
+        0.0,
+        1.957595771363451e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS54",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS56",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR79_55_56",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        5.80842,
+        0.05720911964656879,
+        0.0,
+        1.0001923749862442e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS55",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS56",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR80_56_57",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        40.82557499999999,
+        0.3659868184012281,
+        0.0,
+        6.471833014616873e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS56",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS57",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR81_50_57",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        56.417849999999994,
+        0.5076835783205442,
+        0.0,
+        8.878713061375215e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS50",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS57",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR82_56_58",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        40.82557499999999,
+        0.3659868184012281,
+        0.0,
+        6.471833014616873e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS56",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS58",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR83_51_58",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        30.351374999999997,
+        0.27240633791975466,
+        0.0,
+        4.781668359559906e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS51",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS58",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR84_54_59",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        59.869575,
+        0.868745108275379,
+        0.0,
+        1.5992380755127648e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS54",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS59",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR85_56_59",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        98.195625,
+        0.9509595384959446,
+        0.0,
+        1.5216830517838848e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS56",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS59",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR86_56_59",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        95.577075,
+        0.9054953374523138,
+        0.0,
+        1.4334307834027458e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS56",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS59",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR87_55_59",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        56.4059475,
+        0.8175978821012942,
+        0.0,
+        1.5099160826663998e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS55",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS59",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR88_59_60",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        37.730925,
+        0.5493590959438723,
+        0.0,
+        1.0055409973123739e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS59",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS60",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR89_59_61",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        39.040200000000006,
+        0.5683025130453853,
+        0.0,
+        1.0376327312691518e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS59",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS61",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR90_60_61",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        3.14226,
+        0.051147226174084674,
+        0.0,
+        3.893797053422384e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS60",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS61",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR91_60_62",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        14.640075,
+        0.21254513987897405,
+        0.0,
+        3.925888787379162e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS60",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS62",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR92_61_62",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        9.80766,
+        0.14245449660337658,
+        0.0,
+        2.6208249398035276e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS61",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS62",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TR93_63_59",
+      "location": "AC1",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.529270848,
+        "L_primary": 1745.8927089327783,
+        "R_secondary": 0.574295625,
+        "L_secondary": 1894.414831741296,
+        "M": 1818.5680417452327
+      },
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS63",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS59",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR94_63_64",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        2.04723,
+        0.07577366840605136,
+        0.0,
+        5.77651211222002e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS63",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS64",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TR95_64_61",
+      "location": "AC1",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.38686145259375,
+        "L_primary": 1837.9869424615074,
+        "R_secondary": 0.39873375,
+        "L_secondary": 1894.3924785091162,
+        "M": 1865.9265844990148
+      },
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS64",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS61",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR96_38_65",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        10.7241525,
+        0.3735641852418332,
+        0.0,
+        2.7973294765658062e-06,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS38",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS65",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR97_64_65",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        3.2017725,
+        0.11441823929313757,
+        0.0,
+        1.0162382419646331e-06,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS64",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS65",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR98_49_66",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        21.4245,
+        0.34818000632580604,
+        0.0,
+        6.632291684400764e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS66",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR99_49_66",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        21.4245,
+        0.34818000632580604,
+        0.0,
+        6.632291684400764e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS66",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR100_62_66",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        57.37005,
+        0.8259329856259598,
+        0.0,
+        1.545751852251468e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS62",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS66",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR101_62_67",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        30.70845,
+        0.44327596017540055,
+        0.0,
+        8.290364605500955e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS62",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS67",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TR102_65_66",
+      "location": "AC1",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.4812526666406251,
+        "L_primary": 1656.1421565496241,
+        "R_secondary": 0.550490625,
+        "L_secondary": 1894.4118007945597,
+        "M": 1771.2094989914508
+      },
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS65",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS66",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR103_66_67",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        26.6616,
+        0.3845513671607107,
+        0.0,
+        7.172502539339858e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS66",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS67",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR104_65_68",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        1.642545,
+        0.060618934724841096,
+        0.0,
+        1.7062105220353578e-06,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS65",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS68",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR105_47_69",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        100.4571,
+        1.0524962541600535,
+        0.0,
+        1.896621476845573e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS47",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS69",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR106_49_69",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        117.239625,
+        1.2275334281780323,
+        0.0,
+        2.2143296430176742e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS49",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS69",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TR107_68_69",
+      "location": "AC1",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.4812526666406251,
+        "L_primary": 1656.1421565496241,
+        "R_secondary": 0.550490625,
+        "L_secondary": 1894.4118007945597,
+        "M": 1771.2094989914508
+      },
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS68",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS69",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR108_69_70",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        35.707499999999996,
+        0.48116279437842624,
+        0.0,
+        3.2626596189390853e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS69",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS70",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR109_24_70",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        2.6304525,
+        1.559043227454507,
+        0.0,
+        2.7272625240935074e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS24",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS70",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR110_70_71",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        10.498005,
+        0.13449826142074117,
+        0.0,
+        2.3480452011709153e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS70",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS71",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR111_24_72",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        58.0842,
+        0.7425819503793034,
+        0.0,
+        1.3050638475756343e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS24",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS72",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR112_71_72",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        53.08515,
+        0.6819630156544624,
+        0.0,
+        1.1884638808660078e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS71",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS72",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR113_71_73",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        10.307564999999999,
+        0.17200622728173662,
+        0.0,
+        3.150338550090363e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS71",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS73",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR114_70_74",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        47.72902499999999,
+        0.5012428165060299,
+        0.0,
+        9.007079997202328e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS70",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS74",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR115_70_75",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        50.942699999999995,
+        0.5342043622626621,
+        0.0,
+        9.627520187033365e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS70",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS75",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR116_69_75",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        48.205125,
+        0.4622193772769133,
+        0.0,
+        3.316145842200382e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS69",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS75",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR117_74_75",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        14.640075,
+        0.15382054686428426,
+        0.0,
+        2.7652377426090282e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS74",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS75",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR118_76_77",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        52.847100000000005,
+        0.5607251462047801,
+        0.0,
+        9.841465080078553e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS76",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS77",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR119_69_77",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        36.778725,
+        0.38265702545055946,
+        0.0,
+        2.7759349872612876e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS69",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS77",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR120_75_77",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        71.534025,
+        0.7573578157184834,
+        0.0,
+        1.3312720969736693e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS75",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS77",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR121_77_78",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        4.47534,
+        0.04697967441175185,
+        0.0,
+        3.380329310113938e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS77",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS78",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR122_78_79",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        6.498765,
+        0.09244387545538267,
+        0.0,
+        1.732953633666006e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS78",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS79",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR123_77_80",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        20.234250000000003,
+        0.18375114588467456,
+        0.0,
+        1.2622748689665968e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS77",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS80",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR124_77_80",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        34.99335,
+        0.39781175913176964,
+        0.0,
+        6.097429451787799e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS77",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS80",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR125_79_80",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        18.567899999999998,
+        0.26672331278930084,
+        0.0,
+        5.000961874931221e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS79",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS80",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR126_68_81",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        2.0829375,
+        0.07653140509011187,
+        0.0,
+        2.160843419756378e-06,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS68",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS81",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TR127_81_80",
+      "location": "AC1",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.4812526666406251,
+        "L_primary": 1656.1421565496241,
+        "R_secondary": 0.550490625,
+        "L_secondary": 1894.4118007945597,
+        "M": 1771.2094989914508
+      },
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS81",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS80",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR128_77_82",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        35.46945,
+        0.32317469575180907,
+        0.0,
+        2.185981944689187e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS77",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS82",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR129_82_83",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        13.3308,
+        0.13885524735408913,
+        0.0,
+        1.0151685174994072e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS82",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS83",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR130_83_84",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        74.390625,
+        0.5001062114799391,
+        0.0,
+        6.899722800707246e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS83",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS84",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR131_83_85",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        51.180749999999996,
+        0.5607251462047801,
+        0.0,
+        9.306602847465587e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS83",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS85",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR132_84_85",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        35.945550000000004,
+        0.24285460724139465,
+        0.0,
+        3.300099975221993e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS84",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS85",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR133_85_86",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        41.658750000000005,
+        0.4660080606972159,
+        0.0,
+        7.381098810058914e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS85",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS86",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR134_86_87",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        33.66027,
+        0.7857729413707527,
+        0.0,
+        1.1900684675638467e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS86",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS87",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR135_85_88",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        23.805,
+        0.38644570887086194,
+        0.0,
+        7.381098810058914e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS85",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS88",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR136_85_89",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        28.446975000000002,
+        0.6554422317123443,
+        0.0,
+        1.2569262466404672e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS85",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS89",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR137_88_89",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        16.544475,
+        0.2697542595255429,
+        0.0,
+        5.1721177893673695e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS88",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS89",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR138_89_90",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        61.65495,
+        0.7122724830168828,
+        0.0,
+        1.412036294098227e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS89",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS90",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR139_89_90",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        28.32795,
+        0.37773173700416607,
+        0.0,
+        2.834769832848713e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS89",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS90",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR140_90_91",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        30.23235,
+        0.3167339339372947,
+        0.0,
+        5.7230258889587234e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS90",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS91",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR141_89_92",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        11.783475000000001,
+        0.19132851272527973,
+        0.0,
+        1.4655225173595237e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS89",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS92",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR142_89_92",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        46.776825,
+        0.598990848749836,
+        0.0,
+        1.1071648215088371e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS89",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS92",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR143_91_92",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        46.062675,
+        0.4819205310624867,
+        0.0,
+        8.739648880895845e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS91",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS92",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR144_92_93",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        30.70845,
+        0.3212803540416578,
+        0.0,
+        5.8299983354813165e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS92",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS93",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR145_92_94",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        57.251025,
+        0.5986119804078058,
+        0.0,
+        1.0857703322043185e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS92",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS94",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR146_93_94",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        26.542575,
+        0.277331626366148,
+        0.0,
+        5.017007741909609e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS93",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS94",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR147_94_95",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        15.7113,
+        0.16442886044113147,
+        0.0,
+        2.9684853910019548e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS94",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS95",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR148_80_96",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        42.3729,
+        0.6895403824950674,
+        0.0,
+        1.321109714554023e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS80",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS96",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR149_82_96",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        19.282049999999998,
+        0.20080022127603614,
+        0.0,
+        1.4548252727072643e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS82",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS96",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR150_94_96",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        32.017725,
+        0.3292365892242932,
+        0.0,
+        6.150915675049095e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS94",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS96",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR151_80_97",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        21.781575,
+        0.35386303145625986,
+        0.0,
+        6.792750354184653e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS80",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS97",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR152_80_98",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        28.32795,
+        0.4091778093926774,
+        0.0,
+        7.648529926365397e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS80",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS98",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR153_80_99",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        54.03735,
+        0.780468784582329,
+        0.0,
+        1.460173895033394e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS80",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS99",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR154_92_100",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        77.12819999999999,
+        1.1176616089892577,
+        0.0,
+        1.2622748689665968e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS92",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS100",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR155_94_100",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        21.18645,
+        0.21974363837754898,
+        0.0,
+        1.6152839424911537e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS94",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS100",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR156_95_96",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        20.353275,
+        0.20724098309055047,
+        0.0,
+        3.941934654357551e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS95",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS96",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR157_96_97",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        20.591324999999998,
+        0.3352984826967773,
+        0.0,
+        6.418346791355578e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS96",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS97",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR158_98_100",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        47.252925,
+        0.6781743322341597,
+        0.0,
+        1.2729721136188564e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS98",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS100",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR159_99_100",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        21.4245,
+        0.30801996207059884,
+        0.0,
+        5.77651211222002e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS99",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS100",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR160_100_101",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        32.969924999999996,
+        0.47813184764218414,
+        0.0,
+        8.771740614852624e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS100",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS101",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR161_92_102",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        14.640075,
+        0.2117874031949136,
+        0.0,
+        3.915191542726902e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS92",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS102",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR162_101_102",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        29.28015,
+        0.4243325430738876,
+        0.0,
+        7.862474819410582e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS101",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS102",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR163_100_103",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        19.044,
+        0.19890587956588482,
+        0.0,
+        1.4334307834027458e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS100",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS103",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR164_100_104",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        53.680275,
+        0.7728914177417239,
+        0.0,
+        1.44680233921807e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS100",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS104",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR165_103_104",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        55.465650000000004,
+        0.6001274537759269,
+        0.0,
+        1.0884446433673834e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS103",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS104",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR166_103_105",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        63.678374999999996,
+        0.6156610557991674,
+        0.0,
+        1.0911189545304483e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS103",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS105",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR167_100_106",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        72.010125,
+        0.8676085032492882,
+        0.0,
+        1.658072921100191e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS100",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS106",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR168_104_105",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        11.831085,
+        0.1432122332874371,
+        0.0,
+        2.6368708067819168e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS104",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS105",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR169_105_106",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        16.6635,
+        0.20724098309055047,
+        0.0,
+        3.8349622078349576e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS105",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS106",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR170_105_107",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        63.08325,
+        0.69332906591537,
+        0.0,
+        1.2622748689665968e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS105",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS107",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR171_105_108",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        31.065525,
+        0.26634444444727057,
+        0.0,
+        4.931429784691536e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS105",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS108",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR172_106_107",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        63.08325,
+        0.69332906591537,
+        0.0,
+        1.2622748689665968e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS106",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS107",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR173_108_109",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        12.497625000000001,
+        0.10911408250471395,
+        0.0,
+        2.0324764839292663e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS108",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS109",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR174_103_110",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        46.491164999999995,
+        0.6868883041008556,
+        0.0,
+        1.232857446172884e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS103",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS110",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR175_109_110",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        33.08895,
+        0.28869767662705575,
+        0.0,
+        5.4021085493909446e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS109",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS110",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR176_110_111",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        26.185499999999998,
+        0.2860455982328439,
+        0.0,
+        5.3486223261296484e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS110",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS111",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR177_110_112",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        29.399175,
+        0.24247573889936438,
+        0.0,
+        1.658072921100191e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS110",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS112",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR178_17_113",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        10.866982499999999,
+        0.1140393709511073,
+        0.0,
+        2.053870973233785e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS17",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS113",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR179_32_113",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        73.200375,
+        0.7691027343214214,
+        0.0,
+        1.3852931824675787e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS32",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS113",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR180_32_114",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        16.068375,
+        0.2318674253225172,
+        0.0,
+        4.353778573469533e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS32",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS114",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR181_27_115",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        19.520100000000003,
+        0.2807414414444203,
+        0.0,
+        5.2737416135638335e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS27",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS115",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR182_114_115",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        2.737575,
+        0.03940230757114671,
+        0.0,
+        7.381098810058914e-09,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS114",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS115",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR183_68_116",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        0.404685,
+        0.0153441678522254,
+        0.0,
+        4.3858703074263115e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS68",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS116",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR184_12_117",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        39.159225,
+        0.5304156788423596,
+        0.0,
+        9.57403396377207e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS12",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS117",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR185_75_118",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        17.258625000000002,
+        0.18223567251655354,
+        0.0,
+        3.203824773351659e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS75",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS118",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "BR186_76_118",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        19.520100000000003,
+        0.20610437806445972,
+        0.0,
+        3.626365937115901e-08,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 9900.0,
+        "rateB": 9999.0,
+        "rateC": 9999.0,
+        "angmin": -360.0,
+        "angmax": 360.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS76",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS118",
+          "terminal": 2
+        }
+      ]
+    }
+  ],
+  "computations": [
+    {
+      "type": "opf",
+      "vsc_control": false,
+      "write_txt": false,
+      "plot_result": true,
+      "print_info": false,
+      "include_dc": false
+    },
+    {
+      "type": "stability_assessment",
+      "location": "system",
+      "plot_type": "nyquist",
+      "frequency_range": {
+        "start": 1,
+        "end": 1000,
+        "points": 200
+      },
+      "plot": true
+    }
+  ]
+}

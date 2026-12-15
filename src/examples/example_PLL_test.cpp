@@ -3,9 +3,14 @@
  * @brief Runnable example: PLL controller test using ProportionalIntegralController.
  */
 #include "Examples.h"
+#include "core/Output_paths.h"
 #include "network/network.h"
 #include "network/Bus.h"
 #include "core/Include_components.h"
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 void example_PLL_test() {
     std::cout << "=== example_PLL_test ===\n";
@@ -48,7 +53,7 @@ void example_PLL_test() {
     // Layer 3: third correct_dq (Idq rotated by the PLL angle)            // <-- ADDED
     double Id_out = 0.0, Iq_out = 0.0;                                     // <-- ADDED
 
-    std::ofstream out("pll_output.csv");
+    std::ofstream out(harmony_output::file("pll_output.csv"));
     out << "t,Vgd_grid,Vgq_grid,Igd_grid,Igq_grid,"
         "Vd_corr,Vq_corr,"           // layer 1 (inside PLL)
         "Vd_out,Vq_out,"             // layer 2 (downstream Vdq)
@@ -125,7 +130,7 @@ void example_PLL_test() {
 
     // -------- Final values --------
     std::cout << std::setprecision(10);
-    std::cout << "Wrote pll_output.csv (" << N + 1 << " rows)\n\n";
+    std::cout << "Wrote " << harmony_output::file("pll_output.csv") << " (" << N + 1 << " rows)\n\n";
 
     std::cout << "--- Layer 1 (inside PLL feedback) ---\n";
     std::cout << "  Final Vd_corr     = " << Vd_corr << "\n";

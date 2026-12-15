@@ -6,6 +6,10 @@
 
 #include "core/Include_components.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_visuals(bool plotting_enabled /*=true*/) {
 	//// TL constructor check
 	std::vector<double> transmission_line_values = { 0.01, 2.5e-7, 1e-9, 1e-11, 1000 };

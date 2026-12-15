@@ -1,0 +1,187 @@
+{
+  "title": "Synchronous machine $Y_{dq}$: Harmony vs PSCAD (DLIA)",
+  "description": "PSCAD 5.1 example sync_motor (120 MVA, 13.8 kV, 60 Hz, one q-axis damper) as motor at Tm = -0.5 pu with constant field voltage, iron loss off; DLIA lock-in scan at 28 frequencies 0.5-1000 Hz (20 us below 100 Hz, 5 us from 100 Hz) (frame 2*pi*60*t - 90 deg, current into the machine). Ra = 0.003059 pu from the PSCAD armature time constant. Second comparison: the same machine as a generator (60 MW). Harmony: generator with exciter and governor none at the PSCAD operating point. Harmony uses generator current and v_q = -V sin(theta), so the comparison uses the \"dlia\" transform: -T Y T with T = diag(1, -1).",
+  "runs": {
+    "harmony": {
+      "json": "harmony/sg_motor.json",
+      "frequencies_from": "pscad",
+      "dense_points": 400
+    },
+    "harmony_gen": {
+      "json": "harmony/sg_gen.json",
+      "frequencies_from": "pscad_gen",
+      "dense_points": 400
+    }
+  },
+  "references": {
+    "pscad": {
+      "file": "data/pscad_Y.csv",
+      "label": "PSCAD (DLIA)"
+    },
+    "pscad_dt20": {
+      "file": "data/pscad_Y_dt20us.csv",
+      "label": "PSCAD 20 $\\mu$s"
+    },
+    "pscad_dt10": {
+      "file": "data/pscad_Y_dt10us.csv",
+      "label": "PSCAD 10 $\\mu$s"
+    },
+    "pscad_dt5": {
+      "file": "data/pscad_Y_dt5us.csv",
+      "label": "PSCAD 5 $\\mu$s"
+    },
+    "pscad_gen": {
+      "file": "data/sg_gen_Y.csv",
+      "label": "PSCAD (DLIA)"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "sg_motor_ydq",
+      "title": "Synchronous machine $Y_{dq}$: Harmony vs PSCAD",
+      "model": {
+        "run": "harmony",
+        "file": "G1.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "pscad"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_Y",
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          70
+        ],
+        [
+          70,
+          300
+        ],
+        [
+          300,
+          1001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.25
+      },
+      "reference_style": "markers",
+      "phase": "unwrapped"
+    },
+    {
+      "name": "sg_gen_ydq",
+      "title": "Synchronous generator $Y_{dq}$ (60 MW, constant $E_{fd}$): Harmony vs PSCAD",
+      "model": {
+        "run": "harmony_gen",
+        "file": "G1.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "pscad_gen"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_gen",
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          70
+        ],
+        [
+          70,
+          300
+        ],
+        [
+          300,
+          1001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.25
+      },
+      "reference_style": "markers",
+      "phase": "unwrapped"
+    },
+    {
+      "name": "sg_motor_timestep",
+      "title": "Synchronous machine $Y_{dq}$: PSCAD time step 20/10/5 $\\mu$s",
+      "model": {
+        "run": "harmony",
+        "file": "G1.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "pscad_dt5"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_timestep",
+      "bands": [
+        [
+          100,
+          300
+        ],
+        [
+          300,
+          1001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.25
+      },
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        100,
+        1000
+      ],
+      "others": [
+        {
+          "ref": "pscad_dt10"
+        },
+        {
+          "ref": "pscad_dt20"
+        }
+      ]
+    }
+  ]
+}

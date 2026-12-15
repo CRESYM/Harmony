@@ -30,6 +30,8 @@ public:
 
 	double getZsrc() const { return Zsrc.empty() ? 0 : Zsrc[0]; }
 	double getVg() const { return V.empty() ? 0 : V[0]; }
+	/// Source voltage across its two terminals (pole to pole for a two-pin DC source), V.
+	double getVspan() const { return V.empty() ? 0 : (V.size() >= 2 ? V[0] - V[1] : V[0]); }
 
 	/**
 	 * @brief Finite series-admittance Y from @ref Zsrc (ideal Z=0 → 1e-12 Ω).
@@ -38,10 +40,23 @@ public:
 	 * hit SymEngine `1/0` ("Not Implemented"). Generators keep their own Y.
 	 */
 	std::vector<std::vector<std::complex<double>>> yFromSeriesResistance() const;
+
+	/**
+	 * @brief Series resistance of pin @p p for the time-domain MNA stamp [Ohm].
+	 *
+	 * The same @ref Zsrc as the frequency-domain Y (@ref yFromSeriesResistance), but an ideal
+	 * source (Z = 0, non-finite or below 1e-12 Ohm) returns 0 so its branch stays a pure voltage source.
+	 */
+	double seriesResistance(int p) const;
+	/// True when every pin has zero series resistance (an ideal voltage source).
+	bool isIdealSource() const;
 protected:
-	vector<double> Zsrc = {};               // Internal source impedance [Ohms]
-    vector<double> V = {};                  // Voltage amplitude or DC voltage [kV]
-    vector<double> theta = {};              // Phase shift, used only for AC sources [radians]
+	/// Adds -R on the diagonal of each branch-current row (location + p): v1 - v2 - R i = V.
+	void stampSeriesResistance(SymEngine::DenseMatrix& matrix, int location) const;
+
+	std::vector<double> Zsrc = {};               // Internal source impedance [Ohms]
+    std::vector<double> V = {};                  // Voltage amplitude or DC voltage [kV]
+    std::vector<double> theta = {};              // Phase shift, used only for AC sources [radians]
 
     // Properties used for power flow
     double P;      // Active power output [MW]

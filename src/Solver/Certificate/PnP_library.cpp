@@ -5,7 +5,12 @@
 
 #include <fstream>
 #include <iostream>
-#include <nlohmann/json.hpp>
+#include <stdexcept>
+#include "core/Json.h"
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 using JSON = nlohmann::json;
 
@@ -78,12 +83,16 @@ void PnPCertificateLibrary::saveJson(const std::string& path) const
 	JSON root;
 	root["pnp_certificate_library"] = arr;
 	std::ofstream f(path);
+	if (!f)
+		throw std::runtime_error("PnPCertificateLibrary::saveJson: cannot open " + path);
 	f << root.dump(2);
 }
 
 void PnPCertificateLibrary::loadJson(const std::string& path)
 {
 	std::ifstream f(path);
+	if (!f)
+		throw std::runtime_error("PnPCertificateLibrary::loadJson: cannot open " + path);
 	JSON root;
 	f >> root;
 	records_.clear();
@@ -109,6 +118,8 @@ void PnPCertificateLibrary::loadJson(const std::string& path)
 void PnPCertificateLibrary::saveCsv(const std::string& path) const
 {
 	std::ofstream f(path);
+	if (!f)
+		throw std::runtime_error("PnPCertificateLibrary::saveCsv: cannot open " + path);
 	f << "device_id,device_type,allow,worst_passivity,worst_phase_deg,worst_shifted,notes\n";
 	for (const auto& r : records_) {
 		f << r.device_id << ',' << r.device_type << ',' << (r.allow ? 1 : 0) << ','

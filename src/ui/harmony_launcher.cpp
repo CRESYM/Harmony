@@ -9,6 +9,7 @@
 #include "harmony_banner_gui.h"
 #include "log_capture.h"
 #include "Visualization.h"
+#include "Solver/OPF/Opf_model.h"
 
 #ifdef __APPLE__
     #define GLFW_INCLUDE_GLCOREARB
@@ -20,6 +21,7 @@
 #include <implot.h>
 
 #include <algorithm>
+#include <set>
 #include <atomic>
 #include <cctype>
 #include <chrono>
@@ -31,6 +33,10 @@
 #include <mutex>
 #include <optional>
 #include <thread>
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 namespace {
 
@@ -51,19 +57,21 @@ struct LauncherState {
 	int jsonIndex = 0;
 	bool plot = false;
 	bool verbose = true;
+	/// OPF solver of the run: 0 = automatic, otherwise index + 1 into opf::availableSolvers()
+	int opfSolverIndex = 0;
 	std::atomic<bool> running{ false };
 	std::atomic<int> lastExitCode{ 0 };
 	std::atomic<bool> switchToPlotsTab{ false };
 	MainTab selectedMainTab = MainTab::Launcher;
-	char jsonPathInput[512]{ "opf_csv.json" };
+	char jsonPathInput[512]{ "passives_rlc.json" };
+	bool catalogLoaded = false;
 	char outputDir[512]{ "." };
 
 	std::vector<std::string> cppNames;
-	std::vector<std::string> cppOpfNames;
-	std::vector<std::string> cppOtherNames;
 	std::vector<std::filesystem::path> jsonFiles;
-	std::vector<std::filesystem::path> jsonOpfFiles;
-	std::vector<std::filesystem::path> jsonOtherFiles;
+	/// Same groups, in the same order, for both lists (see exampleGroup()).
+	std::vector<std::pair<std::string, std::vector<std::string>>> cppGroups;
+	std::vector<std::pair<std::string, std::vector<std::filesystem::path>>> jsonGroups;
 	std::vector<std::filesystem::path> searchPaths;
 
 	std::mutex logMutex;
@@ -81,24 +89,26 @@ void drawEmbeddedBanner(LauncherState& state) {
 	ImGui::Separator();
 }
 
-bool isOpfCppExample(const std::string& name) {
-	static const char* kOpf[] = {
-		"opf", "opf_csv", "opf_1", "opf_csv_1", "opf_pv", "opf_wt"
-	};
-	for (const char* item : kOpf) {
-		if (name == item) {
-			return true;
-		}
-	}
-	return false;
+/// Group names in display order; every bundled example appears under the same group in the
+/// C++ and the JSON list (JSON twins have the same name as the --cpp example).
+const char* const kGroups[] = { "OPF", "Time domain (DQsym)", "Components & networks",
+	"C++ only (API demos)", "Other JSON files" };
+
+std::string lowerCase(std::string s) {
+	std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+	return s;
 }
 
-bool isOpfJsonPath(const std::filesystem::path& path) {
-	const std::string stem = path.stem().string();
-	std::string lower = stem;
-	std::transform(lower.begin(), lower.end(), lower.begin(),
-		[](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-	return lower.find("opf") != std::string::npos;
+std::string exampleGroup(const std::string& rawName, bool cppOnly) {
+	const std::string name = lowerCase(rawName);
+	if (cppOnly) return "C++ only (API demos)";      // keeps the OPF/DQsym/component groups identical in both lists
+	if (name.rfind("opf", 0) == 0 || name == "point2point_case" || name == "stability_check") return "OPF";
+	if (name.rfind("dqsym", 0) == 0) return "Time domain (DQsym)";
+	return "Components & networks";
+}
+
+bool isBundledJson(const std::filesystem::path& path) {
+	return path.parent_path().filename() == "json" && path.parent_path().parent_path().filename() == "examples";
 }
 
 void appendLogLine(LauncherState& state, const std::string& line) {
@@ -121,31 +131,38 @@ void clearLog(LauncherState& state) {
 	state.logText.clear();
 }
 
+void selectJsonByPath(LauncherState& state, const std::filesystem::path& path);
+void syncTwin(LauncherState& state, const std::string& name, bool fromCpp);
+
 void refreshCatalog(LauncherState& state) {
 	state.searchPaths = buildJsonSearchPaths({}, {});
 
 	state.cppNames = cppExampleNames();
-	state.cppOpfNames.clear();
-	state.cppOtherNames.clear();
-	for (const auto& name : state.cppNames) {
-		if (isOpfCppExample(name)) {
-			state.cppOpfNames.push_back(name);
-		}
-		else {
-			state.cppOtherNames.push_back(name);
-		}
-	}
 
 	state.jsonFiles = discoverJsonFiles(state.searchPaths);
-	state.jsonOpfFiles.clear();
-	state.jsonOtherFiles.clear();
+	std::set<std::string> bundledStems;
+	for (const auto& path : state.jsonFiles)
+		if (isBundledJson(path)) bundledStems.insert(lowerCase(path.stem().string()));
+	state.cppGroups.clear();
+	state.jsonGroups.clear();
+	for (const char* g : kGroups) {
+		state.cppGroups.emplace_back(g, std::vector<std::string>{});
+		state.jsonGroups.emplace_back(g, std::vector<std::filesystem::path>{});
+	}
+	auto cppSlot = [&state](const std::string& g) -> std::vector<std::string>& {
+		for (auto& [name, items] : state.cppGroups) if (name == g) return items;
+		return state.cppGroups.back().second;
+	};
+	auto jsonSlot = [&state](const std::string& g) -> std::vector<std::filesystem::path>& {
+		for (auto& [name, items] : state.jsonGroups) if (name == g) return items;
+		return state.jsonGroups.back().second;
+	};
+	for (const auto& name : state.cppNames) {
+		if (lowerCase(name) == "dqsym_simple_mmc") continue;   // same example as dqsym_mmc
+		cppSlot(exampleGroup(name, !bundledStems.count(lowerCase(name)))).push_back(name);
+	}
 	for (const auto& path : state.jsonFiles) {
-		if (isOpfJsonPath(path)) {
-			state.jsonOpfFiles.push_back(path);
-		}
-		else {
-			state.jsonOtherFiles.push_back(path);
-		}
+		jsonSlot(isBundledJson(path) ? exampleGroup(path.stem().string(), false) : "Other JSON files").push_back(path);
 	}
 
 	if (state.cppIndex >= static_cast<int>(state.cppNames.size())) {
@@ -153,6 +170,25 @@ void refreshCatalog(LauncherState& state) {
 	}
 	if (state.jsonIndex >= static_cast<int>(state.jsonFiles.size())) {
 		state.jsonIndex = 0;
+	}
+	if (!state.catalogLoaded) {
+		// First load: show the same bundled example in both lists and in the path field
+		// (the path field default if it is bundled, else the first bundled case of the first group).
+		state.catalogLoaded = true;
+		std::filesystem::path pick;
+		for (const auto& p : state.jsonFiles)
+			if (isBundledJson(p) && p.filename().string() == state.jsonPathInput) { pick = p; break; }
+		for (const auto& [group, paths] : state.jsonGroups) {
+			if (!pick.empty()) break;
+			for (const auto& p : paths) if (isBundledJson(p)) { pick = p; break; }
+		}
+		if (!pick.empty()) {
+			const int idx = state.jsonIndex;
+			state.jsonIndex = -1;
+			selectJsonByPath(state, pick);
+			if (state.jsonIndex < 0) state.jsonIndex = idx;
+			syncTwin(state, pick.stem().string(), false);
+		}
 	}
 }
 
@@ -170,36 +206,41 @@ std::string selectedCppName(const LauncherState& state) {
 	return {};
 }
 
+void selectCppByName(LauncherState& state, const std::string& name) {
+	const auto it = std::find(state.cppNames.begin(), state.cppNames.end(), name);
+	if (it != state.cppNames.end()) state.cppIndex = static_cast<int>(std::distance(state.cppNames.begin(), it));
+}
+
+void selectJsonByPath(LauncherState& state, const std::filesystem::path& path) {
+	const auto it = std::find(state.jsonFiles.begin(), state.jsonFiles.end(), path);
+	if (it != state.jsonFiles.end()) state.jsonIndex = static_cast<int>(std::distance(state.jsonFiles.begin(), it));
+	std::strncpy(state.jsonPathInput, path.filename().string().c_str(), sizeof(state.jsonPathInput) - 1);
+}
+
+/// Keep the other list on the same example (C++ name == JSON stem of the bundled twin).
+void syncTwin(LauncherState& state, const std::string& name, bool fromCpp) {
+	if (fromCpp) {
+		for (const auto& p : state.jsonFiles)
+			if (isBundledJson(p) && lowerCase(p.stem().string()) == lowerCase(name)) { selectJsonByPath(state, p); return; }
+	}
+	else {
+		for (const auto& n : state.cppNames)
+			if (lowerCase(n) == lowerCase(name)) { selectCppByName(state, n); return; }
+	}
+}
+
 void drawCppCombo(LauncherState& state) {
-	if (ImGui::BeginCombo("C++ example", selectedCppName(state).c_str())) {
-		if (!state.cppOpfNames.empty()) {
-			ImGui::SeparatorText("OPF");
-			for (const auto& name : state.cppOpfNames) {
+	if (ImGui::BeginCombo("C++ example", selectedCppName(state).c_str(), ImGuiComboFlags_HeightLarge)) {
+		for (const auto& [group, names] : state.cppGroups) {
+			if (names.empty()) continue;
+			ImGui::SeparatorText(group.c_str());
+			for (const auto& name : names) {
 				const bool selected = (selectedCppName(state) == name);
 				if (ImGui::Selectable(name.c_str(), selected)) {
-					const auto it = std::find(state.cppNames.begin(), state.cppNames.end(), name);
-					if (it != state.cppNames.end()) {
-						state.cppIndex = static_cast<int>(std::distance(state.cppNames.begin(), it));
-					}
+					selectCppByName(state, name);
+					syncTwin(state, name, true);
 				}
-				if (selected) {
-					ImGui::SetItemDefaultFocus();
-				}
-			}
-		}
-		if (!state.cppOtherNames.empty()) {
-			ImGui::SeparatorText("Other");
-			for (const auto& name : state.cppOtherNames) {
-				const bool selected = (selectedCppName(state) == name);
-				if (ImGui::Selectable(name.c_str(), selected)) {
-					const auto it = std::find(state.cppNames.begin(), state.cppNames.end(), name);
-					if (it != state.cppNames.end()) {
-						state.cppIndex = static_cast<int>(std::distance(state.cppNames.begin(), it));
-					}
-				}
-				if (selected) {
-					ImGui::SetItemDefaultFocus();
-				}
+				if (selected) ImGui::SetItemDefaultFocus();
 			}
 		}
 		ImGui::EndCombo();
@@ -209,39 +250,19 @@ void drawCppCombo(LauncherState& state) {
 void drawJsonCombo(LauncherState& state) {
 	const auto current = selectedJsonPath(state);
 	const std::string currentLabel = current.empty() ? "(custom path)" : current.filename().string();
-	if (ImGui::BeginCombo("JSON file", currentLabel.c_str())) {
-		if (!state.jsonOpfFiles.empty()) {
-			ImGui::SeparatorText("OPF");
-			for (const auto& path : state.jsonOpfFiles) {
-				const std::string label = path.filename().string();
+	if (ImGui::BeginCombo("JSON file", currentLabel.c_str(), ImGuiComboFlags_HeightLarge)) {
+		for (const auto& [group, paths] : state.jsonGroups) {
+			if (paths.empty()) continue;
+			ImGui::SeparatorText(group.c_str());
+			for (const auto& path : paths) {
+				const std::string label = isBundledJson(path) ? path.filename().string()
+					: (path.parent_path().filename() / path.filename()).generic_string();
 				const bool selected = (current == path);
 				if (ImGui::Selectable(label.c_str(), selected)) {
-					const auto it = std::find(state.jsonFiles.begin(), state.jsonFiles.end(), path);
-					if (it != state.jsonFiles.end()) {
-						state.jsonIndex = static_cast<int>(std::distance(state.jsonFiles.begin(), it));
-					}
-					std::strncpy(state.jsonPathInput, path.filename().string().c_str(), sizeof(state.jsonPathInput) - 1);
+					selectJsonByPath(state, path);
+					if (isBundledJson(path)) syncTwin(state, path.stem().string(), false);
 				}
-				if (selected) {
-					ImGui::SetItemDefaultFocus();
-				}
-			}
-		}
-		if (!state.jsonOtherFiles.empty()) {
-			ImGui::SeparatorText("Other");
-			for (const auto& path : state.jsonOtherFiles) {
-				const std::string label = path.filename().string();
-				const bool selected = (current == path);
-				if (ImGui::Selectable(label.c_str(), selected)) {
-					const auto it = std::find(state.jsonFiles.begin(), state.jsonFiles.end(), path);
-					if (it != state.jsonFiles.end()) {
-						state.jsonIndex = static_cast<int>(std::distance(state.jsonFiles.begin(), it));
-					}
-					std::strncpy(state.jsonPathInput, path.filename().string().c_str(), sizeof(state.jsonPathInput) - 1);
-				}
-				if (selected) {
-					ImGui::SetItemDefaultFocus();
-				}
+				if (selected) ImGui::SetItemDefaultFocus();
 			}
 		}
 		ImGui::EndCombo();
@@ -268,11 +289,16 @@ void startRun(LauncherState& state) {
 	const SourceKind kind = state.sourceKind;
 	const bool plot = state.plot;
 	const bool verbose = state.verbose;
+	// OPF solver of this run (as --opf-solver: a solver named in the JSON case itself wins)
+	const auto solvers = opf::availableSolvers();
+	const std::string opfSolver = state.opfSolverIndex > 0 && state.opfSolverIndex <= static_cast<int>(solvers.size())
+		? solvers[static_cast<size_t>(state.opfSolverIndex - 1)] : std::string("auto");
+	opf::setDefaultSolver(opfSolver);
 	const std::string cppName = selectedCppName(state);
 	const std::filesystem::path jsonPath = selectedJsonPath(state);
 	const std::vector<std::filesystem::path> searchPaths = state.searchPaths;
 
-	state.worker = std::async(std::launch::async, [&, kind, plot, verbose, cppName, jsonPath, searchPaths]() {
+	state.worker = std::async(std::launch::async, [&, kind, plot, verbose, cppName, jsonPath, searchPaths, opfSolver]() {
 		StreamCapture capture([&state](const std::string& line) {
 			appendLogLine(state, line);
 		});
@@ -281,7 +307,7 @@ void startRun(LauncherState& state) {
 		try {
 			if (kind == SourceKind::Cpp) {
 				appendLogLine(state, "Running C++ example: " + cppName
-					+ " (plot=" + std::string(plot ? "on" : "off") + ")");
+					+ " (plot=" + std::string(plot ? "on" : "off") + ", OPF solver=" + opfSolver + ")");
 				exitCode = runCppExample(cppName, plot, verbose, /*waitForPlotClose*/ false);
 			}
 			else {
@@ -295,7 +321,7 @@ void startRun(LauncherState& state) {
 				}
 				else {
 					appendLogLine(state, "Running JSON: " + resolved.generic_string()
-						+ " (plot=" + std::string(plot ? "on" : "off") + ")");
+						+ " (plot=" + std::string(plot ? "on" : "off") + ", OPF solver=" + opfSolver + ")");
 					exitCode = runJsonSimulation(resolved, verbose, plot, /*waitForPlotClose*/ false);
 				}
 			}
@@ -343,11 +369,11 @@ void drawLauncherContent(LauncherState& state) {
 
 	if (state.sourceKind == SourceKind::Cpp) {
 		drawCppCombo(state);
-		ImGui::TextDisabled("%zu OPF examples listed above.", state.cppOpfNames.size());
+		ImGui::TextDisabled("Every bundled JSON example has a C++ twin with the same name; switching Source keeps the selection.");
 	}
 	else {
 		drawJsonCombo(state);
-		ImGui::TextDisabled("%zu OPF JSON files listed above.", state.jsonOpfFiles.size());
+		ImGui::TextDisabled("Bundled cases: src/examples/json (same names as the C++ examples).");
 	}
 
 	ImGui::Separator();
@@ -356,6 +382,27 @@ void drawLauncherContent(LauncherState& state) {
 	ImGui::SameLine();
 	ImGui::TextDisabled("(C++ examples and JSON steps with \"plot\": true)");
 	ImGui::Checkbox("Verbose log", &state.verbose);
+
+	{
+		// OPF solver: the solvers of this build (Gurobi, Clarabel, SCIP, Ipopt, whichever CMake found)
+		const auto solvers = opf::availableSolvers();
+		std::vector<std::string> labels{ "automatic" };
+		for (const auto& name : solvers) labels.push_back(name);
+		if (state.opfSolverIndex >= static_cast<int>(labels.size())) state.opfSolverIndex = 0;
+		if (ImGui::BeginCombo("OPF solver", labels[static_cast<size_t>(state.opfSolverIndex)].c_str())) {
+			for (int i = 0; i < static_cast<int>(labels.size()); ++i) {
+				const bool selected = i == state.opfSolverIndex;
+				if (ImGui::Selectable(labels[static_cast<size_t>(i)].c_str(), selected)) state.opfSolverIndex = i;
+				if (selected) ImGui::SetItemDefaultFocus();
+			}
+			ImGui::EndCombo();
+		}
+		ImGui::SameLine();
+		if (solvers.empty())
+			ImGui::TextDisabled("(no OPF solver in this build: OPF runs fail)");
+		else
+			ImGui::TextDisabled("(automatic: HARMONY_OPF_SOLVER, else clarabel, ipopt, gurobi, scip; a solver named in the JSON case wins)");
+	}
 
 	ImGui::InputText("PNG output directory", state.outputDir, IM_ARRAYSIZE(state.outputDir));
 

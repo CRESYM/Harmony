@@ -51,17 +51,33 @@ public:
 
     void writeMNAmatrix(SymEngine::DenseMatrix&, std::unordered_map<Bus*, int>&, int, std::map<Element*, std::vector<RCP<const Basic>>>&) override;
 
-    std::vector<std::vector<complex<double>>> compute_y_parameters(double frequency) override;
+    std::vector<std::vector<std::complex<double>>> compute_y_parameters(double frequency) override;
 
     void simulateInputStep(
-        const std::vector<MatrixXcd>& states, int nKeep,
-        std::vector<MatrixXcd>& out) const override;
+        const std::vector<Eigen::MatrixXcd>& states, int nKeep,
+        std::vector<Eigen::MatrixXcd>& out) const override;
 
     // Function to print AC source values
     void printElementValues() override;
 
+    /// Phase angle of the source voltage in DQsym [rad] (JSON "angle" in degrees).
+    /// Phase a is V sin(w t + angle); 90 degrees starts phase a at its peak at t = 0 (PSCAD Ph = 90).
+    void setAngle(double radians) { angle_ = radians; }
+    /// DQsym set-point event "V": the source voltage (same unit as its `V`), e.g. a grid-voltage step.
+    bool dqSetReference(const std::string& quantity, double value) override {
+        if (quantity != "V" || V.empty()) return false;
+        V[0] = value;
+        return true;
+    }
+    bool dqReference(const std::string& quantity, double& value) const override {
+        if (quantity != "V" || V.empty()) return false;
+        value = V[0];
+        return true;
+    }
+    double angle() const { return angle_; }
+
 private:
-    // Properties
+    double angle_ = 0.0;
 
 };
 

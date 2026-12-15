@@ -3,6 +3,10 @@
 #include "network/Bus.h"
 #include <symengine/basic.h>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 
 class TestInductor : public testing::Test {};
 
@@ -36,7 +40,16 @@ TEST_F(TestInductor, ConstructorThreePhase)
     EXPECT_EQ(L3.getOutputPins(), 3);
     EXPECT_EQ(L3.getElementSymbol(), "L3");
 
-    delete a1; delete a2; 
+    delete a1; delete a2;
+}
+
+// Invalid data is an error (audit finding 10: no validation, out-of-range read with too few values)
+TEST_F(TestInductor, InvalidValuesThrow)
+{
+    EXPECT_THROW(Inductor("L", "AC1", 1, { 0.0 }), std::invalid_argument);
+    EXPECT_THROW(Inductor("L", "AC1", 3, { 1e-3, -1e-3, 1e-3 }), std::invalid_argument);
+    EXPECT_THROW(Inductor("L", "AC1", 3, { 1e-3, 1e-3 }), std::invalid_argument);
+    EXPECT_THROW(Inductor("L", "AC1", 1, std::vector<double>{}), std::invalid_argument);
 }
 
 

@@ -3,6 +3,10 @@
 #include "network/Bus.h"
 #include <symengine/basic.h>  
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 
 using namespace SymEngine;
 
@@ -50,6 +54,14 @@ TEST_F(TestCapacitor, TestConstructorMultiPhase) {
     EXPECT_NEAR(Y[3][3].imag(), wC, 1e-12);
     EXPECT_NEAR(std::abs(Y[0][1]), 0.0, 1e-12);
 
-    delete a1; delete a2; 
+    delete a1; delete a2;
+}
+
+// Invalid data is an error (audit finding 10)
+TEST_F(TestCapacitor, InvalidValuesThrow) {
+    EXPECT_THROW(Capacitor("C", "AC1", 1, { 0.0 }), std::invalid_argument);
+    EXPECT_THROW(Capacitor("C", "AC1", 1, { -1e-6 }), std::invalid_argument);
+    EXPECT_THROW(Capacitor("C", "AC1", 3, { 1e-6, 1e-6 }), std::invalid_argument);
+    EXPECT_THROW(Capacitor("C", "AC1", 1, std::vector<double>{}), std::invalid_argument);
 }
 

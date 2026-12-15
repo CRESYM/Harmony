@@ -7,6 +7,10 @@
 #include <algorithm>
 #include <cmath>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 /**
  * @brief Constructs a new Cable object.
  * @details This constructor initializes a cable element with its physical and electrical properties. It performs extensive calculations to model the cable's behavior, including impedance and admittance matrix computations using symbolic mathematics. The constructor handles various configurations, such as single-core, multi-layer cables, and multi-cable systems, and accounts for earth return path effects.
@@ -158,6 +162,17 @@ Cable::Cable(const string& symbol, const std::string& location, int pins, const 
         }
     }
 
+    // Earth return of the outer layers. Underground (y = depth): Wedepohl-Wilcox closed form of Pollaczek.
+    // Aerial (y = height above ground): the overhead-line complex-depth (Deri-Semlyen) formula, as in
+    // Overhead_Line, Z_g = s mu0/(2 pi) ln( sqrt(dx^2 + (y_i + y_j + 2 p)^2) / d ), p = 1/sqrt(s mu_g (sigma_g + s eps_g)).
+    const bool aerial = (getType() == "aerial");
+    RCP<const Basic> p_earth = sqrt(div(integer(1), mul(mul(s, real_double(mu_g)),
+        add(real_double(sigma_g), mul(s, real_double(epsilon_g))))));
+    auto aerialEarth = [&](double dx, double H, double d) -> RCP<const Basic> {
+        RCP<const Basic> D = sqrt(add(real_double(dx * dx), pow(add(real_double(H), mul(integer(2), p_earth)), integer(2))));
+        return mul(mul(s, real_double(mu_0 / (2.0 * M_PI))), log(div(D, real_double(d))));
+    };
+
     // Self earth-return on the outer layer of each cable (H = 2 y_i).
     if (n_l > 0 && n > 0) {
         RCP<const Basic> m_g = sqrt(mul(s, real_double(mu_g / rho_g)));
@@ -168,7 +183,8 @@ Cable::Cable(const string& symbol, const std::string& location, int pins, const 
         for (int i = 0; i < static_cast<int>(n); ++i) {
             const double H = 2.0 * positions[i].second;
 			const double gamma_earth = std::exp(gamma_num);
-            RCP<const Basic> Z_g = mul(mul(s, real_double(mu_g / (2.0 * M_PI))),
+            RCP<const Basic> Z_g = aerial ? aerialEarth(0.0, H, d_outer)
+                : mul(mul(s, real_double(mu_g / (2.0 * M_PI))),
                 sub(sub(real_double(0.5),
                     log(mul(m_g, real_double(gamma_earth * d_outer / 2.0)))),
                     mul(m_g, real_double(2.0 * H / 3.0))));
@@ -187,7 +203,8 @@ Cable::Cable(const string& symbol, const std::string& location, int pins, const 
             double d_ij_num = sqrt(dx * dx + dy * dy);
 
             const double gamma_earth = std::exp(gamma_num);
-            RCP<const Basic> Z_g = mul(mul(s, real_double(mu_g / (2.0 * M_PI))),
+            RCP<const Basic> Z_g = aerial ? aerialEarth(dx, H, d_ij_num)
+                : mul(mul(s, real_double(mu_g / (2.0 * M_PI))),
                 sub(sub(real_double(0.5),
                     log(mul(m_g, real_double(gamma_earth * d_ij_num / 2.0)))),
                     mul(m_g, real_double(2.0 * H / 3.0))));
@@ -201,34 +218,36 @@ Cable::Cable(const string& symbol, const std::string& location, int pins, const 
     }
 
     // -----------------------------
-    // 4) Reduction for core/sheath/armor (0-based layer indices)
+    // 4) Loop -> conductor quantities for core/sheath/armor (0-based layer indices):
+    //    Z_cond = A^T Z_loop A with A lower triangular ones, i.e. column (row) j of each block becomes the
+    //    suffix sum of columns (rows) j..n_l-1. Summing from the outside in, each column adds only its
+    //    already summed neighbor (adding every outer column again double-counted for >= 3 layers).
     // -----------------------------
     for (int k = 0; k < static_cast<int>(n); ++k) {
         for (int l = 0; l < static_cast<int>(n); ++l) {
             for (int i = static_cast<int>(n_l) - 2; i >= 0; --i) {
-                for (int j = 0; j <= i; ++j) {
-                    for (int p = 0; p < static_cast<int>(n_l); ++p) {
-                        Z.set(l * n_l + p, k * n_l + j, add(Z.get(l * n_l + p, k * n_l + j),
-                            Z.get(l * n_l + p, k * n_l + i + 1)));
-                    }
+                for (int p = 0; p < static_cast<int>(n_l); ++p) {
+                    Z.set(l * n_l + p, k * n_l + i, add(Z.get(l * n_l + p, k * n_l + i),
+                        Z.get(l * n_l + p, k * n_l + i + 1)));
                 }
             }
 
             for (int i = static_cast<int>(n_l) - 2; i >= 0; --i) {
-                for (int j = 0; j <= i; ++j) {
-                    for (int p = 0; p < static_cast<int>(n_l); ++p) {
-                        Z.set(k * n_l + j, l * n_l + p, add(Z.get(k * n_l + j, l * n_l + p),
-                            Z.get(k * n_l + i + 1, l * n_l + p)));
-                    }
+                for (int p = 0; p < static_cast<int>(n_l); ++p) {
+                    Z.set(k * n_l + i, l * n_l + p, add(Z.get(k * n_l + i, l * n_l + p),
+                        Z.get(k * n_l + i + 1, l * n_l + p)));
                 }
             }
         }
     }
 
     // -----------------------------
-    // 5) Underground P matrix additions (P_ij) 
+    // 5) Aerial cables: potential coefficients of the outer surfaces through the air to the earth
+    //    (image method, P_ij = ln(D'_ij / d_ij) / (2 pi eps0), self: ln(2 y_i / r_outer)). A buried cable's
+    //    outer surface is at earth potential: no term. (The term was added for "underground"; it cancels
+    //    when the outer layers are eliminated, so only "eliminate": false results change.)
     // -----------------------------
-    if (getType() == "underground") {
+    if (aerial) {
         for (int i = 0; i < static_cast<int>(n); ++i) {
             for (int j = 0; j < static_cast<int>(n); ++j) {
                 double H = positions[i].second + positions[j].second;
@@ -274,6 +293,10 @@ Cable::Cable(const string& symbol, const std::string& location, int pins, const 
     }
 
     Eigen::LLT<Eigen::MatrixXd> llt(P);
+    if (llt.info() != Eigen::Success || !P.allFinite())
+        throw std::invalid_argument("Cable '" + element_symbol + "': the potential-coefficient matrix is not positive "
+            "definite (check the insulator radii and permittivities, and that every conductor layer is covered by an "
+            "insulator layer).");
     MatrixXd P_inv = llt.solve(Eigen::MatrixXd::Identity(P.rows(), P.cols()));
     const int final_size = Z.nrows();
     Y = createZeroMatrix(Z.nrows(), Z.ncols());
@@ -290,6 +313,12 @@ Cable::Cable(const string& symbol, const std::string& location, int pins, const 
 
 std::vector<std::vector<complex<double>>> Cable::compute_y_at_omega(double omega_rad)
 {
+    if (rationalLineAdmittance()) {
+        // lumped port model (ladder / wideband) for the exact Nyquist count, see Element.h
+        std::vector<std::vector<complex<double>>> Yr;
+        if (rationalPortAdmittance(omega_rad, Yr) && static_cast<int>(Yr.size()) == 2 * static_cast<int>(Z.nrows()))
+            return Yr;
+    }
     double angular_frequency = finiteOmega(omega_rad);
     int n = Z.nrows();  // Size of the original matrices
     std::vector<std::vector<complex<double>>> Y_val_exact(2 * n);
@@ -307,19 +336,18 @@ std::vector<std::vector<complex<double>>> Cable::compute_y_at_omega(double omega
     Eigen::MatrixXcd Z_inv = Z_num.inverse();  // Inverse of Z
     Eigen::MatrixXcd Yc = Z_inv * Gamma;  // Compute Yc
 
-    // Step 4–5: Γl, then sinh/cosh via matrix exp. Eigen's .sinh()/.cosh()
-    // return unevaluated MatrixFunctionReturnValue; chaining .inverse() on
-    // that expression is wrong for n>1 and made bipolar-cable Y(f) jagged.
+    // Step 4–5: Γl and E = exp(-Γl) only (Γ = principal root, so E decays). With exp(+Γl) the full
+    // matrix lost about eps * exp(alpha_max l) and long lines gave wrong Y at high frequency.
+    //   coth(Γl) = (I + E²)(I - E²)^-1,  csch(Γl) = 2 E (I - E²)^-1  (functions of Γl, they commute).
     const Eigen::MatrixXcd Gamma_l = Gamma * length;
-    const Eigen::MatrixXcd exp_p = Gamma_l.exp();
-    const Eigen::MatrixXcd exp_m = (-Gamma_l).exp();
-    const Eigen::MatrixXcd sinh_Gl = 0.5 * (exp_p - exp_m);
-    const Eigen::MatrixXcd cosh_Gl = 0.5 * (exp_p + exp_m);
-    const Eigen::MatrixXcd sinh_inv = sinh_Gl.inverse();
+    const Eigen::MatrixXcd E = (-Gamma_l).exp();
+    const Eigen::MatrixXcd E2 = E * E;
+    const Eigen::MatrixXcd I_n = Eigen::MatrixXcd::Identity(n, n);
+    const Eigen::MatrixXcd M_inv = (I_n - E2).inverse();
 
     // Step 6: Initialize the matrix blocks
-    Eigen::MatrixXcd Y11 = Yc * cosh_Gl * sinh_inv;  // Yc * coth(Γl)
-    Eigen::MatrixXcd Y12 = -Yc * sinh_inv;           // -Yc * csch(Γl)
+    Eigen::MatrixXcd Y11 = Yc * (I_n + E2) * M_inv;  // Yc * coth(Γl)
+    Eigen::MatrixXcd Y12 = -2.0 * Yc * E * M_inv;    // -Yc * csch(Γl)
 
     // Step 7: Fill in the Y parameters matrix
     for (int i = 0; i < Y11.rows(); ++i) {
@@ -331,22 +359,41 @@ std::vector<std::vector<complex<double>>> Cable::compute_y_at_omega(double omega
         }
     }
 
-    //cout << Y_val_exact[0][0] << endl;
-
     return Y_val_exact;
+}
+
+void Cable::perUnitLength(Eigen::MatrixXd& Rp, Eigen::MatrixXd& Lp, Eigen::MatrixXd& Gp, Eigen::MatrixXd& Cp) const
+{
+    // Freeze the frequency-dependent Z'(jw), Y'(jw) at the fit frequency.
+    const double w = 2.0 * M_PI * ladder_fit_hz_;
+    const Eigen::MatrixXcd Zn = substitute_symbol(Z, omega, w);
+    const Eigen::MatrixXcd Yn = substitute_symbol(Y, omega, w);
+    Rp = Zn.real();
+    Lp = Zn.imag() / w;
+    Gp = Yn.real();
+    Cp = Yn.imag() / w;
+}
+
+bool Cable::portStateSpace(Eigen::MatrixXd& A, Eigen::MatrixXd& B, Eigen::MatrixXd& C, Eigen::MatrixXd& D) const
+{
+    Eigen::MatrixXd Rp, Lp, Gp, Cp;
+    perUnitLength(Rp, Lp, Gp, Cp);
+    // "line_model": "wideband" fits the frequency-dependent Z'(jw) (see Line_ladder.h)
+    return linePortStateSpace(element_symbol, [this](double w) { return Eigen::MatrixXcd(substitute_symbol(Z, omega, w)); },
+        Rp, Lp, Gp, Cp, length, A, B, C, D);
 }
 
 std::vector<std::vector<complex<double>>> Cable::compute_y_parameters(double frequency)
 {
 	const double omega = 2.0 * frequency * M_PI;
-	const double omega_0 = 100.0 * M_PI;
-	if (transformation && isAcLocation() && !isMmcLocation()) {
+	const double omega_0 = nominal_omega_;   // network frequency of the dq transformation
+	if (transformationActive() && isAcLocation() && !isMmcLocation()) {
 		auto Y1 = compute_y_at_omega(omega - omega_0);
 		auto Y2 = compute_y_at_omega(omega + omega_0);
 		return apply_transformation(Y1, Y2);
 	}
 	auto Y = compute_y_at_omega(omega);
-	if (transformation && isDcLocation())
+	if (transformationActive() && isDcLocation())
 		return reduceDcY(Y);
 	return Y;
 }
@@ -357,62 +404,62 @@ void Cable::computePowerFlow(std::map<std::string, double>& branchData,
 	// DC cables: series R at a low frequency so shunt C does not dominate.
 	const double f = isDcLocation() ? 1.0 : globalParams.at("omega") / (2.0 * M_PI);
 	auto Y = const_cast<Cable*>(this)->compute_y_parameters(f);
-	if (isDcLocation() && !transformation)
+	if (isDcLocation() && !transformationActive())
 		Y = reduceDcY(Y);
 	fillOpfBranchFromY(branchData, globalParams, Y);
 }
 
 void Cable::updateLayers() {
-	// Iterate through conductors and re-adjust values
-	for (const auto& pair : conductors) {
-		const std::string& key = pair.first;
-		const auto& conductor = pair.second;
-
-		if (key == "C1") {
-			// Access and modify the conductor from the Cable object
-			if (conductor != nullptr) {
-				double area = conductor->area;
-				if (area != 0) {
-					conductor->resistivity = (conductor->resistivity * M_PI * pow(conductor->ro, 2) / area);
-				}
-			}
+	// Core: nominal area -> equivalent resistivity of the solid/hollow tube.
+	if (Conductor* conductor = getConductor("C1")) {
+		double area = conductor->area;
+		if (area != 0) {
+			conductor->resistivity = (conductor->resistivity * M_PI * pow(conductor->ro, 2) / area);
 		}
-		else if (key == "SC") {
-			auto conductorSC = getConductor("SC");
-			auto conductorC2 = getConductor("C2");
+	}
 
-			if (conductorSC && conductorC2) {
-				if (conductorSC->area != 0) {
-					getConductor("C2")->ri = sqrt(pow(conductorSC->ro, 2) - conductorSC->area / M_PI);
-				}
-				else {
-					getConductor("C2")->ri = conductorSC->ri;
-				}
+	// Wire screen SC merged into the sheath C2 (after the loop over the map: the merge erases "SC").
+	if (getConductor("SC") != nullptr) {
+		auto conductorSC = getConductor("SC");
+		auto conductorC2 = getConductor("C2");
 
-				double c2OuterRadius = sqrt((pow(conductorC2->ro, 2) - pow(conductorSC->ro, 2)) *
-					conductorSC->resistivity / conductorC2->resistivity + pow(conductorSC->ro, 2));
-				getConductor("C2")->ro = c2OuterRadius;
-
-				// Remove the SC conductor
-				removeConductor("SC");
-
-				// Change Insulator 1
-				getInsulator("I1")->ro = getConductor("C2")->ri;
-				auto insulatorI2 = getInsulator("I2");
-
-				// Change Insulator 2 if present
-				if (insulatorI2 != nullptr) {
-					double x = log(insulatorI2->ro / conductorC2->ro) / log(insulatorI2->ro / insulatorI2->ri);
-					insulatorI2->ri = conductorC2->ro;
-					insulatorI2->permittivity *= x; // Using 'permittivity' for dielectric constant
-					insulatorI2->permeability /= x; // Assuming 'permeability' is the member representing permeability
-				}
-
+		if (conductorSC && conductorC2) {
+			if (conductorSC->area != 0) {
+				conductorC2->ri = sqrt(pow(conductorSC->ro, 2) - conductorSC->area / M_PI);
 			}
 			else {
-				throw std::invalid_argument("There must be present sheath together with screen layer.");
-
+				conductorC2->ri = conductorSC->ri;
 			}
+
+			// The sheath annulus (area A_C2, rho_C2) is replaced by the area A_C2 rho_SC / rho_C2 of screen
+			// material, so the merged tube has the screen's resistivity: its DC resistance is then that of
+			// screen and sheath in parallel, rho_SC / (A_SC + A_C2 rho_SC / rho_C2).
+			double c2OuterRadius = sqrt((pow(conductorC2->ro, 2) - pow(conductorSC->ro, 2)) *
+				conductorSC->resistivity / conductorC2->resistivity + pow(conductorSC->ro, 2));
+			conductorC2->ro = c2OuterRadius;
+			conductorC2->resistivity = conductorSC->resistivity;
+
+			// Remove the SC conductor
+			removeConductor("SC");
+
+			// Change Insulator 1
+			if (getInsulator("I1") == nullptr)
+				throw std::invalid_argument("Cable '" + element_symbol + "': a screen layer SC needs the insulator I1.");
+			getInsulator("I1")->ro = conductorC2->ri;
+			auto insulatorI2 = getInsulator("I2");
+
+			// Change Insulator 2 if present
+			if (insulatorI2 != nullptr) {
+				double x = log(insulatorI2->ro / conductorC2->ro) / log(insulatorI2->ro / insulatorI2->ri);
+				insulatorI2->ri = conductorC2->ro;
+				insulatorI2->permittivity *= x; // Using 'permittivity' for dielectric constant
+				insulatorI2->permeability /= x; // Assuming 'permeability' is the member representing permeability
+			}
+
+		}
+		else {
+			throw std::invalid_argument("There must be present sheath together with screen layer.");
+
 		}
 	}
 

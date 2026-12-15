@@ -1,0 +1,107 @@
+{
+  "simulation": {
+    "title": "pscad_hvdc_p2p_cable",
+    "description": "CIGRE B4 DC cable, 200 km, two poles (core, sheath, armour). Values from the PSCAD model and its steady state; nothing fitted.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 0.5,
+      "end": 2000,
+      "points": 300
+    }
+  },
+  "components": [
+    {
+      "id": "b4cable",
+      "location": "DC1",
+      "type": "cable",
+      "cable_type": "underground",
+      "length": 200000.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "pins": 2,
+      "conductors": [
+        {
+          "id": "C1",
+          "ri": 0.0,
+          "ro": 0.025125,
+          "resistivity": 2.2e-08
+        },
+        {
+          "id": "C2",
+          "ri": 0.045125,
+          "ro": 0.047125,
+          "resistivity": 2.74e-07
+        },
+        {
+          "id": "C3",
+          "ri": 0.050225,
+          "ro": 0.055725,
+          "resistivity": 1.815e-07
+        }
+      ],
+      "insulators": [
+        {
+          "id": "I1",
+          "ri": 0.025125,
+          "ro": 0.045125,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I2",
+          "ri": 0.047125,
+          "ro": 0.050225,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I3",
+          "ri": 0.055725,
+          "ro": 0.060725,
+          "permittivity": 2.3
+        }
+      ],
+      "positions": [
+        [
+          0.0,
+          1.5
+        ],
+        [
+          0.5,
+          1.5
+        ]
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "a",
+          "terminal": 1
+        },
+        {
+          "bus_id": "b",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "b4cable",
+      "plot": false
+    }
+  ],
+  "buses": [
+    {
+      "id": "a",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "b",
+      "location": "AC1",
+      "pins": 3
+    }
+  ]
+}

@@ -1,0 +1,453 @@
+{
+  "simulation": {
+    "title": "pscad_transformers",
+    "description": "Transformers of the PSCAD transformer benchmark, one y_matrix each: 400/220 kV, 800 MVA, 0.006 + j0.18 pu split equally over the windings; TYY, TYD, TDY, TDD with magnetizing current 1 % (R_m = 1e5 pu); TCL the coupled-winding model of the same unit; TPS0, TPS20, TPSM20 the phase-shifter bank (400/400 kV, 0.003 + j0.09 pu on each side, no magnetizing branch). LOAD: the secondary load, 60.5 ohm + 50 mH per phase; LOADPS (200 ohm + 150 mH) and BYPASS (2 ohm + 100 mH, in parallel with the phase shifter) for the TPS cases. compare_transformers.py connects them.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 1000,
+      "points": 10
+    }
+  },
+  "buses": [
+    {
+      "id": "TYY_p",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TYY_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TYD_p",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TYD_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TDY_p",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TDY_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TDD_p",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TDD_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TCL_p",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TCL_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TPS0_p",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TPS0_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TPS20_p",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TPS20_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TPSM20_p",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "TPSM20_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ld_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ld_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "LOADPS_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "LOADPS_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "BYPASS_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "BYPASS_2",
+      "location": "AC1",
+      "pins": 3
+    }
+  ],
+  "components": [
+    {
+      "id": "TYY",
+      "location": "AC1",
+      "type": "transformer_yy_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.6,
+        "L_primary": 0.05729577951308232,
+        "R_secondary": 0.1815,
+        "L_secondary": 0.0173319733027074,
+        "turns_ratio": 1.8181818181818181,
+        "phase_shift": 0.0,
+        "R_magnetizing": 20000000.0,
+        "L_magnetizing": 63.66197723675813
+      },
+      "connected_buses": [
+        {
+          "bus_id": "TYY_p",
+          "terminal": 1
+        },
+        {
+          "bus_id": "TYY_s",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "TYD",
+      "location": "AC1",
+      "type": "transformer_ydelta_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.6,
+        "L_primary": 0.05729577951308232,
+        "R_secondary": 0.1815,
+        "L_secondary": 0.0173319733027074,
+        "turns_ratio": 1.8181818181818181,
+        "phase_shift": 0.0,
+        "R_magnetizing": 20000000.0,
+        "L_magnetizing": 63.66197723675813
+      },
+      "connected_buses": [
+        {
+          "bus_id": "TYD_p",
+          "terminal": 1
+        },
+        {
+          "bus_id": "TYD_s",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "TDY",
+      "location": "AC1",
+      "type": "transformer_deltay_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.6,
+        "L_primary": 0.05729577951308232,
+        "R_secondary": 0.1815,
+        "L_secondary": 0.0173319733027074,
+        "turns_ratio": 1.8181818181818181,
+        "phase_shift": 0.0,
+        "R_magnetizing": 20000000.0,
+        "L_magnetizing": 63.66197723675813
+      },
+      "connected_buses": [
+        {
+          "bus_id": "TDY_p",
+          "terminal": 1
+        },
+        {
+          "bus_id": "TDY_s",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "TDD",
+      "location": "AC1",
+      "type": "transformer_deltadelta_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.6,
+        "L_primary": 0.05729577951308232,
+        "R_secondary": 0.1815,
+        "L_secondary": 0.0173319733027074,
+        "turns_ratio": 1.8181818181818181,
+        "phase_shift": 0.0,
+        "R_magnetizing": 20000000.0,
+        "L_magnetizing": 63.66197723675813
+      },
+      "connected_buses": [
+        {
+          "bus_id": "TDD_p",
+          "terminal": 1
+        },
+        {
+          "bus_id": "TDD_s",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "TCL",
+      "location": "AC1",
+      "type": "transformer_yy",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.6,
+        "L_primary": 63.71927301627122,
+        "R_secondary": 0.1815,
+        "L_secondary": 19.275080087422044,
+        "M": 35.01408748021697
+      },
+      "connected_buses": [
+        {
+          "bus_id": "TCL_p",
+          "terminal": 1
+        },
+        {
+          "bus_id": "TCL_s",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "TPS0",
+      "location": "AC1",
+      "type": "transformer_yy_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.6,
+        "L_primary": 0.05729577951308232,
+        "R_secondary": 0.6,
+        "L_secondary": 0.05729577951308232,
+        "turns_ratio": 1.0,
+        "phase_shift": 0.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "TPS0_p",
+          "terminal": 1
+        },
+        {
+          "bus_id": "TPS0_s",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "TPS20",
+      "location": "AC1",
+      "type": "transformer_yy_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.6,
+        "L_primary": 0.05729577951308232,
+        "R_secondary": 0.6,
+        "L_secondary": 0.05729577951308232,
+        "turns_ratio": 1.0,
+        "phase_shift": 0.3490658503988659
+      },
+      "connected_buses": [
+        {
+          "bus_id": "TPS20_p",
+          "terminal": 1
+        },
+        {
+          "bus_id": "TPS20_s",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "TPSM20",
+      "location": "AC1",
+      "type": "transformer_yy_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.6,
+        "L_primary": 0.05729577951308232,
+        "R_secondary": 0.6,
+        "L_secondary": 0.05729577951308232,
+        "turns_ratio": 1.0,
+        "phase_shift": -0.3490658503988659
+      },
+      "connected_buses": [
+        {
+          "bus_id": "TPSM20_p",
+          "terminal": 1
+        },
+        {
+          "bus_id": "TPSM20_s",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "LOAD",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        60.5,
+        15.707963267948967
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ld_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ld_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "LOADPS",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        200.0,
+        47.1238898038469
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "LOADPS_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "LOADPS_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "BYPASS",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        2.0,
+        31.415926535897935
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "BYPASS_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "BYPASS_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "TYY",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "TYD",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "TDY",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "TDD",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "TCL",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "TPS0",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "TPS20",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "TPSM20",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "LOAD",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "LOADPS",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "BYPASS",
+      "plot": false
+    }
+  ]
+}

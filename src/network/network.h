@@ -190,13 +190,13 @@ public:
      * @brief Return ordered names of registered AC grids.
      * @return Vector of AC grid name strings.
      */
-    vector<string> get_ac_grid_names() { return ac_grid_names; };
+    std::vector<std::string> get_ac_grid_names() { return ac_grid_names; };
 
     /**
      * @brief Return ordered names of registered DC grids.
      * @return Vector of DC grid name strings.
      */
-    vector<string> get_dc_grid_names() { return dc_grid_names; };
+    std::vector<std::string> get_dc_grid_names() { return dc_grid_names; };
 
     /**
      * @brief Mutable access to the AC grid sub-network map.

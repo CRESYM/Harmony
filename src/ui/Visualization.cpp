@@ -25,6 +25,10 @@
 #include <cstddef>
 #include <memory>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 
 // ============================================================
 // INTERNAL STATE
@@ -853,6 +857,308 @@ void plot_eigenvalues_implot(
                 ImPlot::EndPlot();
             }
 
+            ImGui::EndChild();
+        });
+}
+
+// ============================================================
+// NETWORK VIEW (characteristic loci of a large cut)
+// ============================================================
+
+void network_loci_plot_implot(const NetworkLociPlotData& d, const std::string& title)
+{
+    if (d.f.empty() || d.lambda.empty())
+        return;
+    // Prepared once (not per frame): decimated loci within the 16-bit vertex budget of a draw list.
+    const int N = static_cast<int>(d.f.size());
+    const int nLoci = static_cast<int>(d.lambda.front().size());
+    constexpr int kMaxSegments = 9000;
+    const int stride = std::max(1, (N * std::max(nLoci, 1) + kMaxSegments - 1) / kMaxSegments);
+    auto lociRe = std::make_shared<std::vector<std::vector<double>>>(static_cast<size_t>(nLoci));
+    auto lociIm = std::make_shared<std::vector<std::vector<double>>>(static_cast<size_t>(nLoci));
+    for (int i = 0; i < nLoci; ++i) {
+        for (int k = 0; k < N; k += stride) {
+            (*lociRe)[static_cast<size_t>(i)].push_back(d.lambda[static_cast<size_t>(k)][static_cast<size_t>(i)].real());
+            (*lociIm)[static_cast<size_t>(i)].push_back(d.lambda[static_cast<size_t>(k)][static_cast<size_t>(i)].imag());
+        }
+    }
+    auto critRe = std::make_shared<std::vector<double>>(), critIm = std::make_shared<std::vector<double>>();
+    if (d.iMin >= 0)
+        for (int k = 0; k < N; ++k) {
+            critRe->push_back(d.lambda[static_cast<size_t>(k)][static_cast<size_t>(d.iMin)].real());
+            critIm->push_back(d.lambda[static_cast<size_t>(k)][static_cast<size_t>(d.iMin)].imag());
+        }
+    // curve of the exact count, at most 4000 points
+    auto gF = std::make_shared<std::vector<double>>(), gP = std::make_shared<std::vector<double>>();
+    if (!d.gridF.empty()) {
+        const size_t gs = std::max<size_t>(1, d.gridF.size() / 4000);
+        for (size_t k = 0; k < d.gridF.size(); k += gs) { gF->push_back(d.gridF[k]); gP->push_back(d.gridPhaseDeg[k]); }
+    }
+    // mode shape: largest 10
+    const int nBars = static_cast<int>(std::min<size_t>(10, d.modeShape.size()));
+    auto barVals = std::make_shared<std::vector<double>>(), barPos = std::make_shared<std::vector<double>>();
+    auto barNames = std::make_shared<std::vector<std::string>>();
+    for (int b = 0; b < nBars; ++b) {
+        const auto& ms = d.modeShape[static_cast<size_t>(nBars - 1 - b)];   // largest on top
+        barVals->push_back(100.0 * ms.second);
+        barPos->push_back(static_cast<double>(b));
+        barNames->push_back(ms.first);
+    }
+    const double fCrit = d.kMin >= 0 ? d.f[static_cast<size_t>(d.kMin)] : 0.0;
+    double distTop = 2.0;
+    for (double v : d.minDist) if (std::isfinite(v)) distTop = std::max(distTop, std::min(1e3, 1.5 * v));
+    const std::complex<double> lCrit = d.kMin >= 0 ? d.lambda[static_cast<size_t>(d.kMin)][static_cast<size_t>(d.iMin)] : 0.0;
+
+    add_tab(title, [=]()
+        {
+            ImGui::BeginChild(("NetworkLoci##" + title).c_str(), ImVec2(0, 0), ImGuiChildFlags_None,
+                ImGuiWindowFlags_NoScrollWithMouse);
+            ImGui::TextWrapped("%s", d.summary.c_str());
+            const float gap = ImGui::GetStyle().ItemSpacing.x;
+            const float availW = ImGui::GetContentRegionAvail().x;
+            // minimum sizes: below them the child scrolls (on a small window the plots would be too flat
+            // for their tick labels)
+            const float availH = std::max(780.0f, ImGui::GetContentRegionAvail().y - 4.0f);
+            const float topH = 0.62f * availH, lowH = availH - topH - ImGui::GetStyle().ItemSpacing.y;
+            const float leftW = 0.68f * (availW - gap), rightW = availW - gap - leftW - 2.0f;
+
+            // 1. characteristic loci around -1
+            // no legend in the plot (it took a fifth of the height or covered the loci): colours in the text above
+            if (ImPlot::BeginPlot("Characteristic loci of H(jw)", ImVec2(leftW, topH), ImPlotFlags_Equal | ImPlotFlags_NoLegend)) {
+                ImPlot::SetupAxes("Re lambda", "Im lambda");
+                const double half = std::max(2.0, 1.5 * std::abs(lCrit + 1.0));
+                ImPlot::SetupAxesLimits(-1.0 - half, -1.0 + half, -half, half, ImPlotCond_Once);
+                // legend outside the axes: inside it covered the loci and the annotation
+                ImPlotSpec all;
+                all.LineColor = ImVec4(0.45f, 0.65f, 0.95f, 0.55f);
+                all.LineWeight = 1.0f;
+                for (int i = 0; i < nLoci; ++i) {
+                    const auto& re = (*lociRe)[static_cast<size_t>(i)];
+                    const auto& im = (*lociIm)[static_cast<size_t>(i)];
+                    ImPlot::PlotLine(i == 0 ? "loci" : ("##l" + std::to_string(i)).c_str(), re.data(), im.data(), static_cast<int>(re.size()), all);
+                }
+                if (!critRe->empty()) {
+                    ImPlotSpec crit;
+                    crit.LineColor = ImVec4(0.85f, 0.20f, 0.15f, 1.0f);
+                    crit.LineWeight = 2.0f;
+                    ImPlot::PlotLine("closest", critRe->data(), critIm->data(), static_cast<int>(critRe->size()), crit);
+                }
+                std::vector<double> xc(361), yc(361);
+                for (int i = 0; i <= 360; ++i) { xc[static_cast<size_t>(i)] = std::cos(i * M_PI / 180.0); yc[static_cast<size_t>(i)] = std::sin(i * M_PI / 180.0); }
+                ImPlotSpec circle;
+                circle.LineColor = ImVec4(0.5f, 0.5f, 0.5f, 0.8f);
+                ImPlot::PlotLine("|z| = 1", xc.data(), yc.data(), 361, circle);
+                ImPlotSpec mark;
+                mark.Marker = ImPlotMarker_Cross;
+                mark.MarkerSize = 9.0f;
+                mark.MarkerLineColor = ImVec4(0.0f, 0.0f, 0.0f, 1.0f);
+                mark.LineWeight = 2.0f;
+                const double m1x = -1.0, m1y = 0.0;
+                ImPlot::PlotScatter("-1", &m1x, &m1y, 1, mark);
+                if (d.kMin >= 0) {
+                    const double cx = lCrit.real(), cy = lCrit.imag();
+                    ImPlotSpec cm;
+                    cm.Marker = ImPlotMarker_Circle;
+                    cm.MarkerSize = 6.0f;
+                    cm.MarkerFillColor = ImVec4(0.85f, 0.20f, 0.15f, 1.0f);
+                    // the value is in the summary line above (an annotation here covered the loci or was cut)
+                    cm.LineColor = ImVec4(0.85f, 0.20f, 0.15f, 1.0f);
+                    cm.MarkerLineColor = ImVec4(0.85f, 0.20f, 0.15f, 1.0f);
+                    ImPlot::PlotScatter("##closestdot", &cx, &cy, 1, cm);
+                }
+                ImPlot::EndPlot();
+            }
+            ImGui::SameLine();
+            // 2. mode shape at the closest approach
+            if (ImPlot::BeginPlot("Mode shape", ImVec2(rightW, topH))) {
+                ImPlot::SetupAxes("participation (%)", nullptr, ImPlotAxisFlags_AutoFit, ImPlotAxisFlags_AutoFit);
+                if (nBars > 0) {
+                    std::vector<const char*> names;
+                    for (const auto& s : *barNames) names.push_back(s.c_str());
+                    ImPlot::SetupAxisTicks(ImAxis_Y1, barPos->data(), nBars, names.data());
+                    ImPlotSpec bars;
+                    bars.Flags = ImPlotBarsFlags_Horizontal;
+                    bars.FillColor = ImVec4(0.85f, 0.20f, 0.15f, 0.8f);
+                    ImPlot::PlotBars("##modeshape", barVals->data(), barPos->data(), nBars, 0.7, bars);
+                }
+                ImPlot::EndPlot();
+            }
+            // 3. distance to -1 over frequency
+            const float halfW = 0.5f * (availW - gap) - 1.0f;
+            if (ImPlot::BeginPlot("Distance to -1: min |1+lambda(jw)|", ImVec2(halfW, lowH))) {
+                ImPlot::SetupAxes("Frequency (Hz)", "|1+lambda|");
+                ImPlot::SetupAxisLimits(ImAxis_X1, d.f.front(), d.f.back(), ImPlotCond_Once);
+                ImPlot::SetupAxisLimits(ImAxis_Y1, std::max(1e-6, 0.5 * d.minDistance), distTop, ImPlotCond_Once);
+                ImPlot::SetupAxisScale(ImAxis_X1, ImPlotScale_Log10);
+                ImPlot::SetupAxisScale(ImAxis_Y1, ImPlotScale_Log10);
+                ImPlotSpec line;
+                line.LineColor = ImVec4(0.45f, 0.65f, 0.95f, 1.0f);
+                line.LineWeight = 1.5f;
+                ImPlot::PlotLine("##dist", d.f.data(), d.minDist.data(), N, line);
+                if (d.kMin >= 0) {
+                    ImPlotSpec cm;
+                    cm.Marker = ImPlotMarker_Circle;
+                    cm.MarkerSize = 5.0f;
+                    cm.MarkerFillColor = ImVec4(0.85f, 0.20f, 0.15f, 1.0f);
+                    const double y = d.minDistance;
+                    ImPlot::PlotScatter("##dmin", &fCrit, &y, 1, cm);
+                }
+                ImPlot::EndPlot();
+            }
+            ImGui::SameLine();
+            // 4. the curve of the exact count
+            if (ImPlot::BeginPlot("Exact count: phase of det(Y)", ImVec2(halfW, lowH))) {
+                // short axis label (the long one did not fit the height); x range padded so that the
+                // last decade label (1e+06) is not cut at the right edge
+                ImPlot::SetupAxes("Frequency (Hz)", "phase (deg)", ImPlotAxisFlags_None, ImPlotAxisFlags_AutoFit);
+                ImPlot::SetupAxisScale(ImAxis_X1, ImPlotScale_Log10);
+                if (!gF->empty()) ImPlot::SetupAxisLimits(ImAxis_X1, gF->front() / 2.0, gF->back() * 4.0, ImPlotCond_Once);
+                if (!gF->empty()) {
+                    // decade labels, every k-th one so that they do not overlap (1e-4 .. 1e7 is 12 decades)
+                    const int e0 = static_cast<int>(std::floor(std::log10(gF->front()))), e1 = static_cast<int>(std::ceil(std::log10(gF->back())));
+                    const int fit = std::max(2, static_cast<int>(halfW / 75.0f));
+                    const int step = std::max(1, (e1 - e0 + fit) / fit);
+                    std::vector<double> tv;
+                    std::vector<std::string> tl;
+                    for (int e = e0; e <= e1; e += step) {
+                        tv.push_back(std::pow(10.0, e));
+                        tl.push_back(e == 0 ? "1" : (e > 0 && e < 4) ? std::to_string(static_cast<long>(std::pow(10.0, e))) : "1e" + std::to_string(e));
+                    }
+                    std::vector<const char*> tc;
+                    for (const auto& t : tl) tc.push_back(t.c_str());
+                    ImPlot::SetupAxisTicks(ImAxis_X1, tv.data(), static_cast<int>(tv.size()), tc.data());
+                }
+                if (!gF->empty()) {
+                    ImPlotSpec line;
+                    line.LineColor = ImVec4(0.95f, 0.70f, 0.25f, 1.0f);
+                    line.LineWeight = 1.5f;
+                    ImPlot::PlotLine("##det", gF->data(), gP->data(), static_cast<int>(gF->size()), line);
+                }
+                else ImPlot::PlotText("no exact count for this cut", 1.0, 0.0);
+                ImPlot::EndPlot();
+            }
+            ImGui::EndChild();
+        });
+}
+
+void stability_scan_plot_implot(const StabilityScanPlotData& d, const std::string& title)
+{
+    if (d.x.empty())
+        return;
+    const int n = static_cast<int>(d.x.size());
+    auto okX = std::make_shared<std::vector<double>>(), okZeta = std::make_shared<std::vector<double>>(), okDist = std::make_shared<std::vector<double>>();
+    auto badX = std::make_shared<std::vector<double>>(), badZeta = std::make_shared<std::vector<double>>(), badDist = std::make_shared<std::vector<double>>();
+    auto zVals = std::make_shared<std::vector<double>>();
+    double zetaLo = 0.0, zetaHi = 10.0, distHi = 1.0, xLo = d.x.front(), xHi = d.x.front();
+    for (int k = 0; k < n; ++k) {
+        const bool ok = d.acceptable[static_cast<size_t>(k)];
+        (ok ? okX : badX)->push_back(d.x[static_cast<size_t>(k)]);
+        (ok ? okZeta : badZeta)->push_back(d.modeZetaPct[static_cast<size_t>(k)]);
+        (ok ? okDist : badDist)->push_back(d.minDistance[static_cast<size_t>(k)]);
+        zVals->push_back(static_cast<double>(d.Z[static_cast<size_t>(k)]));
+        if (std::isfinite(d.modeZetaPct[static_cast<size_t>(k)])) {
+            zetaLo = std::min(zetaLo, d.modeZetaPct[static_cast<size_t>(k)]);
+            zetaHi = std::max(zetaHi, d.modeZetaPct[static_cast<size_t>(k)]);
+        }
+        if (std::isfinite(d.minDistance[static_cast<size_t>(k)])) distHi = std::max(distHi, d.minDistance[static_cast<size_t>(k)]);
+        xLo = std::min(xLo, d.x[static_cast<size_t>(k)]);
+        xHi = std::max(xHi, d.x[static_cast<size_t>(k)]);
+    }
+    const double xPad = 0.04 * std::max(xHi - xLo, 1e-9);
+    double zMax = 1.0;
+    for (double z : *zVals) zMax = std::max(zMax, z);
+    const std::string xLabel = d.unit.empty() ? d.variable : d.variable + " (" + d.unit + ")";
+    const ImVec4 green(0.18f, 0.62f, 0.34f, 1.0f), red(0.89f, 0.29f, 0.28f, 1.0f), gray(0.55f, 0.58f, 0.63f, 1.0f);
+    auto boundaryLine = [d](double y0, double y1) {
+        if (!d.boundaryFound) return;
+        const double bx[2] = { d.boundary, d.boundary }, by[2] = { y0, y1 };
+        ImPlotSpec b;
+        b.LineColor = ImVec4(0.95f, 0.70f, 0.25f, 1.0f);
+        b.LineWeight = 2.0f;
+        ImPlot::PlotLine("boundary", bx, by, 2, b);
+    };
+    auto points = [&](const char* okName, const char* badName, const std::vector<double>& ox, const std::vector<double>& oy,
+                      const std::vector<double>& bx, const std::vector<double>& by) {
+        ImPlotSpec g, r;
+        g.Marker = ImPlotMarker_Circle; g.MarkerSize = 5.0f; g.MarkerFillColor = green; g.MarkerLineColor = green;
+        r.Marker = ImPlotMarker_Circle; r.MarkerSize = 5.0f; r.MarkerFillColor = red; r.MarkerLineColor = red;
+        if (!ox.empty()) ImPlot::PlotScatter(okName, ox.data(), oy.data(), static_cast<int>(ox.size()), g);
+        if (!bx.empty()) ImPlot::PlotScatter(badName, bx.data(), by.data(), static_cast<int>(bx.size()), r);
+    };
+    add_tab(title, [=]()
+        {
+            ImGui::BeginChild(("Scan##" + title).c_str(), ImVec2(0, 0), ImGuiChildFlags_None, ImGuiWindowFlags_NoScrollWithMouse);
+            ImGui::TextWrapped("%s", d.summary.c_str());
+            ImGui::TextColored(green, "green: acceptable");
+            ImGui::SameLine();
+            ImGui::TextColored(red, "red: not acceptable");
+            if (d.boundaryFound) {
+                ImGui::SameLine();
+                ImGui::TextColored(ImVec4(0.95f, 0.70f, 0.25f, 1.0f), "orange: boundary");
+            }
+            const float gap = ImGui::GetStyle().ItemSpacing.x;
+            const float availW = ImGui::GetContentRegionAvail().x;
+            const float availH = std::max(620.0f, ImGui::GetContentRegionAvail().y - 4.0f);
+            const float topH = 0.64f * availH, lowH = availH - topH - ImGui::GetStyle().ItemSpacing.y;
+            const float halfW = 0.5f * (availW - gap) - 1.0f;
+            // 1. damping of the critical mode
+            if (ImPlot::BeginPlot("Critical mode: damping ratio", ImVec2(halfW, topH), ImPlotFlags_NoLegend)) {
+                ImPlot::SetupAxes(xLabel.c_str(), "damping (%)");
+                ImPlot::SetupAxisLimits(ImAxis_X1, xLo - xPad, xHi + xPad, ImPlotCond_Once);
+                const double span = std::max(zetaHi - zetaLo, 1.0);
+                ImPlot::SetupAxisLimits(ImAxis_Y1, zetaLo - 0.1 * span, zetaHi + 0.15 * span, ImPlotCond_Once);
+                ImPlotSpec line;
+                line.LineColor = gray;
+                line.LineWeight = 1.5f;
+                ImPlot::PlotLine("##zeta", d.x.data(), d.modeZetaPct.data(), n, line);
+                points("acceptable", "not acceptable", *okX, *okZeta, *badX, *badZeta);
+                const double zx[2] = { xLo - xPad, xHi + xPad }, zy[2] = { 0.0, 0.0 };
+                ImPlotSpec zero;
+                zero.LineColor = ImVec4(0.6f, 0.6f, 0.6f, 0.6f);
+                ImPlot::PlotLine("##zero", zx, zy, 2, zero);
+                if (d.criterion == "damping") {
+                    const double ty[2] = { d.threshold, d.threshold };
+                    ImPlotSpec th;
+                    th.LineColor = red;
+                    ImPlot::PlotLine("threshold", zx, ty, 2, th);
+                }
+                boundaryLine(zetaLo - 0.1 * span, zetaHi + 0.15 * span);
+                ImPlot::EndPlot();
+            }
+            ImGui::SameLine();
+            // 2. distance to -1
+            if (ImPlot::BeginPlot("Closest approach of the loci to -1", ImVec2(halfW, topH), ImPlotFlags_NoLegend)) {
+                ImPlot::SetupAxes(xLabel.c_str(), "|1+lambda|");
+                ImPlot::SetupAxisLimits(ImAxis_X1, xLo - xPad, xHi + xPad, ImPlotCond_Once);
+                ImPlot::SetupAxisLimits(ImAxis_Y1, 0.0, 1.15 * distHi, ImPlotCond_Once);
+                ImPlotSpec line;
+                line.LineColor = gray;
+                line.LineWeight = 1.5f;
+                ImPlot::PlotLine("##dist", d.x.data(), d.minDistance.data(), n, line);
+                points("acceptable##d", "not acceptable##d", *okX, *okDist, *badX, *badDist);
+                if (d.criterion == "min_distance") {
+                    const double zx[2] = { xLo - xPad, xHi + xPad }, ty[2] = { d.threshold, d.threshold };
+                    ImPlotSpec th;
+                    th.LineColor = red;
+                    ImPlot::PlotLine("threshold##d", zx, ty, 2, th);
+                }
+                boundaryLine(0.0, 1.15 * distHi);
+                ImPlot::EndPlot();
+            }
+            // 3. closed-loop RHP poles
+            if (ImPlot::BeginPlot("Exact count: closed-loop RHP poles Z", ImVec2(-1, lowH), ImPlotFlags_NoLegend)) {
+                ImPlot::SetupAxes(xLabel.c_str(), "Z");
+                ImPlot::SetupAxisLimits(ImAxis_Y1, -0.5, zMax + 0.5, ImPlotCond_Always);
+                ImPlot::SetupAxisFormat(ImAxis_Y1, "%.0f");
+                ImPlot::SetupAxisLimits(ImAxis_X1, xLo - xPad, xHi + xPad, ImPlotCond_Once);
+                ImPlotSpec st;
+                st.LineColor = red;
+                st.LineWeight = 2.0f;
+                st.Marker = ImPlotMarker_Square;
+                st.MarkerSize = 4.0f;
+                ImPlot::PlotStairs("##Z", d.x.data(), zVals->data(), n, st);
+                ImPlot::EndPlot();
+            }
             ImGui::EndChild();
         });
 }

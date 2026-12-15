@@ -1,0 +1,1078 @@
+{
+ "pv": {
+  "pstep": {
+   "P_W": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 0.10495209242826298,
+    "largest_diff": 1.6035415000059672e-05,
+    "largest_diff_pct_of_swing": 0.015278794952106576,
+    "dynamic_diff": 1.4530969004722394e-05,
+    "dynamic_diff_pct_of_swing": 0.013845335208209046,
+    "largest_diff_pct_of_rating": 0.0015882938787697772,
+    "offset_before": -1.504445995337278e-06,
+    "value_before_pscad": 1.0077539372382618,
+    "extreme_pscad": [
+     0.9028018448099988,
+     0.02899999999969971
+    ],
+    "extreme_harmony": [
+     0.902786114999999,
+     0.02899999999969971
+    ]
+   },
+   "Q_var": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 6.310887241768095e-30,
+    "largest_diff": 1.0988528290297828e-07,
+    "largest_diff_pct_of_swing": null,
+    "dynamic_diff": 1.129531112067343e-07,
+    "dynamic_diff_pct_of_swing": null,
+    "largest_diff_pct_of_rating": 1.0884041491974869e-05,
+    "offset_before": 3.0678283037560175e-09,
+    "value_before_pscad": -3.025227770000001e-14,
+    "extreme_pscad": [
+     -3.0252277700000013e-14,
+     2.9904999999927977
+    ],
+    "extreme_harmony": [
+     -1.0988531315525598e-07,
+     0.008199999999748186
+    ]
+   },
+   "Vrms_V": {
+    "label": "$V_{rms}$",
+    "unit": "V",
+    "swing": 0.0,
+    "largest_diff": 0.0005180562820896739,
+    "largest_diff_pct_of_swing": null,
+    "dynamic_diff": 3.169020601490047e-10,
+    "dynamic_diff_pct_of_swing": null,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -0.0005180559651876138,
+    "value_before_pscad": 315.0,
+    "extreme_pscad": [
+     315.0,
+     9.99999997670642e-05
+    ],
+    "extreme_harmony": [
+     314.9994819437179,
+     0.028199999999701575
+    ]
+   },
+   "Vdc_V": {
+    "label": "$V_{dc}$",
+    "unit": "V",
+    "swing": 12.437630421616632,
+    "largest_diff": 0.0019660787048678685,
+    "largest_diff_pct_of_swing": 0.01580750221883759,
+    "dynamic_diff": 0.0021199049347160326,
+    "dynamic_diff_pct_of_swing": 0.017044283057580104,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -0.00015382622984816408,
+    "value_before_pscad": 799.8688094466144,
+    "extreme_pscad": [
+     787.4311790249977,
+     0.016199999999729542
+    ],
+    "extreme_harmony": [
+     787.4303130971728,
+     0.016199999999729542
+    ]
+   },
+   "Vpv_V": {
+    "label": "$V_{pv}$",
+    "unit": "V",
+    "swing": 17.322450860158142,
+    "largest_diff": 0.05415596669513434,
+    "largest_diff_pct_of_swing": 0.31263455230630066,
+    "dynamic_diff": 0.0638746201811955,
+    "dynamic_diff_pct_of_swing": 0.3687389313258665,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": 0.009718653486061157,
+    "value_before_pscad": 512.8656941748418,
+    "extreme_pscad": [
+     530.1881450349999,
+     0.13769999999944638
+    ],
+    "extreme_harmony": [
+     530.19887283789,
+     0.15219999999941258
+    ]
+   }
+  },
+  "vstep": {
+   "P_W": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 0.006289504937015522,
+    "largest_diff": 4.065114999729502e-06,
+    "largest_diff_pct_of_swing": 0.06463330644364625,
+    "dynamic_diff": 4.346643152963736e-06,
+    "dynamic_diff_pct_of_swing": 0.06910946404354511,
+    "largest_diff_pct_of_rating": 0.0004026460974375497,
+    "offset_before": -5.246931533697818e-07,
+    "value_before_pscad": 1.0082399883095468,
+    "extreme_pscad": [
+     1.0019504833725312,
+     0.009999999999743991
+    ],
+    "extreme_harmony": [
+     1.0019508475000307,
+     0.009999999999743991
+    ]
+   },
+   "Q_var": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 0.002007427759182416,
+    "largest_diff": 1.1802684993841156e-07,
+    "largest_diff_pct_of_swing": null,
+    "dynamic_diff": 1.0580936811140432e-07,
+    "dynamic_diff_pct_of_swing": null,
+    "largest_diff_pct_of_rating": 1.1690456610381494e-05,
+    "offset_before": 1.2217481827169873e-08,
+    "value_before_pscad": -5.2732637814786605e-05,
+    "extreme_pscad": [
+     -0.0020601603969972026,
+     0.010299999999743292
+    ],
+    "extreme_harmony": [
+     -0.0020600444999971973,
+     0.010299999999743292
+    ]
+   },
+   "Vrms_V": {
+    "label": "$V_{rms}$",
+    "unit": "V",
+    "swing": 15.35664335666155,
+    "largest_diff": 0.0004876430849094504,
+    "largest_diff_pct_of_swing": 0.00317545360391479,
+    "dynamic_diff": 0.000981493213316753,
+    "dynamic_diff_pct_of_swing": 0.006391326480151612,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -0.0004938501284073027,
+    "value_before_pscad": 314.60664335666155,
+    "extreme_pscad": [
+     299.25,
+     0.010199999999743525
+    ],
+    "extreme_harmony": [
+     299.25048151942286,
+     0.010099999999743758
+    ]
+   },
+   "Vdc_V": {
+    "label": "$V_{dc}$",
+    "unit": "V",
+    "swing": 4.726018614210716,
+    "largest_diff": 6.781967999813787e-05,
+    "largest_diff_pct_of_swing": 0.0014350277799205053,
+    "dynamic_diff": 6.720441945162747e-05,
+    "dynamic_diff_pct_of_swing": 0.001422009199234844,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -6.152605465103989e-07,
+    "value_before_pscad": 800.0140982307896,
+    "extreme_pscad": [
+     804.7401168450003,
+     0.03559999999968433
+    ],
+    "extreme_harmony": [
+     804.7400701017953,
+     0.03559999999968433
+    ]
+   },
+   "Vpv_V": {
+    "label": "$V_{pv}$",
+    "unit": "V",
+    "swing": 0.017952118715470533,
+    "largest_diff": 0.01763642573484958,
+    "largest_diff_pct_of_swing": null,
+    "dynamic_diff": 0.0018832889406894537,
+    "dynamic_diff_pct_of_swing": null,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": 0.015784646655674806,
+    "value_before_pscad": 512.4755057412846,
+    "extreme_pscad": [
+     512.49345786,
+     0.028599999999700643
+    ],
+    "extreme_harmony": [
+     512.5098193052451,
+     0.02699999999970437
+    ]
+   }
+  }
+ },
+ "wt4": {
+  "pstep": {
+   "P_MW": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 0.2861195881394114,
+    "largest_diff": 0.0016657914371263072,
+    "largest_diff_pct_of_swing": 0.5822011166584835,
+    "dynamic_diff": 0.0018613038988302133,
+    "dynamic_diff_pct_of_swing": 0.650533544709038,
+    "largest_diff_pct_of_rating": 0.08328957185631536,
+    "offset_before": 0.00019551246170390613,
+    "value_before_pscad": 2.0000556937681515,
+    "extreme_pscad": [
+     1.71393610562874,
+     0.07019999999960191
+    ],
+    "extreme_harmony": [
+     1.7148874251496964,
+     0.06979999999960285
+    ]
+   },
+   "Q_MVAr": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 0.016657297138412963,
+    "largest_diff": 0.0006334817892217348,
+    "largest_diff_pct_of_swing": 3.803028690416279,
+    "dynamic_diff": 0.0006250150605900118,
+    "dynamic_diff_pct_of_swing": 3.752199744030985,
+    "largest_diff_pct_of_rating": 0.03167408946108674,
+    "offset_before": -8.466728631723042e-06,
+    "value_before_pscad": -0.04914857158134828,
+    "extreme_pscad": [
+     -0.06580586871976124,
+     0.09119999999955297
+    ],
+    "extreme_harmony": [
+     -0.032632134730533814,
+     0.027099999999702362
+    ]
+   },
+   "Vrms_kV": {
+    "label": "$V_{rms}$",
+    "unit": "kV",
+    "swing": 0.0007930997189975475,
+    "largest_diff": 2.4032591083966715e-05,
+    "largest_diff_pct_of_swing": null,
+    "dynamic_diff": 2.49636501481465e-05,
+    "dynamic_diff_pct_of_swing": null,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -9.310590641797845e-07,
+    "value_before_pscad": 0.6900033428139366,
+    "extreme_pscad": [
+     0.6907964425329342,
+     0.17619999999935487
+    ],
+    "extreme_harmony": [
+     0.6907807707248713,
+     0.17509999999935744
+    ]
+   },
+   "Vdc_kV": {
+    "label": "$V_{dc}$",
+    "unit": "kV",
+    "swing": 0.06378717589749772,
+    "largest_diff": 0.0008989759413773335,
+    "largest_diff_pct_of_swing": 1.4093364829663184,
+    "dynamic_diff": 0.000871347672988021,
+    "dynamic_diff_pct_of_swing": 1.3660232808993238,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -2.7628268389312538e-05,
+    "value_before_pscad": 1.450054908113065,
+    "extreme_pscad": [
+     1.3862677322155672,
+     0.051499999999645496
+    ],
+    "extreme_harmony": [
+     1.386908523862094,
+     0.05129999999964596
+    ]
+   },
+   "speed_pu": {
+    "label": "speed",
+    "unit": "pu",
+    "swing": 0.12587172053249618,
+    "largest_diff": 4.042590856490058e-05,
+    "largest_diff_pct_of_swing": 0.03211675219332834,
+    "dynamic_diff": 3.955157412249832e-05,
+    "dynamic_diff_pct_of_swing": 0.0314221287793451,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": 8.743344424022581e-07,
+    "value_before_pscad": 1.0038026613838815,
+    "extreme_pscad": [
+     1.1296743819163777,
+     2.999999999992774
+    ],
+    "extreme_harmony": [
+     1.1297074754563714,
+     2.999999999992774
+    ]
+   }
+  },
+  "vstep": {
+   "P_MW": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 0.043887903805011286,
+    "largest_diff": 0.0009588809580836077,
+    "largest_diff_pct_of_swing": 2.184841095040222,
+    "dynamic_diff": 0.0007787435683732635,
+    "dynamic_diff_pct_of_swing": 1.7743922604121813,
+    "largest_diff_pct_of_rating": 0.04794404790418039,
+    "offset_before": 0.0001801373897103442,
+    "value_before_pscad": 1.9981562238648547,
+    "extreme_pscad": [
+     1.9542683200598434,
+     0.008299999999746177
+    ],
+    "extreme_harmony": [
+     1.95497209580834,
+     0.008299999999746177
+    ]
+   },
+   "Q_MVAr": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 0.6562364162705536,
+    "largest_diff": 0.0018366678272522582,
+    "largest_diff_pct_of_swing": 0.2798789859438455,
+    "dynamic_diff": 0.001836540583357929,
+    "dynamic_diff_pct_of_swing": 0.27985959599669014,
+    "largest_diff_pct_of_rating": 0.09183339136261291,
+    "offset_before": 1.2724389432394734e-07,
+    "value_before_pscad": -0.04872372811708685,
+    "extreme_pscad": [
+     0.6075126881534668,
+     2.999999999992774
+    ],
+    "extreme_harmony": [
+     0.6075176071427523,
+     2.999999999992774
+    ]
+   },
+   "Vrms_kV": {
+    "label": "$V_{rms}$",
+    "unit": "kV",
+    "swing": 0.03210538041764932,
+    "largest_diff": 8.768536630210377e-05,
+    "largest_diff_pct_of_swing": 0.2731173565347334,
+    "dynamic_diff": 8.938939377445276e-05,
+    "dynamic_diff_pct_of_swing": 0.27842496370269654,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -1.70402747234899e-06,
+    "value_before_pscad": 0.6892926932919703,
+    "extreme_pscad": [
+     0.657187312874321,
+     0.008499999999745711
+    ],
+    "extreme_harmony": [
+     0.6572570697229013,
+     0.008499999999745711
+    ]
+   },
+   "Vdc_kV": {
+    "label": "$V_{dc}$",
+    "unit": "kV",
+    "swing": 0.02554987858008051,
+    "largest_diff": 0.0004791581715570814,
+    "largest_diff_pct_of_swing": 1.8753833606498944,
+    "dynamic_diff": 0.0004535700460919223,
+    "dynamic_diff_pct_of_swing": 1.7752336656720547,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -2.5588125465159095e-05,
+    "value_before_pscad": 1.4502294649528553,
+    "extreme_pscad": [
+     1.4757793435329358,
+     0.0166999999997266
+    ],
+    "extreme_harmony": [
+     1.475386864365331,
+     0.016199999999727765
+    ]
+   },
+   "speed_pu": {
+    "label": "speed",
+    "unit": "pu",
+    "swing": 0.007198209238989506,
+    "largest_diff": 6.906873928236301e-05,
+    "largest_diff_pct_of_swing": 0.9595266960044492,
+    "dynamic_diff": 6.819858408024793e-05,
+    "dynamic_diff_pct_of_swing": 0.9474382004741743,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": 8.70155202115086e-07,
+    "value_before_pscad": 1.0038024488747141,
+    "extreme_pscad": [
+     0.9966042396357246,
+     2.999999999992774
+    ],
+    "extreme_harmony": [
+     0.9966305342721478,
+     2.999999999992774
+    ]
+   }
+  }
+ },
+ "wt3": {
+  "pstep": {
+   "P_MW": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 0.36425103485976473,
+    "largest_diff": 0.008339356849419444,
+    "largest_diff_pct_of_swing": 2.2894531658997384,
+    "dynamic_diff": 0.008606278131199963,
+    "dynamic_diff_pct_of_swing": 2.3627326507152815,
+    "largest_diff_pct_of_rating": 0.4169678424709722,
+    "offset_before": 0.0002669212817805189,
+    "value_before_pscad": 1.9927400513268945,
+    "extreme_pscad": [
+     1.6284890164671297,
+     0.009199999999745856
+    ],
+    "extreme_harmony": [
+     1.6288479640718638,
+     0.009199999999745856
+    ]
+   },
+   "Q_MVAr": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 0.03376135411655444,
+    "largest_diff": 0.0023490527883589796,
+    "largest_diff_pct_of_swing": 6.9578156736525925,
+    "dynamic_diff": 0.002111326128207233,
+    "dynamic_diff_pct_of_swing": 6.253677269336694,
+    "largest_diff_pct_of_rating": 0.11745263941794898,
+    "offset_before": 0.00023772666015174637,
+    "value_before_pscad": -0.07906537672314513,
+    "extreme_pscad": [
+     -0.045304022606590694,
+     0.005299999999754945
+    ],
+    "extreme_harmony": [
+     -0.04463541143706683,
+     0.005299999999754945
+    ]
+   },
+   "Vrms_kV": {
+    "label": "$V_{rms}$",
+    "unit": "kV",
+    "swing": 0.13040356617958082,
+    "largest_diff": 0.002158772697093525,
+    "largest_diff_pct_of_swing": 1.6554552611856066,
+    "dynamic_diff": 0.0021090065107145506,
+    "dynamic_diff_pct_of_swing": 1.6172920515150668,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": 4.976618637897445e-05,
+    "value_before_pscad": 32.991274993700735,
+    "extreme_pscad": [
+     33.121678559880316,
+     0.013099999999736767
+    ],
+    "extreme_harmony": [
+     33.1219886779152,
+     0.013099999999736767
+    ]
+   },
+   "Edc_pu": {
+    "label": "$V_{dc}$",
+    "unit": "kV",
+    "swing": 0.02491670686433145,
+    "largest_diff": 0.00012849445053797481,
+    "largest_diff_pct_of_swing": 0.5156959594926089,
+    "dynamic_diff": 0.00013467148773149695,
+    "dynamic_diff_pct_of_swing": 0.5404867042212578,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -6.177037193522139e-06,
+    "value_before_pscad": 1.449610391419403,
+    "extreme_pscad": [
+     1.4246936845550715,
+     0.009599999999744924
+    ],
+    "extreme_harmony": [
+     1.4248197889171632,
+     0.009599999999744924
+    ]
+   },
+   "speed_pu": {
+    "label": "speed",
+    "unit": "pu",
+    "swing": 0.0015461669399845501,
+    "largest_diff": 6.064960662577334e-07,
+    "largest_diff_pct_of_swing": null,
+    "dynamic_diff": 6.548789437399449e-07,
+    "dynamic_diff_pct_of_swing": null,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": 4.8382877482211484e-08,
+    "value_before_pscad": 1.2000008688204944,
+    "extreme_pscad": [
+     1.201547035760479,
+     0.3203999999990206
+    ],
+    "extreme_harmony": [
+     1.2015473317546708,
+     0.3202999999990208
+    ]
+   }
+  },
+  "vstep": {
+   "P_MW": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 0.14120892075894287,
+    "largest_diff": 0.008321308516590742,
+    "largest_diff_pct_of_swing": 5.892905683201143,
+    "dynamic_diff": 0.00859948480509476,
+    "dynamic_diff_pct_of_swing": 6.089901940242785,
+    "largest_diff_pct_of_rating": 0.4160654258295371,
+    "offset_before": 0.0002781762885040173,
+    "value_before_pscad": 2.0010828005191392,
+    "extreme_pscad": [
+     1.8598738797601964,
+     0.006999999999750983
+    ],
+    "extreme_harmony": [
+     1.8607340718560128,
+     0.006999999999750983
+    ]
+   },
+   "Q_MVAr": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 0.8304906013390652,
+    "largest_diff": 0.0022907318245505293,
+    "largest_diff_pct_of_swing": 0.27582874759292914,
+    "dynamic_diff": 0.0020519743063314166,
+    "dynamic_diff_pct_of_swing": 0.24707977465643288,
+    "largest_diff_pct_of_rating": 0.11453659122752646,
+    "offset_before": 0.00023875751821907099,
+    "value_before_pscad": -0.07576930965816184,
+    "extreme_pscad": [
+     0.7547212916809033,
+     2.999899999992776
+    ],
+    "extreme_harmony": [
+     0.7536102213117585,
+     2.9960999999927846
+    ]
+   },
+   "Vrms_kV": {
+    "label": "$V_{rms}$",
+    "unit": "kV",
+    "swing": 1.5751793720122116,
+    "largest_diff": 0.0011125245130081396,
+    "largest_diff_pct_of_swing": 0.07062843335657361,
+    "dynamic_diff": 0.0011331002849068739,
+    "dynamic_diff_pct_of_swing": 0.07193468280754564,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -2.0575771898734274e-05,
+    "value_before_pscad": 32.97462264746093,
+    "extreme_pscad": [
+     31.39944327544872,
+     0.012199999999738864
+    ],
+    "extreme_harmony": [
+     31.39894709230398,
+     0.012199999999738864
+    ]
+   },
+   "Edc_pu": {
+    "label": "$V_{dc}$",
+    "unit": "kV",
+    "swing": 0.010954724001136729,
+    "largest_diff": 0.00034303775251642854,
+    "largest_diff_pct_of_swing": 3.131413922257036,
+    "dynamic_diff": 0.00033639051290279554,
+    "dynamic_diff_pct_of_swing": 3.070734715615744,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -6.647239613633005e-06,
+    "value_before_pscad": 1.4500867741156485,
+    "extreme_pscad": [
+     1.4610414981167852,
+     0.02309999999971346
+    ],
+    "extreme_harmony": [
+     1.46069855134343,
+     0.02309999999971346
+    ]
+   },
+   "speed_pu": {
+    "label": "speed",
+    "unit": "pu",
+    "swing": 0.000266057504858086,
+    "largest_diff": 2.69951226345988e-05,
+    "largest_diff_pct_of_swing": null,
+    "dynamic_diff": 2.694685912030259e-05,
+    "dynamic_diff_pct_of_swing": null,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": 4.8263514296209564e-08,
+    "value_before_pscad": 1.1999995233192293,
+    "extreme_pscad": [
+     1.1997334658143712,
+     0.8754999999977269
+    ],
+    "extreme_harmony": [
+     1.1997586978912576,
+     0.8875999999976987
+    ]
+   }
+  }
+ },
+ "2lc_gfl": {
+  "pstep": {
+   "P_MW": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 0.024810162770445676,
+    "largest_diff": 3.552772455100994e-05,
+    "largest_diff_pct_of_swing": 0.14319827273898914,
+    "dynamic_diff": 3.6149111123345845e-05,
+    "dynamic_diff_pct_of_swing": 0.1457028374130916,
+    "largest_diff_pct_of_rating": 0.014211089820403977,
+    "offset_before": 6.213865723359024e-07,
+    "value_before_pscad": 0.24979662999080487,
+    "extreme_pscad": [
+     0.2249864672203592,
+     0.6555999999982394
+    ],
+    "extreme_harmony": [
+     0.22498908383233526,
+     0.6530999999982452
+    ]
+   },
+   "Q_MVAr": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 0.0065978405190285985,
+    "largest_diff": 6.996459461246218e-05,
+    "largest_diff_pct_of_swing": 1.06041657737376,
+    "dynamic_diff": 6.595095231876763e-05,
+    "dynamic_diff_pct_of_swing": 0.9995839112594617,
+    "largest_diff_pct_of_rating": 0.027985837844984873,
+    "offset_before": -4.33678285796657e-06,
+    "value_before_pscad": -0.02782233060065235,
+    "extreme_pscad": [
+     -0.02122449008162375,
+     2.994599999992788
+    ],
+    "extreme_harmony": [
+     -0.02123128095238121,
+     2.999899999992776
+    ]
+   },
+   "Vrms_kV": {
+    "label": "$V_{rms}$",
+    "unit": "kV",
+    "swing": 0.011486022283723973,
+    "largest_diff": 0.0001893720225685236,
+    "largest_diff_pct_of_swing": 1.6487171789390418,
+    "dynamic_diff": 6.41693375367236e-05,
+    "dynamic_diff_pct_of_swing": 0.5586732808942345,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -0.0001297628230003678,
+    "value_before_pscad": 0.6058649388038301,
+    "extreme_pscad": [
+     0.617350961087554,
+     2.996299999992784
+    ],
+    "extreme_harmony": [
+     0.6172090244775587,
+     1.2916999999967569
+    ]
+   }
+  },
+  "vstep": {
+   "P_MW": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 0.014582276091541418,
+    "largest_diff": 5.9984598802520495e-05,
+    "largest_diff_pct_of_swing": 0.4113527848873682,
+    "dynamic_diff": 5.9663494883399615e-05,
+    "dynamic_diff_pct_of_swing": 0.40915076980340515,
+    "largest_diff_pct_of_rating": 0.023993839521008198,
+    "offset_before": -3.2110391912087977e-07,
+    "value_before_pscad": 0.24993123171427511,
+    "extreme_pscad": [
+     0.2353489556227337,
+     0.012799999999737466
+    ],
+    "extreme_harmony": [
+     0.2353723532933969,
+     0.012699999999737699
+    ]
+   },
+   "Q_MVAr": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 0.005583898096707871,
+    "largest_diff": 0.00015150996886245313,
+    "largest_diff_pct_of_swing": 2.713336924106471,
+    "dynamic_diff": 0.00015047868880847456,
+    "dynamic_diff_pct_of_swing": 2.6948681047240655,
+    "largest_diff_pct_of_rating": 0.06060398754498125,
+    "offset_before": -1.0312800539785671e-06,
+    "value_before_pscad": -0.02753045080314351,
+    "extreme_pscad": [
+     -0.03311434889985138,
+     2.999899999992776
+    ],
+    "extreme_harmony": [
+     -0.033084781159423225,
+     2.9944999999927884
+    ]
+   },
+   "Vrms_kV": {
+    "label": "$V_{rms}$",
+    "unit": "kV",
+    "swing": 0.04509178116455015,
+    "largest_diff": 0.00022825813339555356,
+    "largest_diff_pct_of_swing": 0.5062078443133302,
+    "dynamic_diff": 0.00011058435630018071,
+    "dynamic_diff_pct_of_swing": 0.2452428212951564,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -0.0001374099332263068,
+    "value_before_pscad": 0.6054571374979937,
+    "extreme_pscad": [
+     0.5603653563334435,
+     2.999899999992776
+    ],
+    "extreme_harmony": [
+     0.5602330390418281,
+     2.9961999999927844
+    ]
+   }
+  }
+ },
+ "2lc_gfm": {
+  "pstep": {
+   "P_MW": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 0.024848615096930593,
+    "largest_diff": 2.428408383248204e-05,
+    "largest_diff_pct_of_swing": 0.09772811779551334,
+    "dynamic_diff": 2.5839374508229707e-05,
+    "dynamic_diff_pct_of_swing": 0.10398718160925394,
+    "largest_diff_pct_of_rating": 0.009713633532992816,
+    "offset_before": 1.555290675747667e-06,
+    "value_before_pscad": 0.24979671579752946,
+    "extreme_pscad": [
+     0.22494810070059887,
+     0.545899999998495
+    ],
+    "extreme_harmony": [
+     0.224948,
+     0.5410999999985062
+    ]
+   },
+   "Q_MVAr": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 0.0027708321671967677,
+    "largest_diff": 2.3497323832171943e-05,
+    "largest_diff_pct_of_swing": 0.8480240741518469,
+    "dynamic_diff": 2.5677978435448973e-05,
+    "dynamic_diff_pct_of_swing": 0.9267244237830259,
+    "largest_diff_pct_of_rating": 0.009398929532868777,
+    "offset_before": -2.1806546032770296e-06,
+    "value_before_pscad": 0.011322963801759702,
+    "extreme_pscad": [
+     0.008552131634562934,
+     0.47499999999866027
+    ],
+    "extreme_harmony": [
+     0.008551609461077844,
+     0.47749999999865445
+    ]
+   },
+   "Vrms_kV": {
+    "label": "$V_{rms}$",
+    "unit": "kV",
+    "swing": 0.0026888989065778635,
+    "largest_diff": 0.00017616969901423918,
+    "largest_diff_pct_of_swing": 6.551741256738012,
+    "dynamic_diff": 5.2101320058395295e-05,
+    "dynamic_diff_pct_of_swing": 1.937645180000618,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -0.00012406837895584388,
+    "value_before_pscad": 0.639729551662285,
+    "extreme_pscad": [
+     0.6424184505688628,
+     0.10739999999951699
+    ],
+    "extreme_harmony": [
+     0.6422859455948514,
+     0.10729999999951723
+    ]
+   }
+  },
+  "vstep": {
+   "P_MW": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 0.009418026103988175,
+    "largest_diff": 5.104368263472714e-05,
+    "largest_diff_pct_of_swing": 0.5419785639913663,
+    "dynamic_diff": 5.156331559103e-05,
+    "dynamic_diff_pct_of_swing": 0.5474959935521404,
+    "largest_diff_pct_of_rating": 0.020417473053890856,
+    "offset_before": 5.196329563028623e-07,
+    "value_before_pscad": 0.24993703086445815,
+    "extreme_pscad": [
+     0.24051900476046997,
+     0.012599999999737932
+    ],
+    "extreme_harmony": [
+     0.24048834131735317,
+     0.012599999999737932
+    ]
+   },
+   "Q_MVAr": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 0.029334351264388797,
+    "largest_diff": 0.000129925027545056,
+    "largest_diff_pct_of_swing": 0.44291086028816284,
+    "dynamic_diff": 0.00012730020225537944,
+    "dynamic_diff_pct_of_swing": 0.43396290276894195,
+    "largest_diff_pct_of_rating": 0.0519700110180224,
+    "offset_before": 2.624825289674823e-06,
+    "value_before_pscad": 0.011596703004353703,
+    "extreme_pscad": [
+     0.0409310542687425,
+     0.32889999999900077
+    ],
+    "extreme_harmony": [
+     0.04092310119760478,
+     0.32719999999900473
+    ]
+   },
+   "Vrms_kV": {
+    "label": "$V_{rms}$",
+    "unit": "kV",
+    "swing": 0.025133062254560135,
+    "largest_diff": 0.0001749130169598212,
+    "largest_diff_pct_of_swing": 0.6959478920165609,
+    "dynamic_diff": 0.00010449217714503245,
+    "dynamic_diff_pct_of_swing": 0.4157558521388432,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -0.00013061458610619248,
+    "value_before_pscad": 0.6393386170629427,
+    "extreme_pscad": [
+     0.6142055548083826,
+     0.008599999999747254
+    ],
+    "extreme_harmony": [
+     0.6141239670129588,
+     0.008599999999747254
+    ]
+   }
+  }
+ },
+ "sg": {
+  "pstep": {
+   "P_gen_MW": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 5.410073253229648,
+    "largest_diff": 0.0006356905388571477,
+    "largest_diff_pct_of_swing": 0.011750128124007561,
+    "dynamic_diff": 0.0006331857630712534,
+    "dynamic_diff_pct_of_swing": 0.011703829753012327,
+    "largest_diff_pct_of_rating": 0.0005297421157142898,
+    "offset_before": 1.725312841927007e-05,
+    "value_before_pscad": 60.00008250375779,
+    "extreme_pscad": [
+     54.59000925052814,
+     2.9999000001029046
+    ],
+    "extreme_harmony": [
+     54.59001647052778,
+     2.9999000001029046
+    ]
+   },
+   "Q_gen_MVAr": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 2.0724043118552666,
+    "largest_diff": 0.009470459941147702,
+    "largest_diff_pct_of_swing": 0.4569793590455096,
+    "dynamic_diff": 0.009470505756585812,
+    "dynamic_diff_pct_of_swing": 0.4569815697839185,
+    "largest_diff_pct_of_rating": 0.007892049950956418,
+    "offset_before": 4.5815437927851366e-08,
+    "value_before_pscad": 0.01060497170911301,
+    "extreme_pscad": [
+     2.0830092835643796,
+     2.9999000001029046
+    ],
+    "extreme_harmony": [
+     2.073538823623232,
+     2.9999000001029046
+    ]
+   },
+   "Vrms_kV": {
+    "label": "$V_{rms}$",
+    "unit": "kV",
+    "swing": 0.0038965374514194906,
+    "largest_diff": 8.868405913453614e-05,
+    "largest_diff_pct_of_swing": null,
+    "dynamic_diff": 0.00010887310982354848,
+    "dynamic_diff_pct_of_swing": null,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -2.0189050689012333e-05,
+    "value_before_pscad": 13.843311470392553,
+    "extreme_pscad": [
+     13.839414932941134,
+     2.9999000001029046
+    ],
+    "extreme_harmony": [
+     13.839494638379989,
+     2.793500000096053
+    ]
+   },
+   "omega_rad_s": {
+    "label": "speed",
+    "unit": "pu",
+    "swing": 0.00013159246901717214,
+    "largest_diff": 1.1796818499831829e-07,
+    "largest_diff_pct_of_swing": null,
+    "dynamic_diff": 1.1949000588984404e-07,
+    "dynamic_diff_pct_of_swing": null,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -1.5218208915257492e-09,
+    "value_before_pscad": 1.0000000003833782,
+    "extreme_pscad": [
+     0.999868407914361,
+     0.2833000000127228
+    ],
+    "extreme_harmony": [
+     0.9998684533116706,
+     0.2833000000127228
+    ]
+   },
+   "Efd_pu": {
+    "label": "$E_{fd}$",
+    "unit": "pu",
+    "swing": 0.01484222406673652,
+    "largest_diff": 3.277160125758627e-05,
+    "largest_diff_pct_of_swing": 0.22079980136556465,
+    "dynamic_diff": 3.5973181720105885e-06,
+    "dynamic_diff_pct_of_swing": 0.024237056089677803,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -3.272454251912471e-05,
+    "value_before_pscad": 1.1189914769925873,
+    "extreme_pscad": [
+     1.1338337010593238,
+     2.9999000001029046
+    ],
+    "extreme_harmony": [
+     1.1338037653066066,
+     2.9999000001029046
+    ]
+   }
+  },
+  "vstep": {
+   "P_gen_MW": {
+    "label": "$P$",
+    "unit": "MW",
+    "swing": 5.163135499404973,
+    "largest_diff": 0.02052910898193261,
+    "largest_diff_pct_of_swing": 0.39760933998920794,
+    "dynamic_diff": 0.02044806588481407,
+    "dynamic_diff_pct_of_swing": 0.3960396911367252,
+    "largest_diff_pct_of_rating": 0.017107590818277174,
+    "offset_before": 8.10430971185383e-05,
+    "value_before_pscad": -59.85344957914665,
+    "extreme_pscad": [
+     -54.690314079741675,
+     3.318234575999668e-12
+    ],
+    "extreme_harmony": [
+     -54.69168473094163,
+     3.318234575999668e-12
+    ]
+   },
+   "Q_gen_MVAr": {
+    "label": "$Q$",
+    "unit": "MVAr",
+    "swing": 222.03517142747748,
+    "largest_diff": 0.47089153530851036,
+    "largest_diff_pct_of_swing": 0.21207970443651802,
+    "dynamic_diff": 0.4710793162970788,
+    "dynamic_diff_pct_of_swing": 0.212164277068575,
+    "largest_diff_pct_of_rating": 0.39240961275709196,
+    "offset_before": 0.00018778098858190928,
+    "value_before_pscad": 0.20960246881215716,
+    "extreme_pscad": [
+     222.24477389628964,
+     2.9999000001029046
+    ],
+    "extreme_harmony": [
+     221.77388236098113,
+     2.9999000001029046
+    ]
+   },
+   "Vrms_kV": {
+    "label": "$V_{rms}$",
+    "unit": "kV",
+    "swing": 0.680351030310808,
+    "largest_diff": 0.00014828740692607312,
+    "largest_diff_pct_of_swing": 0.021795720197312008,
+    "dynamic_diff": 0.00011067748646631514,
+    "dynamic_diff_pct_of_swing": 0.016267703220167656,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": 3.760992045975797e-05,
+    "value_before_pscad": 13.742201591508415,
+    "extreme_pscad": [
+     13.061850561197607,
+     2.9220000001003186
+    ],
+    "extreme_harmony": [
+     13.061895208916846,
+     2.994100000102712
+    ]
+   },
+   "omega_rad_s": {
+    "label": "speed",
+    "unit": "pu",
+    "swing": 0.0004927301881361146,
+    "largest_diff": 3.0562510360265804e-06,
+    "largest_diff_pct_of_swing": null,
+    "dynamic_diff": 3.0544251642394826e-06,
+    "dynamic_diff_pct_of_swing": null,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -1.8258717870978103e-09,
+    "value_before_pscad": 0.9999992671784341,
+    "extreme_pscad": [
+     1.0004919973665702,
+     0.3508000000149636
+    ],
+    "extreme_harmony": [
+     1.0004904912032333,
+     0.3499000000149337
+    ]
+   },
+   "Efd_pu": {
+    "label": "$E_{fd}$",
+    "unit": "pu",
+    "swing": 3.3073918162325526,
+    "largest_diff": 0.0014439146439189088,
+    "largest_diff_pct_of_swing": 0.04365719951389584,
+    "dynamic_diff": 0.0013984575456937876,
+    "dynamic_diff_pct_of_swing": 0.04228279028901902,
+    "largest_diff_pct_of_rating": null,
+    "offset_before": -4.545709822512123e-05,
+    "value_before_pscad": 1.1123135276596436,
+    "extreme_pscad": [
+     4.419705343892196,
+     2.9999000001029046
+    ],
+    "extreme_harmony": [
+     4.418261429248277,
+     2.9999000001029046
+    ]
+   }
+  }
+ }
+}

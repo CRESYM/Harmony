@@ -1,0 +1,506 @@
+{
+  "title": "Type-4 wind turbine (MHI Type4_Ave_Nov_2018): Harmony vs PSCAD (DLIA)",
+  "description": "Averaged type-4 turbine of the MHI PSCAD example, 60 Hz, 2 MVA, 690 V, scanned with DLIA (18-19 Nov 2026). Harmony uses PSCAD's structure and values (wt4_plant, msc_mode 1); nothing is fitted. W1a (filter alone) is kept as data only.",
+  "runs": {
+    "w1": {
+      "json": "harmony/w1.json",
+      "frequencies_from": "w1",
+      "dense_points": 300
+    },
+    "w5": {
+      "json": "harmony/w5.json",
+      "frequencies_from": "w5",
+      "dense_points": 300
+    },
+    "w1e": {
+      "json": "harmony/w1e.json",
+      "frequencies_from": "w1e",
+      "dense_points": 300
+    },
+    "w3": {
+      "json": "harmony/w3.json",
+      "frequencies_from": "w3",
+      "dense_points": 300
+    },
+    "w4": {
+      "json": "harmony/w4.json",
+      "frequencies_from": "w4",
+      "dense_points": 300
+    },
+    "w1d": {
+      "json": "harmony/w1d.json",
+      "frequencies_from": "w1d",
+      "dense_points": 300
+    },
+    "w1c": {
+      "json": "harmony/w1c.json",
+      "frequencies_from": "w1c",
+      "dense_points": 300
+    },
+    "w1b": {
+      "json": "harmony/w1b.json",
+      "frequencies_from": "w1b",
+      "dense_points": 300
+    }
+  },
+  "references": {
+    "w1": {
+      "file": "data/w1_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)"
+    },
+    "w5": {
+      "file": "data/w5_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "w1e": {
+      "file": "data/w1e_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)"
+    },
+    "w3": {
+      "file": "data/w3_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "w4": {
+      "file": "data/w4_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "w1d": {
+      "file": "data/w1d_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)"
+    },
+    "w1c": {
+      "file": "data/w1c_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)"
+    },
+    "w1b": {
+      "file": "data/w1b_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "w1",
+      "title": "W1: full turbine (11 m/s, 2 MW): Harmony vs PSCAD",
+      "model": {
+        "run": "w1",
+        "file": "WT4.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "w1"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_w1",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          3
+        ],
+        [
+          3,
+          20
+        ],
+        [
+          20,
+          100
+        ],
+        [
+          100,
+          700
+        ],
+        [
+          700,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      }
+    },
+    {
+      "name": "w5",
+      "title": "W5: PLL gains x 4: Harmony vs PSCAD",
+      "model": {
+        "run": "w5",
+        "file": "WT4.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "w5"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_w5",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          3
+        ],
+        [
+          3,
+          20
+        ],
+        [
+          20,
+          100
+        ],
+        [
+          100,
+          700
+        ],
+        [
+          700,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      }
+    },
+    {
+      "name": "w1e",
+      "title": "W1e: machine-side current Kp x 2: Harmony vs PSCAD",
+      "model": {
+        "run": "w1e",
+        "file": "WT4.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "w1e"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_w1e",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          3
+        ],
+        [
+          3,
+          20
+        ],
+        [
+          20,
+          100
+        ],
+        [
+          100,
+          700
+        ],
+        [
+          700,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      }
+    },
+    {
+      "name": "w3",
+      "title": "W3: 14 m/s, pitch active: Harmony vs PSCAD",
+      "model": {
+        "run": "w3",
+        "file": "WT4.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "w3"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_w3",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          3
+        ],
+        [
+          3,
+          20
+        ],
+        [
+          20,
+          100
+        ],
+        [
+          100,
+          700
+        ],
+        [
+          700,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.25
+      }
+    },
+    {
+      "name": "w4",
+      "title": "W4: Q +0.28 pu through the AC-voltage loop (V 1.045 pu): Harmony vs PSCAD",
+      "model": {
+        "run": "w4",
+        "file": "WT4.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "w4"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_w4",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          3
+        ],
+        [
+          3,
+          20
+        ],
+        [
+          20,
+          100
+        ],
+        [
+          100,
+          700
+        ],
+        [
+          700,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      }
+    },
+    {
+      "name": "w1d",
+      "title": "W1d: machine side replaced by a DC source: Harmony vs PSCAD",
+      "model": {
+        "run": "w1d",
+        "file": "WT4.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "w1d"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_w1d",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          3
+        ],
+        [
+          3,
+          20
+        ],
+        [
+          20,
+          100
+        ],
+        [
+          100,
+          700
+        ],
+        [
+          700,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      }
+    },
+    {
+      "name": "w1c",
+      "title": "W1c: grid side on an ideal DC source, AC-voltage loop on: Harmony vs PSCAD",
+      "model": {
+        "run": "w1c",
+        "file": "WT4.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "w1c"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_w1c",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          3
+        ],
+        [
+          3,
+          20
+        ],
+        [
+          20,
+          100
+        ],
+        [
+          100,
+          700
+        ],
+        [
+          700,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      }
+    },
+    {
+      "name": "w1b",
+      "title": "W1b: grid side on an ideal DC source, Q loop: Harmony vs PSCAD",
+      "model": {
+        "run": "w1b",
+        "file": "WT4.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "w1b"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_w1b",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          3
+        ],
+        [
+          3,
+          20
+        ],
+        [
+          20,
+          100
+        ],
+        [
+          100,
+          700
+        ],
+        [
+          700,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      }
+    }
+  ]
+}

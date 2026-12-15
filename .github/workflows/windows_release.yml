@@ -1,0 +1,158 @@
+name: Windows Release
+
+# Builds Harmony on Windows and publishes a zip that runs without Visual Studio:
+#   Harmony-<version>-win64.zip  (bin/Harmony.exe + DLLs, web GUI, Python package, examples, manual)
+#
+#   - push to main            -> automatic: pre-release "latest" (shared with the Linux and macOS archives of
+#                                unix_release.yml; this workflow replaces its own zip on every push)
+#   - push a tag  v1.2.3      -> GitHub release "v1.2.3" with the zip attached
+#   - run manually (Actions)  -> zip as a workflow artifact (no release), for a trial build
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version label of the trial build (e.g. 1.2.3-rc1)'
+        required: true
+        default: 'dev'
+
+permissions:
+  contents: write   # create the release and upload the zip
+
+# A newer push to main cancels the build of the previous one; tagged releases always finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        uses: ./.github/actions/setup-env
+
+      - name: Build Harmony and HarmonyUI
+        uses: ./.github/actions/build-harmony
+
+      # The release must work: C++ tests, Python tests and every JSON example
+      - name: Build the tests
+        shell: bash -l {0}
+        run: |
+          if [ -n "${CONDA_PREFIX:-}" ] && [ -d "${CONDA_PREFIX}/Library/bin" ]; then
+            export PATH="${CONDA_PREFIX}/Library/bin:$PATH"
+          fi
+          cmake --build build --config Release --target testharmony -j4
+
+      - name: Run the tests
+        uses: ./.github/actions/run-ctest
+        with:
+          ctest_args: '-E TestExamples'
+
+      - name: Run the scripting tests and the JSON examples
+        uses: ./.github/actions/run-scripting-tests
+
+      # Web GUI bundle from the sources of this commit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gui/package-lock.json
+
+      - name: Build the web GUI
+        shell: bash -l {0}
+        working-directory: gui
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package
+        id: package
+        shell: bash -l {0}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            VERSION="${{ github.ref_name }}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="main-$(date -u +%Y%m%d)-${GITHUB_SHA::7}"   # automatic build of main
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          python -m pip install --quiet pefile
+          python tools/package_release.py --build build/Release --version "$VERSION" \
+            --dll-dir "$(cygpath -w "${CONDA_PREFIX}/Library/bin")" --out release
+          echo "zip=$(ls release/*.zip | head -n 1)" >> "$GITHUB_OUTPUT"
+
+      # Smoke test of the packaged folder itself (only its own bin/ on PATH, no Gurobi)
+      - name: Test the package
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          # A missing DLL or a crash opens a Windows error box, and on a runner nobody closes it: the step
+          # then hangs until the job limit. SetErrorMode turns the box into an exit code (inherited by the
+          # child), and each run has its own time limit.
+          # Names any DLL the package cannot load (the exit code 0xC0000135 alone does not)
+          python -m pip install --quiet pefile
+          python tools/check_package_libs.py (Get-ChildItem release -Directory | Select-Object -First 1).FullName
+          Add-Type -Namespace Win32 -Name Native -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetErrorMode(uint uMode);'
+          [Win32.Native]::SetErrorMode(0x8007) | Out-Null   # FAILCRITICALERRORS | NOGPFAULTERRORBOX | NOOPENFILEERRORBOX | NOALIGNMENTFAULTEXCEPT
+          $dir = Get-ChildItem release -Directory | Select-Object -First 1
+          $exe = "$($dir.FullName)\bin\Harmony.exe"
+          $env:PATH = "$($dir.FullName)\bin;C:\Windows\System32;C:\Windows"
+          function Invoke-Harmony([string[]]$arguments, [string]$what) {
+            Write-Host "> Harmony.exe $($arguments -join ' ')"
+            $p = Start-Process -FilePath $exe -ArgumentList $arguments -NoNewWindow -PassThru
+            if (-not $p.WaitForExit(180000)) {
+              $p.Kill()
+              throw "packaged Harmony.exe did not finish within 3 minutes: $what"
+            }
+            if ($p.ExitCode -ne 0) {
+              $hex = '0x{0:X8}' -f ($p.ExitCode -band 0xFFFFFFFF)
+              throw "packaged Harmony.exe failed ($what), exit code $($p.ExitCode) ($hex; 0xC0000135 = a DLL is missing from bin)"
+            }
+          }
+          $case = "`"$($dir.FullName)\src\examples\json\mmc.json`""
+          Invoke-Harmony @('--list-solvers') 'start and list the OPF solvers'
+          Invoke-Harmony @('--validate', $case) 'start and validate the mmc example'
+          Invoke-Harmony @('--json', $case, '--no-plot', '--output-dir', "`"$env:RUNNER_TEMP\pkgtest`"") 'run the mmc example'
+
+      - name: Upload the zip (workflow artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: harmony-windows
+          path: ${{ steps.package.outputs.zip }}
+
+      - name: Publish the GitHub release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.package.outputs.zip }}
+          generate_release_notes: true
+
+      # Automatic build of main: rolling pre-release "latest"
+      - name: Publish the latest build of main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash -l {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # One rolling pre-release "latest" shared by the Windows, Linux and macOS workflows: each replaces
+          # only its own archive, so the three can run in any order.
+          notes="Automatic build of the main branch (commit ${GITHUB_SHA::7}). Not a tested release: use a version tag for that."
+          if ! gh release view latest >/dev/null 2>&1; then
+            gh release create latest --prerelease --target "$GITHUB_SHA" --title "Latest build of main" --notes "$notes" \
+              || gh release view latest >/dev/null     # another workflow created it in the meantime
+          fi
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true >/dev/null || true
+          for old in $(gh release view latest --json assets -q '.assets[].name' | grep -- "-win64\.zip$" || true); do
+            gh release delete-asset latest "$old" --yes
+          done
+          gh release upload latest "${{ steps.package.outputs.zip }}" --clobber
+          gh release edit latest --prerelease --title "Latest build of main" --notes "$notes"

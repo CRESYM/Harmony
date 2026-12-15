@@ -1,0 +1,57 @@
+{
+  "title": "PV plant: two loop packs, state-space vs block reduction",
+  "description": "One `PVplant` (1 MW, 315 V, 50 Hz), two controller selections. `PV_ode` is the PSCAD loop pack from the state-space model, `PV_pscad` the same pack from the block reduction, `PV_zhao` Zhao's loop pack. All in the MMC frame. Produced by `Harmony --cpp pv_ydq_compare`.",
+  "runs": {
+    "pv": {
+      "cpp": "pv_ydq_compare"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "block_vs_state_space",
+      "title": "PV $Y_{dq}$: block reduction vs state space (PSCAD loops)",
+      "model": {
+        "run": "pv",
+        "file": "PV_pscad.csv",
+        "label": "PSCAD loops, block reduction"
+      },
+      "reference": {
+        "run": "pv",
+        "file": "PV_ode.csv",
+        "label": "PSCAD loops, state space"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "plot": "block_vs_state_space",
+      "acceptance": {
+        "max": 1e-05
+      }
+    },
+    {
+      "name": "zhao_vs_pscad_loops",
+      "title": "PV $Y_{dq}$: Zhao loops vs PSCAD loops",
+      "model": {
+        "run": "pv",
+        "file": "PV_zhao.csv",
+        "label": "Zhao loops"
+      },
+      "reference": {
+        "run": "pv",
+        "file": "PV_ode.csv",
+        "label": "PSCAD loops"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "plot": "overlay_Y",
+      "error_label": "$\\Vert Y_{\\mathrm{Zhao}}-Y_{\\mathrm{PSCAD}}\\Vert_F/\\Vert Y_{\\mathrm{PSCAD}}\\Vert_F$"
+    }
+  ]
+}

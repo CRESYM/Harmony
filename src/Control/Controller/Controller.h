@@ -3,6 +3,10 @@
 
 #include "Control/Control_block.h"
 
+#include <stdexcept>
+#include <string>
+#include <vector>
+
 /**
  * @file Controller.h
  * @brief Base class for reference-tracking controllers.
@@ -14,7 +18,7 @@
  *
  * Subclasses implement @ref define_equations and store gain parameters.
  */
-class Controller : ControlBlock {
+class Controller : public ControlBlock {
 public:
 	/**
 	 * @brief Construct a controller with reference setpoints.
@@ -23,7 +27,7 @@ public:
 	 * @param number_signals Number of control channels.
 	 * @param refs Reference values per channel (default zero).
 	 */
-    Controller(const std::string& symbol, const vector<double>& value, int number_signals, std::vector<double> refs = { 0 })
+    Controller(const std::string& symbol, const std::vector<double>& value, int number_signals, std::vector<double> refs = { 0 })
         : ControlBlock(), controller_symbol(symbol), reference(refs) {
         if (reference.size() != number_signals) {
             reference.resize(number_signals, 0.0); // Initialize reference values
@@ -60,8 +64,11 @@ public:
         std::cout << std::endl;
     }
 
-	/** @brief Replace all reference setpoints. @param ref New reference vector. */
+	/** @brief Replace the first ref.size() reference setpoints. @param ref New reference vector (at most one per channel). */
     void setReference(const std::vector<double>& ref) {
+        if (ref.size() > reference.size())
+            throw std::out_of_range("controller '" + controller_symbol + "': " + std::to_string(ref.size())
+                + " references for " + std::to_string(reference.size()) + " channels.");
         for (size_t i = 0; i < ref.size(); ++i) {
             reference[i] = ref[i]; // Set reference values
 		}
@@ -73,6 +80,8 @@ public:
 	 * @param i Channel index.
 	 */
     void setReference(const double ref, int i) {
+        if (i < 0 || static_cast<size_t>(i) >= reference.size())
+            throw std::out_of_range("controller '" + controller_symbol + "': no channel " + std::to_string(i) + ".");
         reference[i] = ref; // Set reference values
     }
 
@@ -92,10 +101,10 @@ public:
 	}
 
 	/** @brief Return controller-specific parameters (implemented by subclasses). */
-    virtual vector<double> getParameters() const { return reference; }; // Pure virtual function for parameters
+    virtual std::vector<double> getParameters() const { return reference; }; // Pure virtual function for parameters
 
 	/** @brief Set controller-specific parameters (implemented by subclasses). @param params Parameter vector. */
-    virtual void setParameters(const vector<double>& params) {}; // Pure virtual function to set parameters
+    virtual void setParameters(const std::vector<double>& params) {}; // Pure virtual function to set parameters
 
 	virtual ~Controller() = default; // Virtual destructor for proper cleanup
 

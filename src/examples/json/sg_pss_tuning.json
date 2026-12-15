@@ -1,0 +1,218 @@
+{
+  "simulation": {
+    "title": "sg_pss_tuning",
+    "description": "PSS tuning on a single machine infinite bus: a 100 MVA hydro unit (ST1A static exciter with KA = 200 and no transient gain reduction, HYGOV governor, PSS1A) at 90 MW behind a 1.0 pu line. Without the PSS the 0.74 Hz electromechanical mode is unstable (Z = 2, damping -7 %). The device cut at Ks = 10 gives the loci and the critical mode; the stability scan of the PSS gain Ks (0 to 40) with the criterion damping >= 10 % finds the smallest gain, about 10.9.",
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "gnd",
+      "location": "GND",
+      "pins": 1,
+      "enabled": true
+    },
+    {
+      "id": "bus0",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "bus1",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "bus2",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "Vs",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 11267.65281680262,
+      "values": [
+        0.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus0",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Rline",
+      "location": "AC1",
+      "type": "resistor",
+      "pins": 3,
+      "values": [
+        0.019044,
+        0.019044,
+        0.019044
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus0",
+          "terminal": 1
+        },
+        {
+          "bus_id": "bus2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Lline",
+      "location": "AC1",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        0.006061,
+        0.006061,
+        0.006061
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus2",
+          "terminal": 1
+        },
+        {
+          "bus_id": "bus1",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "G1",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 13800.0,
+      "machine": {
+        "S_MVA": 100,
+        "V_kV": 13.8,
+        "f_Hz": 50,
+        "Ra": 0.002,
+        "Xl": 0.163,
+        "Xd": 1.014,
+        "Xd_p": 0.314,
+        "Xd_pp": 0.28,
+        "Xq": 0.77,
+        "Xq_pp": 0.375,
+        "Td0_p": 6.55,
+        "Td0_pp": 0.039,
+        "Tq0_pp": 0.071,
+        "H": 3.117,
+        "D": 0
+      },
+      "exciter": {
+        "type": "st1a",
+        "TR": 0.02,
+        "KA": 200,
+        "TA": 0.02,
+        "TC": 0,
+        "TB": 0,
+        "Efd_max": 6,
+        "Efd_min": -5
+      },
+      "governor": {
+        "type": "hygov",
+        "R": 0.05,
+        "r": 0.5,
+        "Tr": 5,
+        "Tf": 0.05,
+        "Tg": 0.5,
+        "Velm": 0.2,
+        "Gmax": 1,
+        "Gmin": 0,
+        "Tw": 1.25,
+        "At": 1.2,
+        "Dturb": 0.5,
+        "qNL": 0.08
+      },
+      "operating_point": {
+        "P_MW": 90,
+        "Q_MVAr": 0,
+        "V_pu": 1.0,
+        "angle_deg": 0
+      },
+      "connected_bus": {
+        "bus_id": "bus1",
+        "terminal": 1
+      },
+      "enabled": true,
+      "pss": {
+        "type": "pss1a",
+        "Ks": 10,
+        "Tw": 10,
+        "T1": 0.15,
+        "T2": 0.03,
+        "T3": 0.15,
+        "T4": 0.03,
+        "Vs_max": 0.1,
+        "Vs_min": -0.1
+      }
+    }
+  ],
+  "computations": [
+    {
+      "type": "stability_assessment",
+      "converter_id": "G1",
+      "location": "AC",
+      "operating_point": "power_flow",
+      "frequency_range": {
+        "start": 0.1,
+        "end": 100,
+        "points": 300
+      },
+      "plot": true,
+      "plot_type": "nyquist"
+    },
+    {
+      "type": "stability_scan",
+      "name": "pss_gain",
+      "plot": true,
+      "variable": {
+        "name": "PSS gain Ks",
+        "unit": "pu",
+        "start": 0,
+        "end": 40,
+        "points": 9
+      },
+      "set": [
+        {
+          "target": "/components/3/pss/Ks",
+          "start": 0,
+          "end": 40
+        }
+      ],
+      "criterion": "damping",
+      "threshold": 10,
+      "bisect_steps": 5,
+      "study": {
+        "converter_id": "G1",
+        "location": "AC",
+        "operating_point": "power_flow",
+        "frequency_range": {
+          "start": 0.1,
+          "end": 100,
+          "points": 300
+        }
+      }
+    }
+  ]
+}

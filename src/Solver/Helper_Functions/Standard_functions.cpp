@@ -4,9 +4,13 @@
  */
 #include "Standard_functions.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 // Constants
 const double mu_0 = 4 * M_PI * 1e-7;      ///< Magnetic constant (permeability of free space).
-const double epsilon_0 = 8.854e-12;   ///< Electric constant (permittivity of free space).
+const double epsilon_0 = 8.8541878128e-12;   ///< Electric constant (permittivity of free space, CODATA 2018).
 const double gamma_num = 0.5772156649; ///< Euler-Mascheroni constant.
 
 /**
@@ -227,7 +231,7 @@ struct ParkKernels {
 
 ParkKernels makeParkKernels()
 {
-    // PSCAD frame: vd from cos, vq from −sin.
+    // In the time domain vd = 2/3 sum cos(w0 t - 2 pi k/3) x_k, vq = +2/3 sum sin(w0 t - 2 pi k/3) x_k.
     // Row 1 is −j times row 0. A passive inductor then has Z_dq = +ω0 L.
     // φ = −2π/3 so row 0 is [1, α², α], α = e^{j 2π/3}.
     const complex<double> ang = std::exp(complex<double>(0, -2.0 * M_PI / 3.0));
@@ -264,39 +268,79 @@ vector<vector<complex<double>>> apply_park_map(
     ParkMapKind kind)
 {
     int nabc = 0;
-    if (!parkAbcSquare(Y_a, nabc))
+    if (!parkAbcSquare(Y_a, nabc)) {
+        // 1-pin AC elements (2 x 2: one pin per terminal; 1 x 1: one pin): the same admittance in each phase, i.e.
+        // the balanced three-phase element Y (x) I3, whose Park transform is a dq admittance (2 rows per pin).
+        const size_t n = Y_a.size();
+        auto squareOf = [](const vector<vector<complex<double>>>& Y, size_t m) {
+            if (Y.size() != m) return false;
+            for (const auto& row : Y) if (row.size() != m) return false;
+            return true;
+        };
+        if ((n == 1 || n == 2) && squareOf(Y_a, n) && squareOf(Y_b, n)) {
+            auto perPhase = [n](const vector<vector<complex<double>>>& Y) {
+                vector<vector<complex<double>>> E(3 * n, vector<complex<double>>(3 * n, { 0.0, 0.0 }));
+                for (size_t i = 0; i < n; ++i)
+                    for (size_t j = 0; j < n; ++j)
+                        for (size_t ph = 0; ph < 3; ++ph) E[3 * i + ph][3 * j + ph] = Y[i][j];
+                return E;
+            };
+            return apply_park_map(perPhase(Y_a), perPhase(Y_b), kind);
+        }
+        // e.g. a 2-pin AC element (4 x 4): no dq form; left in abc at w - w0, which a dq area cannot use
+        static std::atomic<bool> warned{ false };
+        if (n > 0 && !warned.exchange(true))
+            std::cerr << "[WARN] Park transformation of a " << n << " x " << (Y_a.empty() ? 0 : Y_a[0].size())
+                      << " admittance (not 3 pins per terminal, not 1 pin): returned unchanged, not a dq admittance; "
+                         "use 3-pin AC elements in areas with the dq transformation (further cases not reported).\n";
         return Y_a;
+    }
     if (kind == ParkMapKind::A0) {
         int nabc_b = 0;
         if (!parkAbcSquare(Y_b, nabc_b) || nabc_b != nabc)
             return Y_a;
     }
     const int nports = nabc / 3;
-    const ParkKernels k = makeParkKernels();
+    // Kernels are constant: build them once (fixed-size, no per-call allocation).
+    struct FixedKernels { Eigen::Matrix3cd a, ac, aT, acT; };
+    static const FixedKernels k = [] {
+        const ParkKernels pk = makeParkKernels();
+        FixedKernels f;
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j) {
+                f.a(i, j) = pk.a[i][j];
+                f.ac(i, j) = pk.a_conj[i][j];
+            }
+        f.aT = f.a.transpose();
+        f.acT = f.ac.transpose();
+        return f;
+    }();
     vector<vector<complex<double>>> Y_dq(
         static_cast<size_t>(2 * nports),
         vector<complex<double>>(static_cast<size_t>(2 * nports), { 0.0, 0.0 }));
 
+    Eigen::Matrix3cd Ya, Yb, blk;
+    auto load = [](const vector<vector<complex<double>>>& Y, int r0, int c0, Eigen::Matrix3cd& M) {
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+                M(i, j) = Y[static_cast<size_t>(r0 + i)][static_cast<size_t>(c0 + j)];
+    };
     for (int pi = 0; pi < nports; ++pi) {
         for (int pj = 0; pj < nports; ++pj) {
-            auto Ya = get_block(Y_a, 3 * pi, 3 * pj, 3, 3);
-            vector<vector<complex<double>>> blk;
+            load(Y_a, 3 * pi, 3 * pj, Ya);
             if (kind == ParkMapKind::A0) {
-                auto Yb = get_block(Y_b, 3 * pi, 3 * pj, 3, 3);
-                blk = mul_scalar(
-                    mat_add(mat_mul(mat_mul(k.a, Ya), k.a_conj_tran),
-                            mat_mul(mat_mul(k.a_conj, Yb), k.a_tran)),
-                    1.0 / 6.0);
+                load(Y_b, 3 * pi, 3 * pj, Yb);
+                blk = ((k.a * Ya) * k.acT + (k.ac * Yb) * k.aT) * (1.0 / 6.0);
             }
             else if (kind == ParkMapKind::Cminus) {
-                blk = mul_scalar(mat_mul(mat_mul(k.a, Ya), k.a_tran), 1.0 / 6.0);
+                blk = ((k.a * Ya) * k.aT) * (1.0 / 6.0);
             }
             else {
-                blk = mul_scalar(mat_mul(mat_mul(k.a_conj, Ya), k.a_conj_tran), 1.0 / 6.0);
+                blk = ((k.ac * Ya) * k.acT) * (1.0 / 6.0);
             }
             for (int i = 0; i < 2; ++i)
                 for (int j = 0; j < 2; ++j)
-                    Y_dq[static_cast<size_t>(2 * pi + i)][static_cast<size_t>(2 * pj + j)] = blk[i][j];
+                    Y_dq[static_cast<size_t>(2 * pi + i)][static_cast<size_t>(2 * pj + j)] = blk(i, j);
         }
     }
     return Y_dq;
@@ -306,11 +350,21 @@ MatrixXcd invertParkBlock(const MatrixXcd& A)
 {
     if (A.size() == 0)
         return A;
+    // The regularisations below keep a sweep going, but the Schur term at that point is then not exact: say so
+    // (once per run and kind, a sweep would repeat it at every point).
+    static std::atomic<bool> warnedNonFinite{ false }, warnedSingular{ false };
     MatrixXcd Ause = A;
-    if (!Ause.allFinite())
+    if (!Ause.allFinite()) {
+        if (!warnedNonFinite.exchange(true))
+            std::cerr << "[WARN] Park sideband block is not finite: replaced by 1e-12 I (Yeff / periodic Schur term "
+                         "inexact at that frequency; further cases not reported).\n";
         Ause = MatrixXcd::Identity(A.rows(), A.cols()) * 1e-12;
+    }
     Eigen::FullPivLU<MatrixXcd> lu(Ause);
     if (!lu.isInvertible()) {
+        if (!warnedSingular.exchange(true))
+            std::cerr << "[WARN] Park sideband block is singular: 1e-12 I added before inversion (Yeff / periodic Schur "
+                         "term inexact at that frequency; further cases not reported).\n";
         Ause += MatrixXcd::Identity(Ause.rows(), Ause.cols()) * 1e-12;
         lu.compute(Ause);
     }
@@ -361,4 +415,65 @@ vector<vector<complex<double>>> apply_park_Yeff(
     return matrixToVector(Yeff);
 }
 
+vector<vector<complex<double>>> apply_park_Yeff_order(
+    const vector<vector<vector<complex<double>>>>& Y_abc, int order)
+{
+    if (order < 1 || Y_abc.size() != static_cast<size_t>(2 * order + 2))
+        throw std::invalid_argument("apply_park_Yeff_order: needs order >= 1 and 2 order + 2 abc matrices.");
+    // Y(j): abc admittance at w + (2j - 1) wo, j = -order .. order + 1
+    auto Y = [&](int j) -> const vector<vector<complex<double>>>& { return Y_abc[static_cast<size_t>(j + order)]; };
+    auto M = [](const vector<vector<complex<double>>>& v) { return vectorToMatrix(v); };
+    // dq block at w + 2k wo: A0(Y(k), Y(k + 1)); the coupling between w + 2k wo and w + 2(k + 1) wo uses Y(k + 1).
+    auto A0 = [&](int k) { return M(apply_park_A0(Y(k), Y(k + 1))); };
+    MatrixXcd Sm = A0(-order);
+    for (int k = order - 1; k >= 1; --k)
+        Sm = A0(-k) - M(apply_park_C_minus(Y(-k))) * invertParkBlock(Sm) * M(apply_park_C_plus(Y(-k)));
+    MatrixXcd Sp = A0(order);
+    for (int k = order - 1; k >= 1; --k)
+        Sp = A0(k) - M(apply_park_C_plus(Y(k + 1))) * invertParkBlock(Sp) * M(apply_park_C_minus(Y(k + 1)));
+    const MatrixXcd Yeff = A0(0)
+        - M(apply_park_C_minus(Y(0))) * invertParkBlock(Sm) * M(apply_park_C_plus(Y(0)))
+        - M(apply_park_C_plus(Y(1))) * invertParkBlock(Sp) * M(apply_park_C_minus(Y(1)));
+    return matrixToVector(Yeff);
+}
+
+vector<vector<complex<double>>> park_lifted_grid(
+    const vector<vector<vector<complex<double>>>>& Y_abc, int order)
+{
+    if (order < 1 || Y_abc.size() != static_cast<size_t>(2 * order + 2))
+        throw std::invalid_argument("park_lifted_grid: needs order >= 1 and 2 order + 2 abc matrices.");
+    auto Y = [&](int j) -> const vector<vector<complex<double>>>& { return Y_abc[static_cast<size_t>(j + order)]; };
+    const MatrixXcd first = vectorToMatrix(apply_park_A0(Y(-order), Y(-order + 1)));
+    const int m = static_cast<int>(first.rows()), nb = 2 * order + 1;
+    MatrixXcd G = MatrixXcd::Zero(m * nb, m * nb);
+    for (int k = -order; k <= order; ++k) {
+        const int o = m * (k + order);
+        G.block(o, o, m, m) = vectorToMatrix(apply_park_A0(Y(k), Y(k + 1)));
+        if (k > -order) G.block(o, o - m, m, m) = vectorToMatrix(apply_park_C_minus(Y(k)));
+        if (k < order) G.block(o, o + m, m, m) = vectorToMatrix(apply_park_C_plus(Y(k + 1)));
+    }
+    return matrixToVector(G);
+}
+
+vector<vector<complex<double>>> apply_park_Yclosed_order(
+    const vector<vector<vector<complex<double>>>>& Y_abc, int order,
+    const vector<vector<complex<double>>>& H_dev)
+{
+    const MatrixXcd G = vectorToMatrix(park_lifted_grid(Y_abc, order));
+    const MatrixXcd H = vectorToMatrix(H_dev);
+    if (H.rows() != G.rows() || H.cols() != G.cols())
+        throw std::invalid_argument("apply_park_Yclosed_order: the device matrix must have the size of the lifted grid.");
+    const int nb = 2 * order + 1, m = static_cast<int>(G.rows()) / nb, ns = m * (nb - 1), o = m * order;
+    const MatrixXcd L = G + H;
+    // sideband rows and columns: all but band 0
+    MatrixXcd L0s(m, ns), Ls0(ns, m), Lss(ns, ns);
+    auto idx = [&](int i) { return i < o ? i : i + m; };
+    for (int i = 0; i < ns; ++i) {
+        L0s.col(i) = L.block(o, idx(i), m, 1);
+        Ls0.row(i) = L.block(idx(i), o, 1, m);
+        for (int j = 0; j < ns; ++j) Lss(i, j) = L(idx(i), idx(j));
+    }
+    const MatrixXcd Ycl = G.block(o, o, m, m) - L0s * invertParkBlock(Lss) * Ls0;
+    return matrixToVector(Ycl);
+}
 

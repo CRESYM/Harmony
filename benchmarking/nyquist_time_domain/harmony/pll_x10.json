@@ -1,0 +1,203 @@
+{
+  "simulation": {
+    "title": "dqsym_pv_plant",
+    "description": "DQsym time-domain run of the PSCAD-aligned PV plant (nonlinear dq model, current injection) on a 315 V source behind a short R-L line, started from the periodic steady state.",
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "gnd",
+      "location": "GND",
+      "pins": 1,
+      "enabled": true
+    },
+    {
+      "id": "bus0",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "bus1",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "bus2",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "Vs",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 257.1964229922337,
+      "values": [
+        0.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus0",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Rline",
+      "location": "AC1",
+      "type": "resistor",
+      "pins": 3,
+      "values": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus0",
+          "terminal": 1
+        },
+        {
+          "bus_id": "bus2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Lline",
+      "location": "AC1",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        0.0001,
+        0.0001,
+        0.0001
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus2",
+          "terminal": 1
+        },
+        {
+          "bus_id": "bus1",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "PV1",
+      "location": "AC1",
+      "type": "pv_plant",
+      "plant": {
+        "Pref": 1009603.68,
+        "Qref": 0.0,
+        "Ns": 0,
+        "Np": 0,
+        "n": 0,
+        "Isc": 0,
+        "Io": 0,
+        "Cpv": 0.0072,
+        "Vdc": 800.0,
+        "Lboost": 0.00025,
+        "Cdc": 0.032,
+        "L1": 6.3e-05,
+        "R1": 0.0,
+        "Cf": 0.0015,
+        "Rc": 0.051,
+        "L2": 0.0,
+        "Vll_rms": 315.0,
+        "f_Hz": 50.0,
+        "theta": 0.0,
+        "tau_boost": 0.0,
+        "Dmax": 0.95,
+        "k_ff": 0.0,
+        "modules_series": 18,
+        "modules_parallel": 300,
+        "cells": 54,
+        "module_Voc": 32.9,
+        "module_Isc": 8.21,
+        "module_Vmpp": 26.3,
+        "module_Impp": 7.61,
+        "ct_isc_pct": 0.05,
+        "ct_voc_pct": -0.29,
+        "Tnoct_C": 45,
+        "Gnoct": 800,
+        "Vocnoct": 30.7,
+        "Tcell_C": 25,
+        "G": 1000
+      },
+      "controllers": {
+        "pll": {
+          "kp": 7.328856172353509,
+          "ki": 48.8590411490234,
+          "ref": 0
+        },
+        "dc_voltage": {
+          "kp": 16.20032898666123,
+          "ki": 324.0065797332246,
+          "ref": 800.0
+        },
+        "boost_voltage": {
+          "kp": 0.002,
+          "ki": 0.04,
+          "ref": 0
+        },
+        "occ": {
+          "kp": 0.099225,
+          "ki": 4.96125,
+          "ref": [
+            0,
+            0
+          ]
+        }
+      },
+      "connected_bus": {
+        "bus_id": "bus1",
+        "terminal": 1
+      },
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "stability_assessment",
+      "location": "system",
+      "skip_opf": true,
+      "frequency_range": {
+        "start": 1,
+        "end": 1000,
+        "points": 40
+      }
+    },
+    {
+      "type": "dqsym",
+      "dt": 2e-05,
+      "t_start": 0.0,
+      "t_end": 3.0,
+      "frequency": 50.0,
+      "n_keep": 2,
+      "switch_count": 0,
+      "switch_on_resistance": [],
+      "switch_off_resistance": [],
+      "switch_types": [],
+      "output_bus_ids": [
+        "bus1"
+      ],
+      "initial_state": "steady_state",
+      "csv_file": "dqsym_pv_plant.csv",
+      "plot": false
+    }
+  ]
+}

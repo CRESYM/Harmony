@@ -3,6 +3,10 @@
 #include "network/Bus.h"
 #include "core/Include_components.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 class TestNetwork : public testing::Test {};
 
 TEST_F(TestNetwork, TestSimpleNetwork) {

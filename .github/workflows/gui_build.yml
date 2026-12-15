@@ -1,0 +1,40 @@
+name: Web GUI Build
+
+# Lints and builds the web GUI (gui/) and checks that the committed bundle (gui/dist) is the build
+# of the committed sources, so a clone runs the GUI without Node.
+on:
+  workflow_dispatch:
+  push:
+    paths: [ "gui/**", ".github/workflows/gui_build.yml" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+    paths: [ "gui/**" ]
+
+jobs:
+  gui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gui/package-lock.json
+
+      - name: Install, lint and build
+        working-directory: gui
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      # The bundle file names contain a content hash: a stale gui/dist shows up as a difference here.
+      - name: Check that gui/dist is up to date
+        continue-on-error: true   # a different Node version can change the bundle hash; shown as a warning
+        run: |
+          if ! git diff --quiet -- gui/dist || [ -n "$(git status --porcelain -- gui/dist)" ]; then
+            echo "gui/dist does not match the sources: run 'npm run build' in gui/ and commit gui/dist."
+            git status --short -- gui/dist
+            exit 1
+          fi

@@ -4,7 +4,24 @@
  */
 #include "Bus.h"
 #include "SubNetwork.h"
-#include "core/Include_components.h"
+#include "Elements/Element.h"
+#include "Elements/Converter/Converter.h"
+#include "Elements/RES/RES_base.h"
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
+// Eigen takes the block sizes of its matrix products and factorizations from the cache sizes of the core the
+// process happens to run on when it first needs them. On a processor with two kinds of cores (performance and
+// efficiency cores with different caches) the same run then has two results that differ in round-off (IEEE 118:
+// 1e-8 relative in the stability outputs). Fixed sizes make a run reproducible on such a machine.
+namespace {
+const bool kEigenCacheSizesFixed = [] {
+    Eigen::setCpuCacheSizes(32 * 1024, 2 * 1024 * 1024, 12 * 1024 * 1024);
+    return true;
+}();
+}
 
 
 Network::Network() = default;
@@ -195,7 +212,6 @@ void Network::printConnections() {
         for (Element* elem : connection.second) {
             std::cout << "  - " << elem->getElementSymbol() << std::endl; // Use the getter method
         }
-        //std::cout << "Total number of pins is " << pins << std::endl;
     }
 }
 
@@ -323,6 +339,10 @@ void Network::add_areas() {
             ownedGrids_[area] = std::move(sub);
             grid_names.push_back(area);
         }
+        else if (std::find(grid_names.begin(), grid_names.end(), area) == grid_names.end()) {
+            // created earlier from a converter location ("ACi_DCj") before any of its buses was visited
+            grid_names.push_back(area);
+        }
 
         // Retrieve the SubNetwork
         SubNetwork* sub = grid_map[area];
@@ -342,7 +362,6 @@ void Network::add_areas() {
                     std::string conv_name = elem->getElementSymbol();
                     if (converters.find(conv_name) == converters.end()) {
                         converters[conv_name] = elem;
-                        //std::cout << "Detected MMC converter: " << conv_name << "\n";
                     }
 
                     std::string loc = converter->getElementLocation();
@@ -394,11 +413,54 @@ void Network::add_areas() {
                         if (dc_bus) {
                             dc_grids[dc_area]->addOutput(dc_bus->getBusName(), dc_bus);
                         }
+                        // A terminal bus in another area than the location names puts the converter's port into an
+                        // area without that bus (no study sees it). An area without any bus (e.g. a DC side with
+                        // only the converter on it) is a normal configuration and is not reported.
+                        for (const auto& [tbus, want] : { std::make_pair(ac_bus, ac_area), std::make_pair(dc_bus, dc_area) }) {
+                            if (!tbus) continue;
+                            std::string bl = tbus->getBusLocation();
+                            std::transform(bl.begin(), bl.end(), bl.begin(), ::toupper);
+                            if (bl != want)
+                                std::cerr << "[WARN] Converter " << converter->getElementSymbol() << ": location '" << loc
+                                    << "' names area " << want << " but its bus '" << tbus->getBusName() << "' is in "
+                                    << tbus->getBusLocation() << ".\n";
+                        }
                     }
                     else {
-                        std::cerr << "[WARN] Converter " << converter->getElementSymbol()
-                            << " has invalid location format: " << loc << "\n";
+                        // Location without "ACi_DCj" (e.g. "AC1"): take the areas from
+                        // the connected buses, so the converter is still a port of both areas.
+                        bool registered = false;
+                        for (const auto& [cbus, terminal] : converter->getConnections()) {
+                            (void)terminal;
+                            if (!cbus) continue;
+                            std::string bl = cbus->getBusLocation();
+                            std::string bu = bl;
+                            std::transform(bu.begin(), bu.end(), bu.begin(), ::toupper);
+                            const bool cac = bu.rfind("AC", 0) == 0, cdc = bu.rfind("DC", 0) == 0;
+                            if (!cac && !cdc) continue;
+                            auto& gmap = cac ? ac_grids : dc_grids;
+                            auto& gnames = cac ? ac_grid_names : dc_grid_names;
+                            if (gmap.find(bl) == gmap.end()) {
+                                auto sub = std::make_unique<SubNetwork>(bl);
+                                gmap[bl] = sub.get();
+                                ownedGrids_[bl] = std::move(sub);
+                                gnames.push_back(bl);
+                            }
+                            gmap[bl]->addOutput(cbus->getBusName(), cbus);
+                            registered = true;
+                        }
+                        if (!registered)
+                            std::cerr << "[WARN] Converter " << converter->getElementSymbol()
+                                << " has invalid location format: " << loc << "\n";
                     }
+                }
+                else if (dynamic_cast<RES_base*>(elem)) {
+                    // AC plant: DC link is internal, so the cut is the AC port only.
+                    std::string plant_name = elem->getElementSymbol();
+                    if (converters.find(plant_name) == converters.end())
+                        converters[plant_name] = elem;
+                    if (is_ac)
+                        sub->addOutput(bus->getBusName(), bus);
                 }
                 else {
                     sub->addElementView(elem->getElementSymbol(), elem);
@@ -410,23 +472,4 @@ void Network::add_areas() {
             }
         }
     }
-
-    // Optional summary output
-    //std::cout << "\n=== Area Summary ===\n";
-    //std::cout << "AC Grids Detected: " << ac_grids.size() << "\n";
-    //for (const auto& [name, sub] : ac_grids) {
-    //    std::cout << "  - " << name << " (" << sub->getBuses().size() << " buses, "
-    //        << sub->getElements().size() << " elements, " << sub->getOutputs().size() << " outputs)\n";
-    //}
-
-    //std::cout << "DC Grids Detected: " << dc_grids.size() << "\n";
-    //for (const auto& [name, sub] : dc_grids) {
-    //    std::cout << "  - " << name << " (" << sub->getBuses().size() << " buses, "
-    //        << sub->getElements().size() << " elements, " << sub->getOutputs().size() << " outputs)\n";
-    //}
-
-    //std::cout << "Converters Detected: " << converters.size() << "\n";
-    //for (const auto& [name, elem] : converters) {
-    //    std::cout << "  - " << name << " (" << elem->getElementSymbol() << ")\n";
-    //}
 }

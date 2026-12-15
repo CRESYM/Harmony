@@ -4,6 +4,10 @@
  */
 #include "Writer.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void write_file(const std::vector<double>& time, const std::vector<Eigen::MatrixXd>& values, const std::vector<std::string>& headers, const std::string& filename)
 {
     if (time.empty())

@@ -1,0 +1,394 @@
+{
+  "title": "Grid-forming MMC station (CIGRE B4, averaged arms): Harmony vs PSCAD (DLIA)",
+  "description": "CIGRE B4 DC grid test system station (800 MVA, ±200 kV), averaged arm model, with a droop grid-forming control built on it in PSCAD (P-f droop, Q-V droop, 20 ms power filters, algebraic virtual impedance), scanned at the valve-side AC terminals and the DC terminals with DLIA (Nov 2026). Harmony: `mmc` with the `gfm` controller; values from PSCAD, nothing fitted.",
+  "runs": {
+    "g1": {
+      "json": "harmony/g1.json",
+      "frequencies_from": "g1",
+      "dense_points": 300
+    },
+    "g2": {
+      "json": "harmony/g2.json",
+      "frequencies_from": "g2",
+      "dense_points": 300
+    },
+    "g3": {
+      "json": "harmony/g3.json",
+      "frequencies_from": "g3",
+      "dense_points": 300
+    },
+    "g4": {
+      "json": "harmony/g4.json",
+      "frequencies_from": "g4",
+      "dense_points": 300
+    }
+  },
+  "references": {
+    "g1": {
+      "file": "data/g1_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "g2": {
+      "file": "data/g2_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "g3": {
+      "file": "data/g3_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "g4": {
+      "file": "data/g4_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "g1",
+      "title": "MMC G1: droop, inverter, 0.8 pu: Harmony vs PSCAD, valve side",
+      "model": {
+        "run": "g1",
+        "file": "MMC1.csv",
+        "label": "Harmony",
+        "transform": {
+          "diag": [
+            1,
+            1,
+            -1
+          ],
+          "negate_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "reference": {
+        "ref": "g1"
+      },
+      "entries": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "names": [
+        "dc,d",
+        "dc,q",
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_g1",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          2001
+        ]
+      ]
+    },
+    {
+      "name": "g2",
+      "title": "MMC G2: droop, inverter, 0.5 pu: Harmony vs PSCAD, valve side",
+      "model": {
+        "run": "g2",
+        "file": "MMC1.csv",
+        "label": "Harmony",
+        "transform": {
+          "diag": [
+            1,
+            1,
+            -1
+          ],
+          "negate_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "reference": {
+        "ref": "g2"
+      },
+      "entries": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "names": [
+        "dc,d",
+        "dc,q",
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_g2",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          2001
+        ]
+      ]
+    },
+    {
+      "name": "g3",
+      "title": "MMC G3: droop, rectifier, 0.8 pu: Harmony vs PSCAD, valve side",
+      "model": {
+        "run": "g3",
+        "file": "MMC1.csv",
+        "label": "Harmony",
+        "transform": {
+          "diag": [
+            1,
+            1,
+            -1
+          ],
+          "negate_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "reference": {
+        "ref": "g3"
+      },
+      "entries": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "names": [
+        "dc,d",
+        "dc,q",
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_g3",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          2001
+        ]
+      ]
+    },
+    {
+      "name": "g4",
+      "title": "MMC G4: droop gains and virtual reactance doubled: Harmony vs PSCAD, valve side",
+      "model": {
+        "run": "g4",
+        "file": "MMC1.csv",
+        "label": "Harmony",
+        "transform": {
+          "diag": [
+            1,
+            1,
+            -1
+          ],
+          "negate_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "reference": {
+        "ref": "g4"
+      },
+      "entries": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "names": [
+        "dc,d",
+        "dc,q",
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_g4",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          2001
+        ]
+      ]
+    }
+  ]
+}

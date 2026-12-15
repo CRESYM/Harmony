@@ -7,6 +7,7 @@
 #include "network/network.h"
 #include "network/Bus.h"
 #include "core/Include_components.h"
+#include "core/Output_paths.h"
 #include "Solver/Stability_Estimate/Stability_estimate.h"
 
 #include <cmath>
@@ -14,6 +15,10 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 void example_MMC_gfm(bool plotting_enabled /*=true*/) {
 	const double f = 50.0;
@@ -38,8 +43,11 @@ void example_MMC_gfm(bool plotting_enabled /*=true*/) {
 	const double Egfm_ref = std::hypot(vMd0, vMq0);
 	const double theta_gfm0 = std::atan2(-vMq0, vMd0);
 
-	const double Kdroop_P = 2.0 * M_PI * 0.5 / 100e6;
-	const double Kdroop_Q = 0.02 * Egfm_ref / 50e6;
+	// Droop gains of the MMC law dtheta/dt = Kdroop_P (P_f - P_ref), E = E_ref + Kdroop_Q (Q_f - Q_ref), with P and Q
+	// delivered to the grid: negative, so that more power lowers the frequency and more reactive power the voltage
+	// (0.5 Hz per 100 MW, 2 % of E per 50 Mvar; the PSCAD-benchmarked GFM cases use the same signs).
+	const double Kdroop_P = -2.0 * M_PI * 0.5 / 100e6;
+	const double Kdroop_Q = -0.02 * Egfm_ref / 50e6;
 	const double Tf_P = 20e-3;
 	const double Tf_Q = 20e-3;
 
@@ -105,7 +113,7 @@ void example_MMC_gfm(bool plotting_enabled /*=true*/) {
 
 	std::filesystem::create_directories("files");
 	{
-		std::ofstream csv("files/harmony_gfm_mvp_metrics.csv");
+		std::ofstream csv(harmony_output::file("harmony_gfm_mvp_metrics.csv"));
 		csv << "name,value\n";
 		csv << std::setprecision(12)
 			<< "Id," << Id_h << "\n"

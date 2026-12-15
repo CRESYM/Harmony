@@ -1,0 +1,95 @@
+{
+ "exit_code": 0,
+ "exactness": {
+  "angle_closure_deg": 0.3008057379,
+  "max_p_mismatch_mw": 3.777248269,
+  "max_p_mismatch_grid": 1.0,
+  "max_p_mismatch_bus": 6.0,
+  "max_q_mismatch_mvar": 4.876192562,
+  "max_q_mismatch_grid": 1.0,
+  "max_q_mismatch_bus": 3.0,
+  "max_cone_gap": 0.002387457108,
+  "buses_without_angle": 0.0,
+  "converter_loss_residual_mw": 0.0,
+  "exact": 0.0,
+  "relaxation_cost": 5296.666084,
+  "ac_power_flow_run": 0.0,
+  "ac_power_flow_converged": 0.0,
+  "ac_power_flow_applied": 0.0,
+  "ac_power_flow_cost": 0.0,
+  "ac_power_flow_max_dv_pu": 0.0,
+  "ac_power_flow_max_dtheta_deg": 0.0,
+  "ac_power_flow_limit_violations": 0.0,
+  "ac_power_flow_voltage_violations": 0.0,
+  "ac_power_flow_q_limit_buses": 0.0,
+  "exact_ac_run": 0.0,
+  "exact_ac_applied": 0.0,
+  "exact_ac_cost": 0.0,
+  "exact_ac_gap_percent": 0.0,
+  "exact_ac_max_p_mismatch_mw": 0.0,
+  "exact_ac_max_q_mismatch_mvar": 0.0,
+  "thermal_limits": 9.0,
+  "thermal_limits_binding": 0.0,
+  "thermal_limits_exceeded": 0.0,
+  "angle_limits_binding": 0.0
+ },
+ "gen": [
+  {
+   "bus": "2",
+   "grid": "1",
+   "pg_mw": 134.3259484,
+   "qg_mvar": 1.866921476
+  },
+  {
+   "bus": "1",
+   "grid": "1",
+   "pg_mw": 89.80337862,
+   "qg_mvar": 12.99573048
+  },
+  {
+   "bus": "3",
+   "grid": "1",
+   "pg_mw": 94.17640265,
+   "qg_mvar": -12.98973611
+  }
+ ],
+ "load_mw": 315.0,
+ "converter": [],
+ "busdc_vm_pu": [],
+ "messages": [],
+ "exact_ac": {
+  "applied": true,
+  "cost": 5296.686204,
+  "max_p_mismatch_mw": 1.021405183e-12,
+  "max_q_mismatch_mvar": 8.162914789e-12,
+  "gen": [
+   {
+    "bus": "2",
+    "grid": "1",
+    "pg_mw": 134.3206008,
+    "qg_mvar": 0.03184883232
+   },
+   {
+    "bus": "1",
+    "grid": "1",
+    "pg_mw": 89.79870767,
+    "qg_mvar": 12.96563949
+   },
+   {
+    "bus": "3",
+    "grid": "1",
+    "pg_mw": 94.18738046,
+    "qg_mvar": -22.63420273
+   }
+  ],
+  "converter": []
+ },
+ "ac_power_flow": {
+  "converged": true,
+  "applied": true,
+  "cost": 5296.477329,
+  "thermal_limits_exceeded": 0.0,
+  "limit_violations": 0.0,
+  "voltage_violations": 2.0
+ }
+}

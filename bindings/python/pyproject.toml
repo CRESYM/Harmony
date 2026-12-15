@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "harmony-cresym"
+version = "0.1.0"
+description = "Python scripting interface and web-GUI server for the Harmony power-system toolbox"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "GPL-3.0-or-later" }
+dependencies = ["numpy>=1.21"]
+
+[project.optional-dependencies]
+schema = ["jsonschema>=4.18"]
+plot = ["matplotlib>=3.5"]
+test = ["pytest>=7", "jsonschema>=4.18", "matplotlib>=3.5"]
+
+[project.scripts]
+harmony-py = "harmony.__main__:main"
+
+[tool.setuptools]
+packages = ["harmony"]
+
+[tool.setuptools.package-data]
+# Optional bundled copies. With an editable install (pip install -e bindings/python)
+# the schema files and the GUI build are read from the repository checkout.
+harmony = ["schema/*.json", "gui/**/*"]

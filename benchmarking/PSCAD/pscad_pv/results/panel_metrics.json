@@ -1,0 +1,74 @@
+{
+ "G1000_T25": {
+  "G_W_m2": 1000,
+  "T_cell_C": 25,
+  "PSCAD_Pmpp_kW": 1080.79871852,
+  "PSCAD_Vmpp_V": 473.366,
+  "ideality1.4": {
+   "max_abs_diff_A": 5.37213834134,
+   "max_abs_diff_pct_Isc": 0.2181136151579375,
+   "Pmpp_kW": 1080.7721609122775,
+   "Vmpp_V": 473.366
+  },
+  "fitted": {
+   "max_abs_diff_A": 95.50105867000002,
+   "max_abs_diff_pct_Isc": 3.8774282854242803,
+   "Pmpp_kW": 1080.772152230745,
+   "Vmpp_V": 473.366
+  }
+ },
+ "G1000_T50": {
+  "G_W_m2": 1000,
+  "T_cell_C": 50,
+  "PSCAD_Pmpp_kW": 977.96861226,
+  "PSCAD_Vmpp_V": 429.346,
+  "ideality1.4": {
+   "max_abs_diff_A": 2.0461924636,
+   "max_abs_diff_pct_Isc": 0.08205151450603299,
+   "Pmpp_kW": 977.9454598284715,
+   "Vmpp_V": 429.346
+  },
+  "fitted": {
+   "max_abs_diff_A": 82.16098542999998,
+   "max_abs_diff_pct_Isc": 3.2946232613812705,
+   "Pmpp_kW": 982.7803042483836,
+   "Vmpp_V": 429.036
+  }
+ },
+ "G500_T25": {
+  "G_W_m2": 500,
+  "T_cell_C": 25,
+  "PSCAD_Pmpp_kW": 535.86425416,
+  "PSCAD_Vmpp_V": 468.716,
+  "ideality1.4": {
+   "max_abs_diff_A": 0.4321280339000002,
+   "max_abs_diff_pct_Isc": 0.03508956832318313,
+   "Pmpp_kW": 535.841995049571,
+   "Vmpp_V": 469.026
+  },
+  "fitted": {
+   "max_abs_diff_A": 33.27200233000008,
+   "max_abs_diff_pct_Isc": 2.7017460276086136,
+   "Pmpp_kW": 536.1410995665855,
+   "Vmpp_V": 477.396
+  }
+ },
+ "G200_T25": {
+  "G_W_m2": 200,
+  "T_cell_C": 25,
+  "PSCAD_Pmpp_kW": 207.316905016,
+  "PSCAD_Vmpp_V": 454.766,
+  "ideality1.4": {
+   "max_abs_diff_A": 0.7960386696430001,
+   "max_abs_diff_pct_Isc": 0.16159940512444176,
+   "Pmpp_kW": 207.30640354406594,
+   "Vmpp_V": 454.766
+  },
+  "fitted": {
+   "max_abs_diff_A": 35.131635754,
+   "max_abs_diff_pct_Isc": 7.131878959399106,
+   "Pmpp_kW": 197.7382942828218,
+   "Vmpp_V": 467.166
+  }
+ }
+}

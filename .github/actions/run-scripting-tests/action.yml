@@ -1,0 +1,24 @@
+name: 'Run scripting, example and GUI-server tests'
+description: 'Python tests (bindings, web GUI server), then validate and run every JSON example with the built Harmony'
+runs:
+  using: "composite"
+  steps:
+    - name: Python tests and JSON examples
+      shell: bash -l {0}
+      run: |
+        set -euo pipefail
+        if [ "${{ runner.os }}" = "Windows" ]; then
+          if [ -n "${CONDA_PREFIX:-}" ] && [ -d "${CONDA_PREFIX}/Library/bin" ]; then
+            export PATH="${CONDA_PREFIX}/Library/bin:$PATH"
+          fi
+          export HARMONY_EXE="$(pwd)/build/Release/Harmony.exe"
+        else
+          export HARMONY_EXE="$(pwd)/build/Harmony"
+        fi
+        # matplotlib: benchmark figures; scipy: MATPOWER .mat import; jsonschema: schema check of the examples
+        python -m pip install --quiet pytest numpy matplotlib scipy jsonschema
+        export MPLBACKEND=Agg   # no GUI backend on the runner (Git Bash sets DISPLAY on Windows)
+        # scripting interface and web GUI server (load, run, read results; GUI round trip through the server)
+        python -m pytest bindings/python/tests -q
+        # every JSON example: schema/validator check, then a run without plots
+        python tools/run_examples.py --exe "$HARMONY_EXE"

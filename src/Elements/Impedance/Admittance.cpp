@@ -4,6 +4,10 @@
  */
 #include "Admittance.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 /*
  * Admittance Constructor
  *
@@ -30,11 +34,11 @@ Impedance_base(symbol, location, pins, pins) {
                 for (int i = 0; i < pins; i++)
                     Y_matrix.set(i, i, values.get(0, i));
             }
-            // Case 3: Full matrix of admittance values
+            // Case 3: Full matrix of admittance values, row-major (values[i * pins + j] = Y_ij)
             else if (values.ncols() == pins * pins) {
                 for (int i = 0; i < pins; i++)
                     for (int j = 0; j < pins; j++)
-                        Y_matrix.set(i, j, values.get(0, i + j));
+                        Y_matrix.set(i, j, values.get(0, i * pins + j));
             }
             // Error: The number of values doesn't match any expected configuration
             else

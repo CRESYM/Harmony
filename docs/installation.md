@@ -20,7 +20,7 @@ Harmony can be compiled on Windows, Linux (tested in Ubuntu 22.04.5), and macOS 
     - MacOS: Apple Clang C and C++ compilers (tested with version 21.0.0) and GNU make
     - Windows: [Visual Studio](https://visualstudio.microsoft.com) - version 2022 or newer, with a "Desktop Development for C++" workload installed (See [installation docs.](https://learn.microsoft.com/en-us/visualstudio/install/install-visual-studio?view=vs-2022))
 - [miniconda](https://www.anaconda.com/docs/getting-started/miniconda/main) - a miniature version of Anaconda that includes only conda, Python, and a few other packages. (You can also use Anaconda if it's already installed on your machine.)
-- [Gurobi](https://www.gurobi.com/product/download-center/optimizer-software) - optimization software (license required, free for academics).
+- An OPF solver (only the optimal power flow needs one). The conda environment installs the open solvers Ipopt (the default) and SCIP, and Rust to build Clarabel. [Gurobi](https://www.gurobi.com/product/download-center/optimizer-software) (license required, free for academics) is optional: Harmony loads it at run time when it is installed (no rebuild; `Harmony --list-solvers` shows whether it was found).
 - Additional system packages (Linux only):
     - ```bash
       # Install the OpenGL, X11, and GLFW development libraries
@@ -102,12 +102,14 @@ cd build
 
 # 4.3 Generate the VS Solution or makefile
 #     CMake will look for CMakeLists.txt in the parent directory of the build folder (indicated by ..)
-#     Specify the path to your Gurobi installation, for example:
+#     Optionally the path to your Gurobi installation (Gurobi is loaded at run time and is also
+#     found through GUROBI_HOME, so this is only one more place to look), for example:
 #     Windows:  cmake .. -DGUROBI_PATH="C:/gurobi1202/win64"
 #     Linux:    cmake .. -DGUROBI_PATH="/opt/gurobi1301/linux64"
 #     macOS:    cmake .. -DGUROBI_PATH="/Library/gurobi1200/macos_universal2"
 
 cmake .. -DGUROBI_PATH="gurobi_installation_dir_config"
+# Without it: cmake ..   (the OPF uses Ipopt by default, or Clarabel, SCIP, Gurobi; "Harmony --list-solvers" lists them)
 ```
 
 The VS Solution or makefile will be generated inside the `build` directory. The VS Solution or makefile needs to be regenerated every time you make changes to any CMake files, including `cmake/sources.cmake` or `CMakeLists.txt`. These changes can include, for example: adding a new `.h` or `.cpp` file to the project or adding a dependency on a third-party library. To regenerate the solution or makefile, re-run the `cmake .. -DGUROBI_PATH="gurobi_installation_dir_config"` command from the `build` folder.

@@ -9,6 +9,10 @@
 #include "core/Include_components.h"
 #include "Solver/OPF/Powerflow.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 
 void example_OPF_double_area(bool plotting_enabled /*=true*/) {
 
@@ -175,6 +179,7 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
         {"c0", 150.0}, {"Ref", 1}, {"Vg", 345.0 * 1.000}
     };
     gen1_ac1->setOPFInfo(gen1_ac1_info);
+    gen1_ac1->setDispatch(100.9663964 * 1e6, 0.0);   // OPF dispatch (MW): operating point of the studies run without the OPF
 
     // Generator 2: AC1 bus 2
     std::vector<double> gen2_ac1_params = { 0.02, 0.3, 0.05 };
@@ -187,6 +192,7 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
         {"c0", 600.0}, {"Vg", 345.0 * 1.000}
     };
     gen2_ac1->setOPFInfo(gen2_ac1_info);
+    gen2_ac1->setDispatch(150.056636 * 1e6, 0.0);   // OPF dispatch (MW): operating point of the studies run without the OPF
 
     // Generator 3: AC1 bus 3
     std::vector<double> gen3_ac1_params = { 0.02, 0.3, 0.05 };
@@ -199,6 +205,7 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
         {"c0", 335.0}, {"Vg", 345.0 * 1.000}
     };
     gen3_ac1->setOPFInfo(gen3_ac1_info);
+    gen3_ac1->setDispatch(104.0338909 * 1e6, 0.0);   // OPF dispatch (MW): operating point of the studies run without the OPF
 
 
     ///* ------- 1.6 Add AC Generators (Area 2) ----- */
@@ -214,6 +221,7 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
         {"c0", 0.0}, {"Ref", 1}, {"Vg", 345.0 * 1.060}
     };
     gen1_ac2->setOPFInfo(gen1_ac2_info);
+    gen1_ac2->setDispatch(188.3920907 * 1e6, 0.0);   // OPF dispatch (MW): operating point of the studies run without the OPF
 
     // Generator 2: AC2 bus 2
     std::vector<double> gen2_ac2_params = { 0.02, 0.3, 0.05 };
@@ -226,6 +234,7 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
         {"c0", 0.0}, {"Vg", 345.0 * 1.045}
     };
     gen2_ac2->setOPFInfo(gen2_ac2_info);
+    gen2_ac2->setDispatch(35.60808772 * 1e6, 0.0);   // OPF dispatch (MW): operating point of the studies run without the OPF
 
     // Generator 3: AC2 bus 3
     std::vector<double> gen3_ac2_params = { 0.02, 0.3, 0.05 };
@@ -238,6 +247,7 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
         {"c0", 0.0}, {"Vg", 345.0 * 1.010}
     };
     gen3_ac2->setOPFInfo(gen3_ac2_info);
+    gen3_ac2->setDispatch(9.749248357 * 1e6, 0.0);   // OPF dispatch (MW): operating point of the studies run without the OPF
 
     // Generator 4: AC2 bus 6
     std::vector<double> gen4_ac2_params = { 0.02, 0.3, 0.05 };
@@ -250,6 +260,7 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
         {"c0", 0.0}, {"Vg", 345.0 * 1.070}
     };
     gen4_ac2->setOPFInfo(gen4_ac2_info);
+    gen4_ac2->setDispatch(0.0 * 1e6, 0.0);   // OPF dispatch (MW): operating point of the studies run without the OPF
 
     // Generator 5: AC2 bus 8
     std::vector<double> gen5_ac2_params = { 0.02, 0.3, 0.05 };
@@ -262,14 +273,15 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
         {"c0", 0.0}, {"Vg", 345.0 * 1.090}
     };
     gen5_ac2->setOPFInfo(gen5_ac2_info);
+    gen5_ac2->setDispatch(0.0 * 1e6, 0.0);   // OPF dispatch (MW): operating point of the studies run without the OPF
    
     ///* ------- 1.7 Add AC Branches (Area 1) ----- */
 
     double ZbaseAC = 345.0 * 345.0 / 100.0;
 
     // Branch 1: bus 1 - bus 4
-    double AC1R1 = 0.00000 * ZbaseAC;
     double AC1X1 = 0.05760 * ZbaseAC;
+    double AC1R1 = AC1X1 / 40.0;   // winding resistance (X/R = 40): a lossless branch leaves an undamped 50 Hz mode
     std::complex<double> AC1Z1(AC1R1, AC1X1);
     Impedance* br1_ac1 = new Impedance("br1_ac1", "AC1", 3, AC1Z1);
     net.connectElementToBus(br1_ac1, 1, bus1_ac1);
@@ -292,8 +304,8 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
     net.connectElementToBus(br3_ac1, 2, bus6_ac1);
 
     // Branch 4: bus 3 - bus 6
-    double AC1R4 = 0.00000 * ZbaseAC;
     double AC1X4 = 0.05860 * ZbaseAC;
+    double AC1R4 = AC1X4 / 40.0;   // winding resistance (X/R = 40): a lossless branch leaves an undamped 50 Hz mode
     std::complex<double> AC1Z4(AC1R4, AC1X4);
     Impedance* br4_ac1 = new Impedance("br4_ac1", "AC1", 3, AC1Z4);
     net.connectElementToBus(br4_ac1, 1, bus3_ac1);
@@ -316,8 +328,8 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
     net.connectElementToBus(br6_ac1, 2, bus8_ac1);
 
     // Branch 7: bus 8 - bus 2
-    double AC1R7 = 0.00000 * ZbaseAC;
     double AC1X7 = 0.06250 * ZbaseAC;
+    double AC1R7 = AC1X7 / 40.0;   // winding resistance (X/R = 40): a lossless branch leaves an undamped 50 Hz mode
     std::complex<double> AC1Z7(AC1R7, AC1X7);
     Impedance* br7_ac1 = new Impedance("br7_ac1", "AC1", 3, AC1Z7);
     net.connectElementToBus(br7_ac1, 1, bus8_ac1);
@@ -399,24 +411,24 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
     net.connectElementToBus(br7_ac2, 2, bus5_ac2);
 
     // Branch 8: bus 4 - bus 7
-    double AC2R8 = 0.00000 * ZbaseAC;
     double AC2X8 = 0.20912 * ZbaseAC;
+    double AC2R8 = AC2X8 / 40.0;   // winding resistance (X/R = 40): a lossless branch leaves an undamped 50 Hz mode
     std::complex<double> AC2Z8(AC2R8, AC2X8);
     Impedance* br8_ac2 = new Impedance("br8_ac2", "AC2", 3, AC2Z8);
     net.connectElementToBus(br8_ac2, 1, bus4_ac2);
     net.connectElementToBus(br8_ac2, 2, bus7_ac2);
 
     // Branch 9: bus 4 - bus 9
-    double AC2R9 = 0.00000 * ZbaseAC;
     double AC2X9 = 0.55618 * ZbaseAC;
+    double AC2R9 = AC2X9 / 40.0;   // winding resistance (X/R = 40): a lossless branch leaves an undamped 50 Hz mode
     std::complex<double> AC2Z9(AC2R9, AC2X9);
     Impedance* br9_ac2 = new Impedance("br9_ac2", "AC2", 3, AC2Z9);
     net.connectElementToBus(br9_ac2, 1, bus4_ac2);
     net.connectElementToBus(br9_ac2, 2, bus9_ac2);
 
     // Branch 10: bus 5 - bus 6
-    double AC2R10 = 0.00000 * ZbaseAC;
     double AC2X10 = 0.25202 * ZbaseAC;
+    double AC2R10 = AC2X10 / 40.0;   // winding resistance (X/R = 40): a lossless branch leaves an undamped 50 Hz mode
     std::complex<double> AC2Z10(AC2R10, AC2X10);
     Impedance* br10_ac2 = new Impedance("br10_ac2", "AC2", 3, AC2Z10);
     net.connectElementToBus(br10_ac2, 1, bus5_ac2);
@@ -447,16 +459,16 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
     net.connectElementToBus(br13_ac2, 2, bus13_ac2);
 
     // Branch 14: bus 7 - bus 8
-    double AC2R14 = 0.00000 * ZbaseAC;
     double AC2X14 = 0.17615 * ZbaseAC;
+    double AC2R14 = AC2X14 / 40.0;   // winding resistance (X/R = 40): a lossless branch leaves an undamped 50 Hz mode
     std::complex<double> AC2Z14(AC2R14, AC2X14);
     Impedance* br14_ac2 = new Impedance("br14_ac2", "AC2", 3, AC2Z14);
     net.connectElementToBus(br14_ac2, 1, bus7_ac2);
     net.connectElementToBus(br14_ac2, 2, bus8_ac2);
 
     // Branch 15: bus 7 - bus 9
-    double AC2R15 = 0.00000 * ZbaseAC;
     double AC2X15 = 0.11001 * ZbaseAC;
+    double AC2R15 = AC2X15 / 40.0;   // winding resistance (X/R = 40): a lossless branch leaves an undamped 50 Hz mode
     std::complex<double> AC2Z15(AC2R15, AC2X15);
     Impedance* br15_ac2 = new Impedance("br15_ac2", "AC2", 3, AC2Z15);
     net.connectElementToBus(br15_ac2, 1, bus7_ac2);
@@ -508,32 +520,30 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
     Bus* bus2_dc = new Bus("DCBUS02", "DC1", 2);
     Bus* bus3_dc = new Bus("DCBUS03", "DC1", 2);
 
-    ///* ------- 2.2 Add DC Branches ----- */
-
-    double ZbaseDC = 500.0 * 500.0 / 100.0;
+    ///* ------- 2.2 Add DC Branches (resistances in ohm) ----- */
 
     // Branch 1: DC bus 1 - DC bus 2
-    double DCR1 = 0.052 * ZbaseDC;
+    double DCR1 = 130.0;
     Impedance* br1_dc = new Impedance("br1_dc", "DC1", 2, DCR1);
     net.connectElementToBus(br1_dc, 1, bus1_dc);
     net.connectElementToBus(br1_dc, 2, bus2_dc);
 
     // Branch 2: DC bus 2 - DC bus 3
-    double DCR2 = 0.052 * ZbaseDC;
+    double DCR2 = 130.0;
     Impedance* br2_dc = new Impedance("br2_dc", "DC1", 2, DCR2);
     net.connectElementToBus(br2_dc, 1, bus2_dc);
     net.connectElementToBus(br2_dc, 2, bus3_dc);
 
     // Branch 3: DC bus 1 - DC bus 3
-    double DCR3 = 0.073 * ZbaseDC;
+    double DCR3 = 182.5;
     Impedance* br3_dc = new Impedance("br3_dc", "DC1", 2, DCR3);
     net.connectElementToBus(br3_dc, 1, bus1_dc);
     net.connectElementToBus(br3_dc, 2, bus3_dc);
 
     ///* ------- 2.3 Add MMC Converters ----- */
     const double omega_nom = 2 * M_PI * 50;
-    const double v_ac = 345.0 * 1e3;
-    const double v_dc = 500.0 * 1e3;
+    const double v_ac = 345e3 * std::sqrt(2.0 / 3.0);   // peak phase voltage of the 345 kV grid
+    const double v_dc = 640.0 * 1e3;
     const double p_rect = 60.0 * 1e6;
     const double q_rect = 40.0 * 1e6;
     const double p_inv = 35.0 * 1e6;
@@ -560,23 +570,18 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
     MMC* mmc1 = new MMC("MMC1", "AC1", converter_params1, controller_params1);
     net.connectElementToBus(mmc1, 1, bus2_ac1);
     net.connectElementToBus(mmc1, 2, bus1_dc);
-    map<string, double> mmc1_info = {
-        {"type_dc", 1},
-        {"type_ac", 1},
-    };
-    mmc1->setOPFInfo(mmc1_info);
 
-    // MMC2 — DC slack (DC bus 2 ↔ AC1 bus 5): Vdc + AC voltage control
+    // MMC2 — DC slack (DC bus 2 ↔ AC1 bus 5): Vdc + Q control (reference 0)
     std::vector<double> converter_params2 = {
         omega_nom, 0.0, 0.0, 0.0, v_ac, 0.0, v_dc,
         0.05, 1.07, 0.01, 400, 0.0005, 0.0001, 0.0
     };
     std::vector<double> controller_params2 = {
         1, 0, 0.001103374, 0.00073, 1, 0, // PLL
-        1, 0, 2, 82, 1, v_dc, // dc_voltage
+        1, 0, 0.02, 0.8, 1, v_dc, // dc_voltage (0.02 A/V; with 0.2 A/V the DQsym run from the OPF point diverges in the first steps)
         0, // active_power
         0, // ac_voltage
-        1, 0, 6.6667e-07, 3.3333e-04, 1, 0.0, // reactive_power (OPF AC-V via type_ac=2)
+        1, 0, 6.6667e-07, 3.3333e-04, 1, 0.0, // reactive_power (the OPF holds Q at this reference)
         1, 0, 120, 400, 1, 0, // energy
         1, 0, 19.93, 4500, 1, 0.0, // zcc
         1, 0, 117.93, 8.5e4, 2, 0.0, 0, // occ
@@ -586,11 +591,6 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
     MMC* mmc2 = new MMC("MMC2", "AC1", converter_params2, controller_params2);
     net.connectElementToBus(mmc2, 1, bus5_ac1);
     net.connectElementToBus(mmc2, 2, bus2_dc);
-    map<string, double> mmc2_info = {
-        {"type_dc", 2},
-        {"type_ac", 2},
-    };
-    mmc2->setOPFInfo(mmc2_info);
 
     // MMC3 — inverter (DC bus 3 ↔ AC2 bus 5): DC P + AC Q control
     // MMC machine signs: Pac,Pdc > 0 (AC export / DC import).
@@ -613,26 +613,23 @@ void example_OPF_double_area(bool plotting_enabled /*=true*/) {
     MMC* mmc3 = new MMC("MMC3", "AC2", converter_params3, controller_params3);
     net.connectElementToBus(mmc3, 1, bus5_ac2);
     net.connectElementToBus(mmc3, 2, bus3_dc);
-    map<string, double> mmc3_info = {
-        {"type_dc", 1},
-        {"type_ac", 1},
-    };
-    mmc3->setOPFInfo(mmc3_info);
 
     ///*----- 3 OPF Implementatiopn ----- */
     PowerFlow pf;
 
-    //const auto& data = net.getNetData();
     std::map<std::string, double> global_dict;
     double omega = 2 * M_PI * 50;
     global_dict["omega"] = omega;
     global_dict["baseMVA"] = 100;
     global_dict["ACbaseKV"] = 345.0; 
-    global_dict["DCbaseKV"] = 500.0; 
+    global_dict["DCbaseKV"] = 640.0;
     global_dict["ACZbase"] =
         global_dict["ACbaseKV"] * global_dict["ACbaseKV"] / global_dict["baseMVA"];
     global_dict["DCZbase"] =
         global_dict["DCbaseKV"] * global_dict["DCbaseKV"] / global_dict["baseMVA"];
 
     pf.make_OPF(&net, global_dict, true, false, plotting_enabled, true);
+
+    // Same stability cuts as opf_double_area.json
+    runExampleStability(net, { {"MMC1", "device"}, {"MMC3", "DC"}, {"", "system", "nyquist"} }, 1.0, 1000.0, 200, plotting_enabled);
 }

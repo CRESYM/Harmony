@@ -6,6 +6,10 @@
 #include <iostream>
 #include <sstream>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 LocalVsSystemResult compareLocalVsSystem(
 	Element& elem,
 	StabilityEstimate& stability,
@@ -17,14 +21,14 @@ LocalVsSystemResult compareLocalVsSystem(
 	r.local = sweepDeviceCertificate(elem, spec);
 	r.system_H = sweepReturnRatioCertificate(stability, converter_name, location, spec);
 
-	r.local_pass = true;
-	if (spec.require_passivity && !r.local.pass_passivity)
-		r.local_pass = false;
-	if (spec.require_phase && !r.local.pass_phase)
-		r.local_pass = false;
+	// Local verdict: the same rule as the device gate (every require_* flag of the spec).
+	r.local_pass = sweepPassesSpec(r.local, spec);
 
-	// System check: Her(I+H) passivity is the primary interconnection proxy.
-	r.system_pass = r.system_H.pass_passivity;
+	// System check: Her(I+H) passivity is the primary interconnection proxy. The Nyquist argument behind
+	// it needs H without RHP poles: the device's own are known here (those of the rest of the network are
+	// not; the JSON certificate study counts them all).
+	r.system_pass = r.system_H.pass_passivity && r.system_H.n_nonfinite == 0
+		&& r.local.open_loop_rhp_poles <= 0;
 	r.consistent = (r.local_pass == r.system_pass);
 
 	std::ostringstream oss;

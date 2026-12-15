@@ -1,0 +1,234 @@
+{
+  "title": "CIGRE B4 point-to-point MMC link (DCS1, averaged stations): Harmony vs PSCAD",
+  "description": "Both stations of the CIGRE B4 DCS1 link with averaged arms and the 200 km cable (Nov 2026). Time-domain comparisons with DQsym (`link_step`, `link_limit`); the AC scan at station C1 with the DC link is compared by `compose_scan.py`. Values from PSCAD, nothing fitted.",
+  "runs": {
+    "step": {
+      "json": "harmony/link_step.json",
+      "timeout": 3600
+    },
+    "limit": {
+      "json": "harmony/link_limit.json",
+      "timeout": 7200
+    }
+  },
+  "references": {
+    "step": {
+      "file": "data/step.csv",
+      "label": "PSCAD"
+    },
+    "limit": {
+      "file": "data/limit.csv",
+      "label": "PSCAD (level windows on the Harmony time axis)"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "step_P_C1",
+      "kind": "time",
+      "title": "Power step: P at C1",
+      "reference": {
+        "ref": "step",
+        "signal": "P_C1_pu"
+      },
+      "model": {
+        "run": "step",
+        "file": "C1_converter.csv",
+        "signal": "P",
+        "scale": -1.25e-09,
+        "label": "Harmony (DQsym)"
+      },
+      "ylabel": "$P$ at C1 (pu, into converter)",
+      "time_range": [
+        0.4,
+        1.0
+      ],
+      "plot_time_range": [
+        0.4,
+        1.0
+      ],
+      "plot": "step_P_C1"
+    },
+    {
+      "name": "step_P_A1",
+      "kind": "time",
+      "title": "Power step: P at A1",
+      "reference": {
+        "ref": "step",
+        "signal": "P_A1_pu"
+      },
+      "model": {
+        "run": "step",
+        "file": "A1_converter.csv",
+        "signal": "P",
+        "scale": -1.25e-09,
+        "label": "Harmony (DQsym)"
+      },
+      "ylabel": "$P$ at A1 (pu, into converter)",
+      "time_range": [
+        0.4,
+        1.0
+      ],
+      "plot_time_range": [
+        0.4,
+        1.0
+      ],
+      "plot": "step_P_A1"
+    },
+    {
+      "name": "step_Vdc_C1",
+      "kind": "time",
+      "title": "Power step: DC voltage at C1",
+      "reference": {
+        "ref": "step",
+        "signal": "Vdc_C1_kV"
+      },
+      "model": {
+        "run": "step",
+        "file": "C1_converter.csv",
+        "signal": "Vdc",
+        "scale": 0.001,
+        "label": "Harmony (DQsym)"
+      },
+      "ylabel": "$V_{dc}$ at C1 (kV)",
+      "time_range": [
+        0.4,
+        1.0
+      ],
+      "plot_time_range": [
+        0.4,
+        1.0
+      ],
+      "plot": "step_Vdc_C1"
+    },
+    {
+      "name": "step_Vdc_A1",
+      "kind": "time",
+      "title": "Power step: DC voltage at A1",
+      "reference": {
+        "ref": "step",
+        "signal": "Vdc_A1_kV"
+      },
+      "model": {
+        "run": "step",
+        "file": "A1_converter.csv",
+        "signal": "Vdc",
+        "scale": 0.001,
+        "label": "Harmony (DQsym)"
+      },
+      "ylabel": "$V_{dc}$ at A1 (kV)",
+      "time_range": [
+        0.4,
+        1.0
+      ],
+      "plot_time_range": [
+        0.4,
+        1.0
+      ],
+      "plot": "step_Vdc_A1"
+    },
+    {
+      "name": "step_Idc_C1",
+      "kind": "time",
+      "title": "Power step: DC current at C1",
+      "reference": {
+        "ref": "step",
+        "signal": "Idc_C1_kA"
+      },
+      "model": {
+        "run": "step",
+        "file": "C1_converter.csv",
+        "signal": "idc",
+        "scale": -0.001,
+        "label": "Harmony (DQsym)"
+      },
+      "ylabel": "$I_{dc}$ at C1 (kA)",
+      "time_range": [
+        0.4,
+        1.0
+      ],
+      "plot_time_range": [
+        0.4,
+        1.0
+      ],
+      "plot": "step_Idc_C1"
+    },
+    {
+      "name": "limit_P_C1",
+      "kind": "time",
+      "title": "Weak grid: P at C1, 0.30 to 0.80 pu",
+      "reference": {
+        "ref": "limit",
+        "signal": "P_C1_pu"
+      },
+      "model": {
+        "run": "limit",
+        "file": "C1_converter.csv",
+        "signal": "P",
+        "scale": -1.25e-09,
+        "label": "Harmony (DQsym)"
+      },
+      "ylabel": "$P$ at C1 (pu, into converter)",
+      "time_range": [
+        0.1,
+        4.7
+      ],
+      "plot_time_range": [
+        0.1,
+        4.7
+      ],
+      "plot": "limit_P_C1"
+    },
+    {
+      "name": "limit_Vdc_C1",
+      "kind": "time",
+      "title": "Weak grid: DC voltage at C1",
+      "reference": {
+        "ref": "limit",
+        "signal": "Vdc_C1_kV"
+      },
+      "model": {
+        "run": "limit",
+        "file": "C1_converter.csv",
+        "signal": "Vdc",
+        "scale": 0.001,
+        "label": "Harmony (DQsym)"
+      },
+      "ylabel": "$V_{dc}$ at C1 (kV)",
+      "time_range": [
+        0.1,
+        4.7
+      ],
+      "plot_time_range": [
+        0.1,
+        4.7
+      ],
+      "plot": "limit_Vdc_C1"
+    },
+    {
+      "name": "limit_Vdc_A1",
+      "kind": "time",
+      "title": "Weak grid: DC voltage at A1",
+      "reference": {
+        "ref": "limit",
+        "signal": "Vdc_A1_kV"
+      },
+      "model": {
+        "run": "limit",
+        "file": "A1_converter.csv",
+        "signal": "Vdc",
+        "scale": 0.001,
+        "label": "Harmony (DQsym)"
+      },
+      "ylabel": "$V_{dc}$ at A1 (kV)",
+      "time_range": [
+        0.1,
+        4.7
+      ],
+      "plot_time_range": [
+        0.1,
+        4.7
+      ],
+      "plot": "limit_Vdc_A1"
+    }
+  ]
+}

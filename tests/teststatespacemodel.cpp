@@ -2,6 +2,12 @@
 #include "network/network.h"
 #include "network/Bus.h"
 #include "core/Include_components.h"
+#include "Solver/State_Space_Model/State_Space_Model.h"
+#include <memory>
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 class TestStateSpaceModel : public testing::Test {};
 
@@ -124,7 +130,7 @@ TEST_F(TestStateSpaceModel, TestLoops) {
 	}
 
 	EXPECT_EQ(loops.size(), 4); // Expecting 4 loops based on the connections
-	
+
 	delete bus0;
 	delete bus1;
 	delete bus2;
@@ -132,5 +138,42 @@ TEST_F(TestStateSpaceModel, TestLoops) {
 	delete r1;
 	delete r2;
 	delete r3;
+}
+
+// A network without states (a lone three-phase resistor between two buses) or without inputs (an inductor between two
+// floating buses) gives a valid model; formState read empty vectors (maxCoeff) and crashed (access violation).
+TEST_F(TestStateSpaceModel, NetworkWithoutStatesOrInputsFormsAModel) {
+	{
+		auto net = std::make_unique<Network>();
+		Bus* b1 = new Bus("b1", "AC1", 3);
+		Bus* b2 = new Bus("b2", "AC1", 3);
+		net->addBus(b1);
+		net->addBus(b2);
+		Element* r = new Resistor("R3", "AC1", 3, { 7.0, 7.0, 7.0 });
+		net->addElement(r);
+		net->connectElementToBus(r, 1, b1);
+		net->connectElementToBus(r, 2, b2);
+		StateSpaceModel ssm;
+		ASSERT_NO_THROW(ssm.formState(net.get(), { b1 }));
+		EXPECT_EQ(ssm.getA().rows(), 0);
+		EXPECT_EQ(ssm.getB().cols(), 0);
+		EXPECT_EQ(ssm.getC().rows(), 3);
+	}
+	{
+		auto net = std::make_unique<Network>();
+		Bus* b1 = new Bus("b1", "AC1", 3);
+		Bus* b2 = new Bus("b2", "AC1", 3);
+		net->addBus(b1);
+		net->addBus(b2);
+		Element* l = new Inductor("L", "AC1", 3, { 0.01, 0.01, 0.01 });
+		net->addElement(l);
+		net->connectElementToBus(l, 1, b1);
+		net->connectElementToBus(l, 2, b2);
+		StateSpaceModel ssm;
+		ASSERT_NO_THROW(ssm.formState(net.get(), { b1 }));
+		EXPECT_EQ(ssm.getA().rows(), 3);
+		EXPECT_EQ(ssm.getB().cols(), 0);
+		EXPECT_TRUE(ssm.getA().allFinite());
+	}
 }
 

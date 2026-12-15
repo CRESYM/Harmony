@@ -1,11 +1,15 @@
 #include <gtest/gtest.h>
 
-#include "Elements/RES/PV_generic.h"
 #include "Elements/RES/PV_plant.h"
+#include "hss_checks.h"
 
 #include <cmath>
 #include <complex>
 #include <vector>
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 namespace {
 
@@ -40,55 +44,52 @@ double harmonyKpv(double Ns, double Np, double n, double Isc, double I0, double 
     return -kQ * (Np * I0 + Np * Isc - I) / (Ns * n * kB * T);
 }
 
-PVgenericParameters demoPlant() {
-    PVgenericParameters p;
-    p.pv.Ns = 100.0;
-    p.pv.Np = 20.0;
-    p.pv.n = 1.3;
-    p.pv.Isc_ref = 8.0;
-    p.pv.Io_ref = 1e-9;
-    p.pv.alpha_T = 0.0;
-    p.pv.Eg = 1.12;
-    p.pv.Tc = 298.15;
-    p.pv.Tc_ref = 298.15;
-    p.pv.G = 1000.0;
-    p.pv.G_ref = 1000.0;
-    p.pv.Rsr = 0.05;
-    p.pv.Rsh = 80.0;
-    p.C_pv = 1e-3;
-    p.L_boost = 1e-3;
-    p.C_dc = 5e-3;
-    p.Vdc_ref = 400.0;
-    p.Qref = 0.0;
-    p.Dmax = 0.95;
-    p.kp_boost = 1e-6;
-    p.ki_boost = 0.05;
-    p.tau_boost = 0.0;
-    p.L1 = 200e-6;
-    p.R1 = 0.02;
-    p.Cf = 50e-6;
-    p.Rc = 0.3;
-    p.L2 = 0.0;
-    p.Vm = 230.0 * std::sqrt(2.0 / 3.0);
-    p.theta = 0.0;
-    p.omega = 2.0 * M_PI * 50.0;
-    p.kp_dc = 0.4;
-    p.ki_dc = 30.0;
-    p.kp_q = 1e-4;
-    p.ki_q = 0.02;
-    p.kp_i = 0.4;
-    p.ki_i = 60.0;
-    p.kp_pll = 8.0;
-    p.ki_pll = 150.0;
-    p.k_ff = 0.0;
-    const PVarray array(p.pv);
-    const double voc = array.openCircuitVoltage();
-    const double voltage = 0.94 * voc;
-    p.Pref = voltage * array.terminalCurrent(voltage);
-    return p;
+std::vector<double> demoPlant(double pref) {
+    return {
+        pref, 0.0,
+        100.0, 20.0, 1.3, 8.0, 1e-9,
+        1e-3, 400.0, 1e-3, 5e-3,
+        200e-6, 0.02, 50e-6, 0.3, 0.0,
+        230.0, 50.0, 0.0, 0.0, 0.95, 0.0,
+        0.05, 80.0
+    };
 }
 
-void expectYdq(PVgeneric& plant) {
+std::vector<double> controlPack(double pref, bool power_boost, bool vdc, bool reactive, bool decoupling) {
+    std::vector<double> pack = {
+        1, 0, 8.0, 150.0, 1, 0,
+        vdc ? 1.0 : 0.0
+    };
+    if (vdc)
+        pack.insert(pack.end(), { 0, 0.4, 30.0, 1, 400.0 });
+    pack.push_back(power_boost ? 1.0 : 0.0);
+    if (power_boost)
+        pack.insert(pack.end(), { 0, 1e-6, 0.05, 1, pref });
+    pack.push_back(power_boost ? 0.0 : 1.0);
+    if (!power_boost)
+        pack.insert(pack.end(), { 0, 1e-6, 0.05, 1, 0.0 });
+    pack.push_back(reactive ? 1.0 : 0.0);
+    if (reactive)
+        pack.insert(pack.end(), { 0, 1e-4, 0.02, 1, 0.0 });
+    pack.insert(pack.end(), { 1, 0, 0.4, 60.0, 2, 0, 0, decoupling ? 1.0 : 0.0 });
+    return pack;
+}
+
+double demoPref() {
+    PVarrayParameters pv;
+    pv.Ns = 100.0;
+    pv.Np = 20.0;
+    pv.n = 1.3;
+    pv.Isc_ref = 8.0;
+    pv.Io_ref = 1e-9;
+    pv.Rsr = 0.05;
+    pv.Rsh = 80.0;
+    const PVarray array(pv);
+    const double voltage = 0.94 * array.openCircuitVoltage();
+    return voltage * array.terminalCurrent(voltage);
+}
+
+void expectYdq(PVplant& plant) {
     ASSERT_NO_THROW(plant.solveEquilibrium());
     const Eigen::VectorXd& x = plant.getEquilibriumState();
     const Eigen::VectorXd& u = plant.operatingInput();
@@ -119,7 +120,9 @@ void expectYdq(PVgeneric& plant) {
     EXPECT_EQ(Y.rows(), 2);
     EXPECT_EQ(Y.cols(), 2);
     EXPECT_TRUE(Y.allFinite());
-    const MatrixXcd Y_ref = yFromAbcd(plant.getA(), plant.getB(), plant.getC(), plant.getD(), frequency);
+    MatrixXcd park = MatrixXcd::Identity(2, 2);
+    park(1, 1) = -1.0;
+    const MatrixXcd Y_ref = park * yFromAbcd(plant.getA(), plant.getB(), plant.getC(), plant.getD(), frequency) * park;
     EXPECT_TRUE(Y.isApprox(Y_ref, 1e-8)) << Y << "\n" << Y_ref;
     const MatrixXcd Y_repeat = toEigen(plant.compute_y_parameters(frequency));
     EXPECT_TRUE(Y.isApprox(Y_repeat, 1e-12));
@@ -198,93 +201,101 @@ TEST(PVarray, SeriesShuntFollowsPscadEquation) {
     EXPECT_GT(std::abs(g - ideal) / g, 1e-3);
 }
 
-std::vector<double> legacyPack(double power, double current) {
-    return {
-        power, current, 1044.0, 656.0, 1.9267367660446415, 3.35,
-        1.7250567519501773e-05, 7.2e-3, 800.0, 250e-6, 32e-3, 0.002, 0.04,
-        63e-6, 0.0, 1500e-6, 0.051, 0.0, 315.0, 50.0,
-        16.20032898666123, 324.0065797332246, 0.19845, 9.9225,
-        0.732885617235351, 4.88590411490234
-    };
-}
-
-// Independent of PVplant: ideal diode, dP/dV = 0.
-double idealMaximumPowerVoltage(double Ns, double Np, double n, double Isc, double I0, double T) {
-    const double Vt = Ns * n * kB * T / kQ;
-    const double Voc = Vt * std::log(Isc / I0 + 1.0);
-    auto powerSlope = [&](double V) {
-        const double e = std::exp(V / Vt);
-        const double I = Np * (Isc - I0 * (e - 1.0));
-        const double dIdV = -Np * I0 / Vt * e;
-        return I + V * dIdV;
-    };
-    double low = 1e-4 * Voc;
-    double high = Voc * (1.0 - 1e-8);
-    for (int i = 0; i < 80; ++i) {
-        const double mid = 0.5 * (low + high);
-        if (powerSlope(mid) > 0.0)
-            low = mid;
-        else
-            high = mid;
-    }
-    return 0.5 * (low + high);
-}
-
-TEST(PVplant, AdmittanceUsesDiodeMaximumPowerPoint) {
-    constexpr double Ns = 1044.0;
-    constexpr double Np = 656.0;
-    constexpr double n = 1.9267367660446415;
-    constexpr double Isc = 3.35;
-    constexpr double I0 = 1.7250567519501773e-05;
-    constexpr double T = 298.15;
-    const double V = idealMaximumPowerVoltage(Ns, Np, n, Isc, I0, T);
-    const double Vt = Ns * n * kB * T / kQ;
-    const double e = std::exp(V / Vt);
-    const double I = Np * (Isc - I0 * (e - 1.0));
-    const double dPdV = I + V * (-Np * I0 / Vt * e);
-    EXPECT_NEAR(dPdV, 0.0, 1e-4);
-    EXPECT_GT(std::abs(I - 2000.8), 1.0);
-
-    const double fitted = 1009603.68 / 2000.8;
-    const double e_fit = std::exp(fitted / Vt);
-    const double I_fit = Np * (Isc - I0 * (e_fit - 1.0));
-    const double dPdV_fit = I_fit + fitted * (-Np * I0 / Vt * e_fit);
-    EXPECT_GT(dPdV_fit, 0.0);
-
-    PVplant at_peak("PV_peak", "AC1", legacyPack(V * I, I));
-    PVplant supplied("PV_supplied", "AC1", legacyPack(1009603.68, 2000.8));
-    const auto Y_peak = at_peak.compute_y_parameters(10.0);
-    const auto Y_supplied = supplied.compute_y_parameters(10.0);
-    ASSERT_EQ(Y_peak.size(), 2u);
-    ASSERT_EQ(Y_supplied.size(), 2u);
-    for (int r = 0; r < 2; ++r) {
-        ASSERT_EQ(Y_peak[r].size(), 2u);
-        for (int c = 0; c < 2; ++c) {
-            EXPECT_NEAR(Y_supplied[r][c].real(), Y_peak[r][c].real(), 1e-6);
-            EXPECT_NEAR(Y_supplied[r][c].imag(), Y_peak[r][c].imag(), 1e-6);
-            EXPECT_TRUE(std::isfinite(Y_peak[r][c].real()));
-            EXPECT_TRUE(std::isfinite(Y_peak[r][c].imag()));
+void expectBlockMatchesStateSpace(const std::vector<double>& plant, const std::vector<double>& control) {
+    PVplant model("PV", "AC1", plant, control);
+    model.solveEquilibrium();
+    model.computeABCD();
+    for (double frequency : {1.0, 10.0, 50.0, 147.0, 500.0}) {
+        const auto state = model.compute_y_parameters(frequency);
+        const auto block = model.admittanceBlock(frequency);
+        for (int row = 0; row < 2; ++row) {
+            for (int col = 0; col < 2; ++col) {
+                EXPECT_NEAR(block[row][col].real(), state[row][col].real(),
+                    1e-4 * std::max(1.0, std::abs(state[row][col])));
+                EXPECT_NEAR(block[row][col].imag(), state[row][col].imag(),
+                    1e-4 * std::max(1.0, std::abs(state[row][col])));
+            }
         }
     }
-    EXPECT_GT(std::abs(Y_peak[0][0]), 1.0);
+    EXPECT_LT(model.compute_y_parameters(1.0)[0][0].real(), 0.0);
 }
 
-TEST(PVgeneric, EquilibriumProducesYdq) {
-    PVgenericParameters parameters = demoPlant();
-    PVgeneric plant("PVG", "AC1", parameters);
+TEST(PVplant, EquilibriumProducesYdq) {
+    const double pref = demoPref();
+    PVplant plant("PV", "AC1", demoPlant(pref), controlPack(pref, true, true, true, true));
     expectYdq(plant);
     EXPECT_EQ(plant.numberOfStates(), 14);
 }
 
-TEST(PVgeneric, LclAngleAndPowerFilterProduceYdq) {
-    PVgenericParameters parameters = demoPlant();
-    parameters.L2 = 150e-6;
-    parameters.theta = 0.35;
-    parameters.Qref = 400.0;
-    parameters.k_ff = 1.0;
-    parameters.tau_boost = 0.02;
-    parameters.Rc = 0.05;
-    PVgeneric plant("PVG2", "AC1", parameters);
+TEST(PVplant, BlockMatchesStateSpaceForBothLoopSets) {
+    const double pref = demoPref();
+    expectBlockMatchesStateSpace(demoPlant(pref), controlPack(pref, true, true, true, true));
+    expectBlockMatchesStateSpace(demoPlant(pref), controlPack(pref, false, true, false, false));
+    expectBlockMatchesStateSpace(demoPlant(pref), controlPack(pref, true, false, false, true));
+    auto feedforward = demoPlant(pref);
+    feedforward[21] = 1.0;
+    expectBlockMatchesStateSpace(feedforward, controlPack(pref, true, true, true, true));
+}
+
+TEST(PVplant, ScheduledPowerIsNotTheDiodePeak) {
+    const double pref = demoPref();
+    PVplant plant("PV", "AC1", demoPlant(pref), controlPack(pref, true, true, true, true));
+    plant.solveEquilibrium();
+    const double peak_power = plant.pvArray().openCircuitVoltage();
+    EXPECT_LT(plant.operatingPoint().v_pv, peak_power);
+    EXPECT_NEAR(plant.operatingPoint().v_pv * plant.operatingPoint().i_array, pref,
+        1e-6 * std::max(1.0, pref));
+}
+
+TEST(PVplant, LclAngleAndPowerFilterProduceYdq) {
+    const double pref = demoPref();
+    auto plant_params = demoPlant(pref);
+    plant_params[1] = 400.0;
+    plant_params[14] = 0.05;
+    plant_params[15] = 150e-6;
+    plant_params[18] = 0.35;
+    plant_params[19] = 0.02;
+    plant_params[21] = 1.0;
+    PVplant plant("PV", "AC1", plant_params, controlPack(pref, true, true, true, true));
     expectYdq(plant);
     EXPECT_EQ(plant.numberOfStates(), 17);
+}
+
+// A 1 MW array given by module data (series resistance, current by bisection) with a 1 ms power filter:
+// the equilibrium test must not divide the tolerance of the array current by tau_boost.
+TEST(PVplant, SmallPowerFilterWithModuleData) {
+    const double pref = 1009603.68;
+    const std::vector<double> plant_params = {
+        pref, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0,
+        7.2e-3, 800.0, 0.25e-3, 32e-3,
+        63e-6, 0.0, 1.5e-3, 0.051, 0.0,
+        315.0, 50.0, 0.0, 1e-3, 0.95, 0.0,
+        18.0, 300.0, 54.0, 32.9, 8.21, 26.3, 7.61,
+        0.05, -0.29, 45.0, 800.0, 30.7, 25.0, 1000.0, 1.4
+    };
+    const std::vector<double> control = {
+        1, 0, 0.732885617235351, 4.88590411490234, 1, 0,
+        1, 0, 16.20032898666123, 324.0065797332246, 1, 800.0,
+        1, 0, 3.3333333333333335e-05, 0.0006666666666666666, 1, pref,
+        0,
+        1, 0, 1e-05, 0.02, 1, 0.0,
+        1, 0, 0.099225, 4.96125, 2, 0, 0, 1
+    };
+    PVplant plant("PV", "AC1", plant_params, control);
+    ASSERT_NO_THROW(plant.solveEquilibrium());
+    const auto point = plant.operatingPoint();
+    EXPECT_NEAR(point.v_pv * point.i_array, pref, 1e-6 * pref);
+    ASSERT_NO_THROW(plant.computeABCD());
+    EXPECT_TRUE(toEigen(plant.compute_y_parameters(50.0)).allFinite());
+}
+
+
+TEST(PVplant, PeriodicLinearisation) {
+    const double pref = demoPref();
+    PVplant plant("PV", "AC1", demoPlant(pref), controlPack(pref, true, true, true, true));
+    ASSERT_NO_THROW(plant.solveEquilibrium());
+    plant.computeABCD();
+    const double v = std::hypot(plant.operatingInput()(0), plant.operatingInput()(1));
+    hssChecks(plant, 0.03 * v, 1e-8);
 }

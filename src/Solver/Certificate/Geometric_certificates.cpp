@@ -8,6 +8,10 @@
 #include <cmath>
 #include <limits>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 namespace {
 
 Eigen::MatrixXcd hermitianPart(const Eigen::MatrixXcd& M)
@@ -98,27 +102,60 @@ NumericalRangeCertificate certifyNumericalRange(
 	c.min_real = lambdaMinHermitian(hermitianPart(A));
 
 	// 0 ∈ W(A) ⇔ λ_max(Her(e^{-iθ} A)) ≥ 0 for all θ (no separating half-plane).
-	double min_support = std::numeric_limits<double>::infinity();
+	// h(θ) = λ_max(Her(e^{-iθ} A)) = max_{z∈W} Re(e^{-iθ} z) is the support function of W.
 	const int N = std::max(n_theta, 8);
+	std::vector<double> support(static_cast<size_t>(N));
+	double min_support = std::numeric_limits<double>::infinity();
+	int k_min = 0;
 	for (int k = 0; k < N; ++k) {
 		const double theta = 2.0 * M_PI * k / N;
 		const std::complex<double> e = std::polar(1.0, -theta);
 		const double lam = lambdaMaxHermitian(hermitianPart(e * A));
-		min_support = std::min(min_support, lam);
+		support[static_cast<size_t>(k)] = lam;
+		if (lam < min_support) {
+			min_support = lam;
+			k_min = k;
+		}
 	}
-	c.zero_margin = -min_support; // >0 ⇒ exists θ with λ_max < 0 ⇒ 0 ∉ W
-	c.contains_zero = (c.zero_margin <= 1e-12);
+	c.zero_margin = -min_support; // >0 ⇒ exists θ with λ_max < 0 ⇒ 0 ∉ W (sampled: a lower bound)
+	// round-off threshold relative to the size of A (unit independent)
+	c.contains_zero = !(c.zero_margin > 1e-10 * A.norm());
 
 	if (c.contains_zero) {
 		c.max_phase_deg = 180.0;
 	} else {
-		double max_abs_arg = 0.0;
-		for (const auto& z : c.boundary) {
-			if (std::abs(z) < 1e-14)
-				continue;
-			max_abs_arg = std::max(max_abs_arg, std::abs(std::arg(z)));
+		// Sound upper bound: W lies in the outer polygon ∩_k {Re(e^{-iθ_k} z) ≤ h(θ_k)}, whose vertices
+		// are the intersections of consecutive support lines. (The sampled contact points lie inside W
+		// and give only a lower bound.) The polygon lies in the half-plane Re(e^{-iθ*} z) ≤ h(θ*) < 0,
+		// so its arguments relative to ψ = θ* + π are in (-90°, 90°) and form one interval.
+		const double psi = 2.0 * M_PI * k_min / N + M_PI;
+		const std::complex<double> rot = std::polar(1.0, -psi);
+		double rel_lo = std::numeric_limits<double>::infinity();
+		double rel_hi = -std::numeric_limits<double>::infinity();
+		for (int k = 0; k < N; ++k) {
+			const int k2 = (k + 1) % N;
+			const double t1 = 2.0 * M_PI * k / N;
+			const double t2 = 2.0 * M_PI * (k + 1) / N;
+			const double h1 = support[static_cast<size_t>(k)];
+			const double h2 = support[static_cast<size_t>(k2)];
+			// x cos t + y sin t = h for both lines (Cramer); det = sin(t2 - t1) > 0 for N ≥ 8
+			const double det = std::sin(t2 - t1);
+			const double x = (h1 * std::sin(t2) - h2 * std::sin(t1)) / det;
+			const double y = (std::cos(t1) * h2 - std::cos(t2) * h1) / det;
+			const double rel = std::arg(std::complex<double>(x, y) * rot);
+			rel_lo = std::min(rel_lo, rel);
+			rel_hi = std::max(rel_hi, rel);
 		}
-		c.max_phase_deg = max_abs_arg * 180.0 / M_PI;
+		const double a = psi + rel_lo;   // argument interval [a, b] of the polygon, b - a < π
+		const double b = psi + rel_hi;
+		// shift so that the interval is expressed about the principal value of ψ
+		const double shift = 2.0 * M_PI * std::floor((psi + M_PI) / (2.0 * M_PI));
+		const double a0 = a - shift;
+		const double b0 = b - shift;
+		if (!std::isfinite(a0) || !std::isfinite(b0) || b0 >= M_PI || a0 <= -M_PI)
+			c.max_phase_deg = 180.0;   // the polygon reaches the negative real axis
+		else
+			c.max_phase_deg = std::max(std::abs(a0), std::abs(b0)) * 180.0 / M_PI;
 	}
 
 	c.pass_zero_outside = !c.contains_zero;

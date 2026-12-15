@@ -94,7 +94,7 @@ public:
      * @brief Get the sub-network name (alias for getSubNetworkName).
      * @return Sub-network identifier string.
      */
-	const string getName() const { return subnetworkName; }
+	const std::string getName() const { return subnetworkName; }
 
     /**
      * @brief Print sub-network summary (name, bus/element counts, output bus count).

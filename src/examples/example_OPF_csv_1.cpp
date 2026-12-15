@@ -5,6 +5,10 @@
 #include "Examples.h"
 #include "Solver/OPF/Powerflow.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_OPF_csv_1(bool plotting_enabled /*=true*/)
 {
     PowerFlow pf;

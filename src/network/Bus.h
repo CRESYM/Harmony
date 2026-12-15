@@ -7,6 +7,7 @@
 #define HARMONY_NETWORK_BUS_H
 
 #include "core/Constants.h"
+#include <stdexcept>
 
 class Element;  // Forward declaration of the Element class
 
@@ -57,7 +58,7 @@ public:
      * @brief Get a copy of the list of elements connected to this bus.
      * @return Vector of non-owning element pointers.
      */
-	vector<Element*> getConnectedElements() { return connectedElements; }
+	std::vector<Element*> getConnectedElements() { return connectedElements; }
 
     /**
      * @brief Compare this bus name to a C-string.
@@ -123,8 +124,16 @@ public:
     /**
      * @brief Store OPF-related metadata for this bus (area, voltage limits, etc.).
      * @param info Map of OPF parameter names to values.
+     *
+     * A bus shunt is not OPF data: it is an element to ground (resistor, capacitor, inductor, load), which the
+     * OPF and the dynamic studies both use.
      */
     void setOPFInfo(const std::map<std::string, double>& info) {
+        for (const char* key : { "Gs", "Bs" })
+            if (info.count(key))
+                throw std::invalid_argument("[" + busName + "] opf_info '" + std::string(key) + "' (bus shunt) is not "
+                    "read: connect a resistor, capacitor or inductor from the bus to ground, which the OPF and the "
+                    "dynamic studies both use.");
         busOPFInfo = info;
 	}
 

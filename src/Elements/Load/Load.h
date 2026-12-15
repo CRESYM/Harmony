@@ -52,6 +52,14 @@ public:
         throw std::out_of_range("Invalid phase index");
     }
 
+    /// Series R-L-C per phase as a state-space port model (states: inductor currents, then capacitor voltages).
+    bool portStateSpace(Eigen::MatrixXd& A, Eigen::MatrixXd& B,
+        Eigen::MatrixXd& C, Eigen::MatrixXd& D) const override;
+    bool usesPortStateSpace() const override { return true; }
+    int getNumberOfPlantStates() const override { return portStateCount(); }
+    void writeMNAmatrix(SymEngine::DenseMatrix& m, std::unordered_map<Bus*, int>& idx, int loc,
+        std::map<Element*, std::vector<RCP<const Basic>>>& syms) override { stampPortStateSpace(m, idx, loc, syms); }
+
     // Power flow calculations (AC and DC)
     void computePowerFlow(std::map<std::string, double>& busAC,
 		std::map<std::string, double>& globalParams) const override;

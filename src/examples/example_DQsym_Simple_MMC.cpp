@@ -10,6 +10,10 @@
 
 #include <memory>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_DQsym_Simple_MMC(bool plotting_enabled /*=true*/)
 {
 
@@ -17,7 +21,7 @@ void example_DQsym_Simple_MMC(bool plotting_enabled /*=true*/)
 
     const double f = 50.0;
     const double omega = 2.0 * M_PI * f;
-    const double Vdc = 400;
+    const double Vdc = 550;   // AC modulation index 2 |v_M| / V_dc about 0.85 at the operating point
     const double Vac = 200;
     const int    nKeep = 5;
    
@@ -106,10 +110,10 @@ void example_DQsym_Simple_MMC(bool plotting_enabled /*=true*/)
     std::cout << "Done: " << result.time.size() << " steps, "
         << result.DSSabcHist.size() << " groups.\n";
 
+    // Same outputs as src/examples/json/dqsym_mmc.json (csv_file, snapshot_time = t_end).
+    dq.exportCSV("DQsym_MMC_SigmaDelta.csv");
+    dq.analyzeAtTime(cfg.t_end, plotting_enabled);
     if (plotting_enabled) {
         dq.plot();
-        dq.analyzeAtTime(cfg.t_end);
     }
-
-    dq.exportCSV("DQsym_MMC_SigmaDelta.csv");
 }

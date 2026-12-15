@@ -6,6 +6,10 @@
 #include <iostream>
 #include <sstream>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 DeviceGateResult evaluateDeviceGate(
 	Element& elem,
 	const std::string& device_id,
@@ -46,6 +50,10 @@ DeviceGateResult evaluateDeviceGate(
 		if (!r.pass_sector)
 			oss << " sector";
 	}
+	if (!r.sweep.freq_Hz.empty())
+		oss << " (checked on " << r.sweep.freq_Hz.front() << "-" << r.sweep.freq_Hz.back() << " Hz only)";
+	if (!r.sweep.note.empty())
+		oss << " [" << r.sweep.note << "]";
 	r.reason = oss.str();
 	return r;
 }

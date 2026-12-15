@@ -25,10 +25,10 @@ struct DwShellPoint {
 
 /** @brief Numerical-range / small-phase summary for one matrix. */
 struct NumericalRangeCertificate {
-	std::vector<std::complex<double>> boundary; ///< Support-function samples of ∂W(A)
+	std::vector<std::complex<double>> boundary; ///< Contact points on ∂W(A) (inside W; for plots)
 	double min_real = 0.0;       ///< min Re W(A) = λ_min(Her A)
-	double max_phase_deg = 0.0;  ///< max |arg z| over ∂W (180 if 0 ∈ W)
-	double zero_margin = 0.0;    ///< >0 ⇒ 0 ∉ W; ≤0 ⇒ 0 ∈ W (approx.)
+	double max_phase_deg = 0.0;  ///< Upper bound of max |arg z| over W (outer support polygon; 180 if 0 ∈ W)
+	double zero_margin = 0.0;    ///< -min_k λ_max(Her(e^{-iθ_k} A)): >0 certifies 0 ∉ W (sampled θ: lower bound)
 	bool contains_zero = false;
 	bool pass_phase = false;     ///< max_phase ≤ limit (and preferably 0 ∉ W)
 	bool pass_zero_outside = false;
@@ -55,8 +55,8 @@ double shortagePassivity(const Eigen::MatrixXcd& A);
 double spectralNorm(const Eigen::MatrixXcd& A);
 
 /**
- * @brief Trace ∂W(A) via the support function:
- *   z(θ) = e^{iθ} λ_max(Her(e^{-iθ} A)).
+ * @brief Points of ∂W(A): z(θ) = v* A v with v the eigenvector of λ_max(Her(e^{-iθ} A)) (the contact
+ * point of the support line in direction θ). They lie in W, so phases taken from them are lower bounds.
  */
 std::vector<std::complex<double>> numericalRangeBoundary(
 	const Eigen::MatrixXcd& A,
@@ -64,6 +64,8 @@ std::vector<std::complex<double>> numericalRangeBoundary(
 
 /**
  * @brief Numerical-range small-phase certificate.
+ * max_phase_deg is a sound upper bound (outer polygon of the n_theta support lines); the overestimate
+ * shrinks as n_theta grows.
  * @param phase_limit_deg  Max allowed |arg| of W(A) (90° ≈ passivity for sectorial sets).
  */
 NumericalRangeCertificate certifyNumericalRange(

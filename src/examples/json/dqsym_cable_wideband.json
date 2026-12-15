@@ -1,0 +1,154 @@
+{
+  "simulation": {
+    "title": "dqsym_cable_wideband",
+    "description": "Energisation of a 100 km DC cable (320 kV behind 1 Ohm) into 300 Ohm in DQsym with the wideband line model: the frequency-dependent series impedance of the cable (skin effect, sheath and armour return) is fitted with a passive real-pole model (\"line_model\": \"wideband\"), so the travelling-wave ringing is damped as in the cable data. Set \"line_model\" to \"ladder\" to compare with R', L' frozen at 50 Hz. The fit is written to cable_wideband_fit.csv.",
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "gnd",
+      "location": "GND",
+      "pins": 1
+    },
+    {
+      "id": "bus1",
+      "location": "DC1",
+      "pins": 1
+    },
+    {
+      "id": "bus2",
+      "location": "DC1",
+      "pins": 1
+    }
+  ],
+  "components": [
+    {
+      "id": "Vs",
+      "location": "DC1",
+      "type": "dc_source",
+      "pins": 1,
+      "voltage": [
+        320000.0
+      ],
+      "resistance": 1.0,
+      "connected_buses": [
+        {
+          "bus_id": "bus1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "cable",
+      "location": "DC1",
+      "type": "cable",
+      "cable_type": "aerial",
+      "length": 100000.0,
+      "earth": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "conductors": [
+        {
+          "id": "C1",
+          "ri": 0.0,
+          "ro": 0.02425,
+          "resistivity": 1.72e-08
+        },
+        {
+          "id": "C2",
+          "ri": 0.04175,
+          "ro": 0.04625,
+          "resistivity": 2.2e-07
+        },
+        {
+          "id": "C3",
+          "ri": 0.04975,
+          "ro": 0.06055,
+          "resistivity": 1.8e-07,
+          "permeability": 10.0
+        }
+      ],
+      "insulators": [
+        {
+          "id": "I1",
+          "ri": 0.02425,
+          "ro": 0.04175,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I2",
+          "ri": 0.04625,
+          "ro": 0.04975,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I3",
+          "ri": 0.06055,
+          "ro": 0.06575,
+          "permittivity": 2.3
+        }
+      ],
+      "positions": [
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "bus2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true,
+      "line_model": "wideband",
+      "wideband_max_frequency": 5000
+    },
+    {
+      "id": "Rload",
+      "location": "DC1",
+      "type": "load",
+      "pins": 1,
+      "values": [
+        300.0,
+        0.0,
+        0.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus2",
+          "terminal": 1
+        }
+      ]
+    }
+  ],
+  "computations": [
+    {
+      "type": "dqsym",
+      "dt": 1e-05,
+      "t_start": 0,
+      "t_end": 0.03,
+      "frequency": 50,
+      "n_keep": 2,
+      "switch_count": 0,
+      "switch_on_resistance": [],
+      "switch_off_resistance": [],
+      "switch_types": [],
+      "output_bus_ids": [
+        "bus2"
+      ],
+      "csv_file": "dqsym_cable_wideband.csv",
+      "plot": true
+    }
+  ]
+}

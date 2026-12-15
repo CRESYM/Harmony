@@ -1,0 +1,327 @@
+{
+  "simulation": {
+    "title": "pscad_unbalanced_e_0p4_ynd",
+    "description": "Case E candidate (k_s 0.4, YNd): station C1 as Case D (-640 MW at the valve side, Q = 0) behind T1 (star neutral grounded; 0.006 + j0.18 pu, magnetising current 1 %), a series capacitor at the station end of the 250 km transposed line (phases a, b 99.5 uF, phase c bypassed by 1e-6 ohm), the 400 kV source (R_s = 0.01 ohm), an ideal 400 kV DC source. Valve voltage: PSCAD's valve-side positive-sequence voltage of data/e_0p4_ynd/steady_test.json (180.23 kV peak).",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 3000,
+      "points": 400
+    }
+  },
+  "buses": [
+    {
+      "id": "gnd",
+      "location": "GND",
+      "pins": 1
+    },
+    {
+      "id": "src",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "line_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "grid",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "valve",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "dc",
+      "location": "DC1",
+      "pins": 2
+    }
+  ],
+  "components": [
+    {
+      "id": "Vs",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 326598.6323710904,
+      "values": [
+        0.01
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "src",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "OHL250",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length_km": 250.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "concentric",
+        "number_bundles": [
+          3,
+          2
+        ],
+        "geometry": [
+          4.0,
+          12.0,
+          9.0,
+          4.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.4572,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 2,
+        "geometry": [
+          0.92,
+          0.0062,
+          10.0,
+          35.0,
+          8.0
+        ],
+        "mu_g": 1.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "line_s",
+          "terminal": 1
+        },
+        {
+          "bus_id": "src",
+          "terminal": 2
+        }
+      ],
+      "enabled": true,
+      "transposed": true
+    },
+    {
+      "id": "SC1",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        9.949999999999999e-05,
+        9.949999999999999e-05,
+        9.949999999999999e-05
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "grid",
+          "terminal": 1
+        },
+        {
+          "bus_id": "line_s",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SC1_BYP",
+      "location": "AC1",
+      "type": "resistor",
+      "pins": 3,
+      "values": [
+        1000000000000.0,
+        1000000000000.0,
+        1e-06
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "grid",
+          "terminal": 1
+        },
+        {
+          "bus_id": "line_s",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "T1",
+      "location": "AC1",
+      "type": "transformer_ydelta_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.5999999999999999,
+        "L_primary": 0.05729577951308232,
+        "R_secondary": 0.1815,
+        "L_secondary": 0.0173319733027074,
+        "turns_ratio": 1.8181818181818181,
+        "phase_shift": 0.0,
+        "R_magnetizing": 20000000.0,
+        "L_magnetizing": 63.60468145724505
+      },
+      "connected_buses": [
+        {
+          "bus_id": "grid",
+          "terminal": 1
+        },
+        {
+          "bus_id": "valve",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "MMC1",
+      "location": "AC1_DC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.1592653589793,
+        "P_nom": 640000000.0,
+        "Q_nom": 0.0,
+        "theta_nom": 0.0,
+        "V_ac": 180226.95731648945,
+        "P_dc": 640000000.0,
+        "V_dc": 400000.0,
+        "L_arm": 0.029,
+        "R_arm": 0.2722,
+        "C_arm": 0.01,
+        "N_sm": 200,
+        "L_reactor": 0.0,
+        "R_reactor": 0.0,
+        "t_delay": 1e-05
+      },
+      "controllers": {
+        "pll": {
+          "kp": 0.001664567856367801,
+          "ki": 0.0011097119042452006,
+          "ref": 0
+        },
+        "active_power": {
+          "kp": 0.0,
+          "ki": 0.0001224744871391589,
+          "ref": 640000000.0
+        },
+        "reactive_power": {
+          "kp": 0.0,
+          "ki": 0.0001224744871391589,
+          "ref": -0.0
+        },
+        "occ": {
+          "kp": 29.04,
+          "ki": 9029.850746268656,
+          "ref": [
+            0.0,
+            0.0
+          ]
+        },
+        "ccc": {
+          "kp": 76.21,
+          "ki": 9526.0,
+          "ref": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "filters": {
+        "ac_voltage_dq": {
+          "T": 0.0909
+        },
+        "active_power": {
+          "zeta": 0.7,
+          "omega_n": 100.5
+        },
+        "reactive_power": {
+          "zeta": 0.7,
+          "omega_n": 100.5
+        },
+        "ac_voltage": {
+          "zeta": 0.7,
+          "omega_n": 100.5
+        },
+        "dc_voltage": {
+          "zeta": 0.7,
+          "omega_n": 12566.4
+        }
+      },
+      "control_options": {
+        "decoupling_frequency": "nominal",
+        "decoupling_reactance_ohm": 4.5553093477052,
+        "ccc_decoupling": false,
+        "id_ref_max_A": 3265.9863237109043,
+        "outer_voltage_base_V": 179629.24780409972,
+        "occ_pi_max_V": 197592.1725845097,
+        "measurement_filter_Hz": 2000.0,
+        "measurement_filter_zeta": 0.7,
+        "modulation_gain": 1.1134,
+        "modulation_max": 1.5,
+        "third_harmonic": 0.15,
+        "pll_dw_max_pu": 0.2,
+        "ccc_h3_on_base": true,
+        "occ_aw_gain_S": 0.01652892561983471,
+        "outer_aw_kaw": 1.0,
+        "outer_pi_max_A": 3265.9863237109043,
+        "outer_q_pi_max_A": 1484.5392380504109,
+        "outer_i_base_A": 2969.0784761008217
+      },
+      "connected_buses": [
+        {
+          "bus_id": "valve",
+          "terminal": 1
+        },
+        {
+          "bus_id": "dc",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "Vdc",
+      "location": "DC1",
+      "type": "dc_source",
+      "pins": 2,
+      "voltage": [
+        200000.0,
+        -200000.0
+      ],
+      "resistance": 0.001,
+      "connected_buses": [
+        {
+          "bus_id": "dc",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "stability_assessment",
+      "location": "system",
+      "skip_opf": true,
+      "park_per_component": false,
+      "yeff": false,
+      "plot": false
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+ "D1": {
+  "B2": {
+   "Vdc_kV": [
+    402.0180458936936,
+    401.99647998205677
+   ],
+   "Idc_kA": [
+    0.9432912540132131,
+    0.9436687579546073
+   ],
+   "P_MW": [
+    379.8008106255255,
+    380.02587258741397
+   ]
+  },
+  "B3": {
+   "Vdc_kV": [
+    397.92021531321325,
+    397.9007910291732
+   ],
+   "Idc_kA": [
+    -1.9378962784984985,
+    -1.937339044951764
+   ],
+   "P_MW": [
+    -768.7649965705706,
+    -768.4928194859021
+   ]
+  },
+  "F1": {
+   "Vdc_kV": [
+    401.40404219499504,
+    401.261311580312
+   ],
+   "Idc_kA": [
+    1.2429421365835838,
+    1.2432578508465317
+   ],
+   "P_MW": [
+    499.9759603441443,
+    499.98823299751075
+   ]
+  },
+  "E1": {
+   "Vdc_kV": [
+    400.32602012562563,
+    400.18206713226704
+   ],
+   "Idc_kA": [
+    -0.24813759974604604,
+    -0.24830811127048133
+   ],
+   "P_MW": [
+    -99.29816615482483,
+    -99.23746403395504
+   ]
+  }
+ },
+ "E1_P_frame_rotation_deg": 1.7433187982960976,
+ "D3": {
+  "B2": {
+   "P": {
+    "swing": 0.0399520585,
+    "offset_before": -0.00032065483584010863,
+    "offset_after": -0.00032647203784832675,
+    "max_dynamic_diff": 0.00015662282759283506,
+    "max_dynamic_diff_pct_of_swing": 0.39202692795625305,
+    "rms_dynamic_diff_pct_of_swing": 0.10147544446113081,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 0.6325160521599832
+   },
+   "Vdc": {
+    "swing": 3.2286655000000337,
+    "offset_before": 0.02411832781065255,
+    "offset_after": 0.02422674443809568,
+    "max_dynamic_diff": 0.008049569182877143,
+    "max_dynamic_diff_pct_of_swing": 0.24931567493991122,
+    "rms_dynamic_diff_pct_of_swing": 0.06681413032670806,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 0.7256486054457628
+   },
+   "Idc": {
+    "swing": 0.08388161349999979,
+    "offset_before": -0.0004189089392046073,
+    "offset_after": -0.00047801643023449094,
+    "max_dynamic_diff": 0.00015524882112139947,
+    "max_dynamic_diff_pct_of_swing": 0.18508087129416015,
+    "rms_dynamic_diff_pct_of_swing": 0.07018786372236545,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 0.7366242524980039
+   }
+  },
+  "B3": {
+   "P": {
+    "swing": 0.04506863250000004,
+    "offset_before": -0.00017981166466962678,
+    "offset_after": -0.00022321852959690606,
+    "max_dynamic_diff": 0.0001696519638638583,
+    "max_dynamic_diff_pct_of_swing": 0.37643024527948155,
+    "rms_dynamic_diff_pct_of_swing": 0.09740366182198534,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 0.5463417397229237
+   },
+   "Vdc": {
+    "swing": 3.6433375000000296,
+    "offset_before": 0.01685339103576858,
+    "offset_after": 0.02025684327557532,
+    "max_dynamic_diff": 0.008131350896337017,
+    "max_dynamic_diff_pct_of_swing": 0.22318412434579424,
+    "rms_dynamic_diff_pct_of_swing": 0.06357692790214071,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 0.5417958881115345
+   },
+   "Idc": {
+    "swing": 0.11476956499999957,
+    "offset_before": -0.00046010657670087906,
+    "offset_after": -0.0005656933752501761,
+    "max_dynamic_diff": 0.00020349390159178534,
+    "max_dynamic_diff_pct_of_swing": 0.1773065024615072,
+    "rms_dynamic_diff_pct_of_swing": 0.05731544739078341,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 0.637118857623814
+   }
+  },
+  "F1": {
+   "P": {
+    "swing": 0.10150043249999996,
+    "offset_before": -3.0228072560664213e-05,
+    "offset_after": -1.2916197199892507e-05,
+    "max_dynamic_diff": 0.0003329039230855306,
+    "max_dynamic_diff_pct_of_swing": 0.3279827631133796,
+    "rms_dynamic_diff_pct_of_swing": 0.09141268780852328,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 0.8906140799644997
+   },
+   "Vdc": {
+    "swing": 4.549906999999962,
+    "offset_before": 0.15045813493971927,
+    "offset_after": 0.1491960167396954,
+    "max_dynamic_diff": 0.013511016265079834,
+    "max_dynamic_diff_pct_of_swing": 0.29695148197710297,
+    "rms_dynamic_diff_pct_of_swing": 0.11701876682635924,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 0.6499519286170813
+   },
+   "Idc": {
+    "swing": 0.19496736000000014,
+    "offset_before": -0.0003647563241520742,
+    "offset_after": -0.00019880653308553152,
+    "max_dynamic_diff": 0.00034978511278944247,
+    "max_dynamic_diff_pct_of_swing": 0.179407010891178,
+    "rms_dynamic_diff_pct_of_swing": 0.05919586512285981,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 0.6236093170940136
+   }
+  },
+  "E1": {
+   "P": {
+    "swing": 0.0028383924812396266,
+    "offset_before": -0.00029514111505782136,
+    "offset_after": -0.0002990896816132137,
+    "max_dynamic_diff": 4.429817283212455e-05,
+    "max_dynamic_diff_pct_of_swing": 1.5606782051782342,
+    "rms_dynamic_diff_pct_of_swing": 0.3822001534104368,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 3.0731336624763483
+   },
+   "Vdc": {
+    "swing": 4.600031000000058,
+    "offset_before": 0.1505270903886907,
+    "offset_after": 0.1473768297931333,
+    "max_dynamic_diff": 0.014120041669182848,
+    "max_dynamic_diff_pct_of_swing": 0.3069553589787258,
+    "rms_dynamic_diff_pct_of_swing": 0.11665537502697522,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 0.7410374138744313
+   },
+   "Idc": {
+    "swing": 0.006963922500000025,
+    "offset_before": 0.0001633254884014506,
+    "offset_after": 0.00016440775522881396,
+    "max_dynamic_diff": 2.4348829678092442e-05,
+    "max_dynamic_diff_pct_of_swing": 0.34964245621763246,
+    "rms_dynamic_diff_pct_of_swing": 0.11752881017548629,
+    "max_dynamic_diff_pct_of_swing_raw_harmony": 2.7162727134948352
+   }
+  }
+ },
+ "D4": [
+  {
+   "gain_factor": 1,
+   "pscad_settled": true,
+   "pscad_Vdc_B3_pp_kV_last_1s": 0.14183413138999867,
+   "pscad_f_dom_Hz": 300.0,
+   "harmony_Vdc_B3_pp_kV_0.3_0.45s": 0.002697300000022551,
+   "harmony_Vdc_B3_pp_kV_0.6_0.8s": 0.0009529999999813299,
+   "harmony_f_dom_Hz_after_0.4s": 118.00000000001299
+  },
+  {
+   "gain_factor": 2,
+   "pscad_settled": true,
+   "pscad_Vdc_B3_pp_kV_last_1s": 0.13628314509998063,
+   "pscad_f_dom_Hz": 300.0,
+   "harmony_Vdc_B3_pp_kV_0.3_0.45s": 0.03011450000002469,
+   "harmony_Vdc_B3_pp_kV_0.6_0.8s": 0.001310399999965739,
+   "harmony_f_dom_Hz_after_0.4s": 10.000000000001101
+  },
+  {
+   "gain_factor": 4,
+   "pscad_settled": true,
+   "pscad_Vdc_B3_pp_kV_last_1s": 0.13305477424000856,
+   "pscad_f_dom_Hz": 300.0,
+   "harmony_Vdc_B3_pp_kV_0.3_0.45s": 0.020129500000052758,
+   "harmony_Vdc_B3_pp_kV_0.6_0.8s": 0.00073000000003276,
+   "harmony_f_dom_Hz_after_0.4s": 9.998000399921118
+  },
+  {
+   "gain_factor": 8,
+   "pscad_settled": true,
+   "pscad_Vdc_B3_pp_kV_last_1s": 0.13314367329002152,
+   "pscad_f_dom_Hz": 300.0,
+   "harmony_Vdc_B3_pp_kV_0.3_0.45s": 0.028158200000007128,
+   "harmony_Vdc_B3_pp_kV_0.6_0.8s": 0.0004506999999875916,
+   "harmony_f_dom_Hz_after_0.4s": 52.01040208030632
+  },
+  {
+   "gain_factor": 16,
+   "pscad_settled": false,
+   "pscad_Vdc_B3_pp_kV_last_1s": 13.192337967289971,
+   "pscad_f_dom_Hz": 52.0,
+   "harmony_Vdc_B3_pp_kV_0.3_0.45s": 13.570038999999952,
+   "harmony_Vdc_B3_pp_kV_0.6_0.8s": 13.55574489999998,
+   "harmony_f_dom_Hz_after_0.4s": 51.98960207947437
+  }
+ ]
+}

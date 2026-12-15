@@ -5,6 +5,9 @@
 #include "Stability_certificate.h"
 
 #include "Elements/Element.h"
+#include "Elements/Converter/Converter.h"
+#include "Elements/RES/RES_base.h"
+#include "Solver/Helper_Functions/Differential_equations.h"
 #include "Solver/Stability_Estimate/Stability_estimate.h"
 
 #include <imgui.h>
@@ -13,10 +16,16 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <functional>
 #include <iomanip>
 #include <limits>
 #include <memory>
+#include <sstream>
 #include <stdexcept>
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 namespace {
 
@@ -146,9 +155,12 @@ double maxEigenPhaseDeg(const Eigen::MatrixXcd& Y)
 {
 	Eigen::ComplexEigenSolver<Eigen::MatrixXcd> es(Y);
 	double max_abs_arg = 0.0;
+	// A zero eigenvalue (singular Y, e.g. a floating branch) has no phase: skip it relative to the
+	// largest one, so a round-off value -1e-17 does not read as 180 deg.
+	const double lam_scale = es.eigenvalues().size() > 0 ? es.eigenvalues().cwiseAbs().maxCoeff() : 0.0;
 	for (int i = 0; i < es.eigenvalues().size(); ++i) {
 		const auto lam = es.eigenvalues()(i);
-		if (std::abs(lam) < 1e-18)
+		if (std::abs(lam) <= std::max(1e-18, 1e-10 * lam_scale))
 			continue;
 		max_abs_arg = std::max(max_abs_arg, std::abs(std::arg(lam)));
 	}
@@ -157,17 +169,52 @@ double maxEigenPhaseDeg(const Eigen::MatrixXcd& Y)
 
 Eigen::MatrixXcd extractAcDqBlock(const Eigen::MatrixXcd& Y)
 {
-	if (Y.rows() >= 3 && Y.cols() >= 3)
+	// Only a converter's [dc, d, q] Y has its AC dq block at rows/cols 1-2; a larger (e.g. 6x6 abc)
+	// matrix has no such block.
+	if (Y.rows() == 3 && Y.cols() == 3)
 		return Y.block(1, 1, 2, 2);
 	if (Y.rows() == 2 && Y.cols() == 2)
 		return Y;
-	throw std::invalid_argument("extractAcDqBlock: expected 2x2 or 3x3 Y.");
+	throw std::invalid_argument("extractAcDqBlock: expected a 2x2 or a 3x3 [dc, d, q] Y, got "
+		+ std::to_string(Y.rows()) + "x" + std::to_string(Y.cols()) + ".");
+}
+
+Eigen::MatrixXcd loadConventionAdmittance(Element& elem, double freq_Hz)
+{
+	Eigen::MatrixXcd Y = toEigenY(elem.compute_y_parameters(freq_Hz));
+	// Same sign rule as the device stamps of the stability study (Stability_estimate.cpp):
+	// converter AC rows and plant/generator Y are the injected current (generator convention).
+	if (dynamic_cast<Converter*>(&elem) != nullptr) {
+		if (Y.rows() > 1)
+			Y.bottomRows(Y.rows() - 1) *= -1.0;   // [dc, ac...]: DC row is already load convention
+	}
+	else if (dynamic_cast<RES_base*>(&elem) != nullptr) {
+		Y = -Y;
+	}
+	return Y;
+}
+
+int deviceOpenLoopRhpPoles(Element& elem)
+{
+	auto* dev = dynamic_cast<DynamicDevice*>(&elem);
+	if (!dev)
+		return -1;
+	const Eigen::MatrixXd& A = dev->getA();
+	if (A.rows() == 0 || A.rows() != A.cols())
+		return -1;
+	const Eigen::VectorXcd lambda = balancedEigenvalues(A);
+	const double scale = std::max(1.0, lambda.cwiseAbs().maxCoeff());
+	int n = 0;
+	for (int i = 0; i < lambda.size(); ++i)
+		if (lambda(i).real() > 1e-9 * scale)
+			++n;
+	return n;
 }
 
 Eigen::MatrixXcd elementAdmittance(Element& elem, double freq_Hz, bool ac_dq_block)
 {
-	Eigen::MatrixXcd Y = toEigenY(elem.compute_y_parameters(freq_Hz));
-	if (ac_dq_block)
+	Eigen::MatrixXcd Y = loadConventionAdmittance(elem, freq_Hz);
+	if (ac_dq_block && dynamic_cast<Converter*>(&elem) != nullptr)
 		Y = extractAcDqBlock(Y);
 	return Y;
 }
@@ -177,19 +224,47 @@ void finalizeCertificateSweep(CertificateSweep& sweep, const CertificateSpec& sp
 	sweep.phase_limit_deg = spec.phase_limit_deg;
 	sweep.shift_delta = spec.shift_delta;
 	sweep.gain_limit = spec.gain_limit;
-	sweep.pass_passivity = sweep.worst_passivity >= spec.passivity_eps;
+	// Round-off tolerances relative to the size of the matrices (max σ_max over the sweep), so the
+	// verdict does not depend on the unit (S vs pu) of the admittance.
+	const double tol = 1e-10 * sweep.max_gain_seen;
+	const double tol_s = 1e-10 * (sweep.max_gain_seen + std::abs(spec.shift_delta));
+	sweep.pass_passivity = sweep.worst_passivity >= spec.passivity_eps - tol;
 	sweep.pass_phase = sweep.worst_phase_deg <= spec.phase_limit_deg + 1e-9;
-	sweep.pass_shifted = sweep.worst_shifted >= spec.passivity_eps;
+	sweep.pass_shifted = sweep.worst_shifted >= spec.passivity_eps - tol_s;
 	sweep.pass_nr_phase = sweep.worst_nr_phase_deg <= spec.phase_limit_deg + 1e-9;
-	sweep.pass_nr_zero = sweep.worst_nr_zero_margin > 1e-12;
-	sweep.pass_small_gain = sweep.worst_small_gain <= spec.gain_limit + 1e-12;
-	// Local DW-lite: 0 outside NR + NR phase within limit (+ optional small-gain if required separately).
+	sweep.pass_nr_zero = sweep.worst_nr_zero_margin > tol;
+	sweep.pass_small_gain = sweep.worst_small_gain <= spec.gain_limit * (1.0 + 1e-12);
+	// Local DW-lite: 0 outside NR + NR phase within limit (small-gain is a separate check).
 	sweep.pass_dw = sweep.pass_nr_zero && sweep.pass_nr_phase;
-	sweep.pass_sector = true; // filled per-frequency in sweeps when require_sector; default OK if unused
+	// pass_sector is set by the sweeps (per frequency) before this call.
+
+	// A non-finite matrix at any point, or open-loop RHP poles of the device, void every certificate:
+	// a frequency response with RHP poles is not passive, and the small-gain / phase theorems need a
+	// stable loop element.
+	std::string note;
+	if (sweep.n_nonfinite > 0)
+		note += "non-finite matrix at " + std::to_string(sweep.n_nonfinite) + " frequency point(s)";
+	if (sweep.open_loop_rhp_poles > 0)
+		note += std::string(note.empty() ? "" : "; ") + std::to_string(sweep.open_loop_rhp_poles)
+			+ " open-loop RHP pole(s) of the device";
+	if (!note.empty()) {
+		sweep.pass_passivity = sweep.pass_phase = sweep.pass_shifted = false;
+		sweep.pass_nr_phase = sweep.pass_nr_zero = sweep.pass_small_gain = false;
+		sweep.pass_dw = sweep.pass_sector = false;
+	}
+	if (!(sweep.max_gain_seen > 1e-9) && sweep.n_nonfinite == 0) {
+		std::ostringstream z;
+		z << (note.empty() ? "" : "; ") << "admittance numerically zero (max sigma_max " << sweep.max_gain_seen
+		  << "): open terminals, certificate not meaningful";
+		note += z.str();
+	}
+	sweep.note = note;
 }
 
 bool sweepPassesSpec(const CertificateSweep& sweep, const CertificateSpec& spec)
 {
+	if (sweep.n_nonfinite > 0 || sweep.open_loop_rhp_poles > 0)
+		return false;
 	if (spec.require_passivity && !sweep.pass_passivity)
 		return false;
 	if (spec.require_phase && !sweep.pass_phase)
@@ -232,51 +307,125 @@ void resizeSweepVectors(CertificateSweep& s, int n)
 	s.worst_dw = std::numeric_limits<double>::infinity();
 }
 
-void accumulateMatrixMetrics(
-	CertificateSweep& s,
-	size_t k,
-	const Eigen::MatrixXcd& M,
-	const CertificateSpec& spec,
-	bool* sector_ok)
+/** Metrics of one matrix at one frequency. finite = false: the matrix had a non-finite entry. */
+struct PointMetrics {
+	bool finite = false;
+	double nu = 0.0;
+	double nu_s = 0.0;
+	double ph = 0.0;
+	double nr_ph = 0.0;
+	double nr_zero = 0.0;
+	double gain = 0.0;
+	double shortage = 0.0;
+	double min_re = 0.0;
+	bool sector = true;
+};
+
+PointMetrics computePointMetrics(const Eigen::MatrixXcd& M, const CertificateSpec& spec)
 {
-	if (!M.allFinite()) {
-		// Non-finite admittance (e.g. after KINSOL convergence failure).
-		// Leave all metrics at their worst-case defaults and mark sector failed.
+	PointMetrics p;
+	if (M.size() == 0 || !M.allFinite())
+		return p;   // e.g. after a KINSOL failure: counted as a failing point, never skipped
+	p.finite = true;
+	p.nu = passivityIndex(M);
+	p.nu_s = shiftedPassivityIndex(M, spec.shift_delta);
+	p.ph = maxEigenPhaseDeg(M);
+	const NumericalRangeCertificate nr =
+		certifyNumericalRange(M, spec.phase_limit_deg, spec.nr_theta);
+	p.nr_ph = nr.max_phase_deg;
+	p.nr_zero = nr.zero_margin;
+	p.gain = spectralNorm(M);
+	p.shortage = shortagePassivity(M);
+	Eigen::ComplexEigenSolver<Eigen::MatrixXcd> es(M);
+	p.min_re = es.eigenvalues().real().minCoeff();
+	if (spec.require_sector)
+		p.sector = certifySector(M, spec.sector_alpha, spec.sector_beta, spec.passivity_eps);
+	return p;
+}
+
+void storePoint(CertificateSweep& s, size_t k, const PointMetrics& p)
+{
+	const double nan = std::numeric_limits<double>::quiet_NaN();
+	s.passivity_index[k] = p.finite ? p.nu : nan;
+	s.shifted_passivity[k] = p.finite ? p.nu_s : nan;
+	s.max_phase_deg[k] = p.finite ? p.ph : nan;
+	s.nr_phase_deg[k] = p.finite ? p.nr_ph : nan;
+	s.nr_zero_margin[k] = p.finite ? p.nr_zero : nan;
+	s.small_gain[k] = p.finite ? p.gain : nan;
+	s.shortage_passivity[k] = p.finite ? p.shortage : nan;
+	s.min_real_eig[k] = p.finite ? p.min_re : nan;
+	s.dw_margin[k] = p.finite ? p.nr_zero : nan;
+}
+
+/** Worst values over every evaluated point (grid and refinement). */
+void updateWorst(CertificateSweep& s, const PointMetrics& p, bool* sector_ok)
+{
+	if (!p.finite) {
+		++s.n_nonfinite;
 		if (sector_ok) *sector_ok = false;
 		return;
 	}
-	const double nu = passivityIndex(M);
-	const double nu_s = shiftedPassivityIndex(M, spec.shift_delta);
-	const double ph = maxEigenPhaseDeg(M);
-	const NumericalRangeCertificate nr =
-		certifyNumericalRange(M, spec.phase_limit_deg, spec.nr_theta);
-	const double gain = spectralNorm(M);
-	const double shortage = shortagePassivity(M);
-	Eigen::ComplexEigenSolver<Eigen::MatrixXcd> es(M);
-	const double min_re = es.eigenvalues().real().minCoeff();
+	s.worst_passivity = std::min(s.worst_passivity, p.nu);
+	s.worst_shifted = std::min(s.worst_shifted, p.nu_s);
+	s.worst_phase_deg = std::max(s.worst_phase_deg, p.ph);
+	s.worst_nr_phase_deg = std::max(s.worst_nr_phase_deg, p.nr_ph);
+	s.worst_nr_zero_margin = std::min(s.worst_nr_zero_margin, p.nr_zero);
+	s.worst_small_gain = std::max(s.worst_small_gain, p.gain);
+	s.worst_shortage = std::max(s.worst_shortage, p.shortage);
+	s.worst_dw = std::min(s.worst_dw, p.nr_zero);
+	s.max_gain_seen = std::max(s.max_gain_seen, p.gain);
+	if (sector_ok && !p.sector)
+		*sector_ok = false;
+}
 
-	s.passivity_index[k] = nu;
-	s.shifted_passivity[k] = nu_s;
-	s.max_phase_deg[k] = ph;
-	s.nr_phase_deg[k] = nr.max_phase_deg;
-	s.nr_zero_margin[k] = nr.zero_margin;
-	s.small_gain[k] = gain;
-	s.shortage_passivity[k] = shortage;
-	s.min_real_eig[k] = min_re;
-	s.dw_margin[k] = nr.zero_margin;
-
-	s.worst_passivity = std::min(s.worst_passivity, nu);
-	s.worst_shifted = std::min(s.worst_shifted, nu_s);
-	s.worst_phase_deg = std::max(s.worst_phase_deg, ph);
-	s.worst_nr_phase_deg = std::max(s.worst_nr_phase_deg, nr.max_phase_deg);
-	s.worst_nr_zero_margin = std::min(s.worst_nr_zero_margin, nr.zero_margin);
-	s.worst_small_gain = std::max(s.worst_small_gain, gain);
-	s.worst_shortage = std::max(s.worst_shortage, shortage);
-	s.worst_dw = std::min(s.worst_dw, nr.zero_margin);
-
-	if (sector_ok && spec.require_sector) {
-		if (!certifySector(M, spec.sector_alpha, spec.sector_beta, spec.passivity_eps))
-			*sector_ok = false;
+/**
+ * Guard between grid points: for each sampled interior local extremum of a metric (key larger = worse),
+ * golden-section search in log f on [f(k-1), f(k+1)]; every evaluation updates the worst values.
+ * A sampled grid alone can step over a narrow resonance (the worst ν then depends on the point count).
+ */
+void refineBetweenGridPoints(
+	CertificateSweep& s,
+	const std::vector<double>& key,
+	const std::function<PointMetrics(double)>& eval,
+	const std::function<double(const PointMetrics&)>& keyOf,
+	bool* sector_ok)
+{
+	const size_t n = s.freq_Hz.size();
+	if (n < 3 || key.size() != n)
+		return;
+	const double gr = 0.5 * (std::sqrt(5.0) - 1.0);
+	const int iterations = 16;   // bracket shrinks to 0.618^16 ≈ 5e-4 of two grid intervals (log f)
+	for (size_t k = 1; k + 1 < n; ++k) {
+		const double a0 = key[k - 1], b0 = key[k], c0 = key[k + 1];
+		if (!std::isfinite(a0) || !std::isfinite(b0) || !std::isfinite(c0))
+			continue;
+		if (!(b0 >= a0 && b0 >= c0) || (b0 == a0 && b0 == c0))
+			continue;
+		if (!(s.freq_Hz[k - 1] > 0.0))
+			continue;
+		double lo = std::log(s.freq_Hz[k - 1]);
+		double hi = std::log(s.freq_Hz[k + 1]);
+		auto value = [&](double x) {
+			const PointMetrics p = eval(std::exp(x));
+			++s.n_refined;
+			updateWorst(s, p, sector_ok);
+			return p.finite ? keyOf(p) : std::numeric_limits<double>::infinity();
+		};
+		double x1 = hi - gr * (hi - lo);
+		double x2 = lo + gr * (hi - lo);
+		double f1 = value(x1);
+		double f2 = value(x2);
+		for (int it = 0; it < iterations; ++it) {
+			if (f1 >= f2) {   // maximise the key (worse)
+				hi = x2; x2 = x1; f2 = f1;
+				x1 = hi - gr * (hi - lo);
+				f1 = value(x1);
+			} else {
+				lo = x1; x1 = x2; f1 = f2;
+				x2 = lo + gr * (hi - lo);
+				f2 = value(x2);
+			}
+		}
 	}
 }
 
@@ -290,13 +439,43 @@ CertificateSweep sweepDeviceCertificate(Element& elem, const CertificateSpec& sp
 	resizeSweepVectors(s, n);
 	bool sector_ok = true;
 
+	auto eval = [&](double f) {
+		return computePointMetrics(elementAdmittance(elem, f, spec.ac_dq_block), spec);
+	};
 	for (int k = 0; k < n; ++k) {
-		const Eigen::MatrixXcd Y =
-			elementAdmittance(elem, s.freq_Hz[static_cast<size_t>(k)], spec.ac_dq_block);
-		accumulateMatrixMetrics(s, static_cast<size_t>(k), Y, spec, &sector_ok);
+		const PointMetrics p = eval(s.freq_Hz[static_cast<size_t>(k)]);
+		storePoint(s, static_cast<size_t>(k), p);
+		updateWorst(s, p, &sector_ok);
 	}
-	finalizeCertificateSweep(s, spec);
+
+	// Refine ν always (it is the margin of the gate, region and tuning workflows) and every other metric
+	// whose check is required; the worst values of the others stay grid values.
+	auto negate = [](const std::vector<double>& v) {
+		std::vector<double> r(v.size());
+		for (size_t i = 0; i < v.size(); ++i) r[i] = -v[i];
+		return r;
+	};
+	refineBetweenGridPoints(s, negate(s.passivity_index), eval,
+		[](const PointMetrics& p) { return -p.nu; }, &sector_ok);
+	if (spec.require_shifted && spec.shift_delta != 0.0)
+		refineBetweenGridPoints(s, negate(s.shifted_passivity), eval,
+			[](const PointMetrics& p) { return -p.nu_s; }, &sector_ok);
+	if (spec.require_phase)
+		refineBetweenGridPoints(s, s.max_phase_deg, eval,
+			[](const PointMetrics& p) { return p.ph; }, &sector_ok);
+	if (spec.require_nr_phase || spec.require_dw)
+		refineBetweenGridPoints(s, s.nr_phase_deg, eval,
+			[](const PointMetrics& p) { return p.nr_ph; }, &sector_ok);
+	if (spec.require_nr_zero_outside || spec.require_dw)
+		refineBetweenGridPoints(s, negate(s.nr_zero_margin), eval,
+			[](const PointMetrics& p) { return -p.nr_zero; }, &sector_ok);
+	if (spec.require_small_gain)
+		refineBetweenGridPoints(s, s.small_gain, eval,
+			[](const PointMetrics& p) { return p.gain; }, &sector_ok);
+
+	s.open_loop_rhp_poles = deviceOpenLoopRhpPoles(elem);
 	s.pass_sector = sector_ok;
+	finalizeCertificateSweep(s, spec);
 	return s;
 }
 
@@ -334,15 +513,26 @@ CertificateSweep sweepReturnRatioCertificate(
 			stability.compute_transfer_function(converter_name, location, s.freq_Hz[static_cast<size_t>(k)]);
 		const Eigen::MatrixXcd IpH = Eigen::MatrixXcd::Identity(H.rows(), H.cols()) + H;
 		// Local-vs-system path: passivity-style metrics on I+H; gain/phase on H.
-		accumulateMatrixMetrics(s, static_cast<size_t>(k), IpH, spec, &sector_ok);
+		const PointMetrics p = computePointMetrics(IpH, spec);
+		storePoint(s, static_cast<size_t>(k), p);
+		updateWorst(s, p, &sector_ok);
 		// Overwrite gain/eigenphase with H-based quantities (more meaningful for return ratio).
-		s.small_gain[static_cast<size_t>(k)] = spectralNorm(H);
-		s.max_phase_deg[static_cast<size_t>(k)] = maxEigenPhaseDeg(H);
-		s.worst_small_gain = std::max(s.worst_small_gain, s.small_gain[static_cast<size_t>(k)]);
-		s.worst_phase_deg = std::max(s.worst_phase_deg, s.max_phase_deg[static_cast<size_t>(k)]);
+		if (p.finite) {
+			s.small_gain[static_cast<size_t>(k)] = spectralNorm(H);
+			s.max_phase_deg[static_cast<size_t>(k)] = maxEigenPhaseDeg(H);
+		}
 	}
-	finalizeCertificateSweep(s, spec);
+	// worst gain / phase of H only (updateWorst saw those of I+H)
+	s.worst_small_gain = 0.0;
+	s.worst_phase_deg = 0.0;
+	for (int k = 0; k < n; ++k) {
+		const double g = s.small_gain[static_cast<size_t>(k)];
+		const double ph = s.max_phase_deg[static_cast<size_t>(k)];
+		if (std::isfinite(g)) s.worst_small_gain = std::max(s.worst_small_gain, g);
+		if (std::isfinite(ph)) s.worst_phase_deg = std::max(s.worst_phase_deg, ph);
+	}
 	s.pass_sector = sector_ok;
+	finalizeCertificateSweep(s, spec);
 	return s;
 }
 
@@ -364,6 +554,8 @@ CertificateSweep sweepReturnRatioCertificate(
 void writeCertificateSweepCsv(const CertificateSweep& sweep, const std::string& path)
 {
 	std::ofstream f(path);
+	if (!f)
+		throw std::runtime_error("writeCertificateSweepCsv: cannot open " + path);
 	f << "freq_Hz,passivity_index,shifted_passivity,max_phase_deg,nr_phase_deg,"
 	  << "nr_zero_margin,small_gain,shortage_passivity,min_real_eig,dw_margin\n";
 	f << std::setprecision(12);
@@ -384,6 +576,8 @@ void writeOperatingRegionCsv(
 	const std::string& path)
 {
 	std::ofstream f(path);
+	if (!f)
+		throw std::runtime_error("writeOperatingRegionCsv: cannot open " + path);
 	f << "P,Q,certified,margin,phase_deg,note\n";
 	f << std::setprecision(12);
 	for (const auto& s : samples)

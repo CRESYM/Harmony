@@ -1,0 +1,20 @@
+{
+  "simulation": {
+    "title": "opf_ieee39",
+    "description": "JSON equivalent of example_OPF_ieee39: AC-only OPF on the IEEE 39-bus CSV case.",
+    "output_directory": "./files"
+  },
+  "buses": [],
+  "components": [],
+  "computations": [
+    {
+      "type": "opf",
+      "case_name": "ieee39",
+      "dc_case_name": "",
+      "vsc_control": false,
+      "write_txt": false,
+      "plot_result": true,
+      "print_info": false
+    }
+  ]
+}

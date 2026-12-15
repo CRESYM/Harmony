@@ -16,7 +16,7 @@ class Element; // Forward declaration of Element class
  * @brief Overhead line model with bundle geometry and frequency-dependent Y parameters.
  * @ingroup transmission
  */
-class Overhead_Line : public Element {
+class Overhead_Line : public Element, public LadderLine {
 private:
 	/**
 	 * @class Conductors
@@ -52,7 +52,7 @@ private:
 		 * @param Rdc DC resistance of the entire conductor (Ω/km).
 		 * @param dsag Sag offset (m).
 		 * @param dsb Subconductor spacing (m).
-		 * @param positions Optional absolute (x, y) positions per subconductor.
+		 * @param positions Absolute (x, y) bundle centers, one per bundle (organization "absolute" only).
 		 */
 		Conductors(std::string, std::vector<int>&, std::vector<double>&, double, double, double, double, std::tuple<std::vector<double>, std::vector<double>>); // Default constructor for organization
 
@@ -98,7 +98,7 @@ private:
 
 	// Earth parameters are defined as (mu_r, epsilon_r, resistivity)
 	std::tuple<double, double, double> earthParameters = std::make_tuple(1, 1, 1); // (μᵣ_earth, ϵᵣ_earth, ρ_earth) in units ([], [], [Ωm])
-	MatrixXd P;
+	Eigen::MatrixXd P;
 	DenseMatrix Y;
 	DenseMatrix Z;
 
@@ -116,20 +116,41 @@ public:
 	 * @param earth Earth parameters tuple (mu_r, epsilon_r, resistivity).
 	 * @param conductor Tuple (organization, counts, geometry, rc, Rdc, dsag, dsb).
 	 * @param groundwire Tuple (count, geometry [Rgdc, rg, dgsag, Δyg, Δxg], mu_g).
+	 * @param conductor_positions Bundle centers (x, y) in m before the sag correction, one per bundle;
+	 *        used only with organization "absolute" (required there).
 	 */
 	Overhead_Line(const std::string& symbol, const std::string& location, double length, std::tuple<double, double, double> earth,
 		std::tuple<std::string, std::vector<int>, std::vector<double>, double, double, double, double> conductor,
-		std::tuple<int, std::vector<double>, double> groundwire);
+		std::tuple<int, std::vector<double>, double> groundwire,
+		std::tuple<std::vector<double>, std::vector<double>> conductor_positions = { {}, {} });
 
 	~Overhead_Line() override = default;
 
 	// Function to compute Y parameters
-	virtual vector<vector<complex<double>>> compute_y_parameters(double omega_num) override;
+	virtual std::vector<std::vector<std::complex<double>>> compute_y_parameters(double omega_num) override;
+
+	// ---- Network state-space model: lumped T-section ladder (see Line_ladder.h) ----
+	bool portStateSpace(Eigen::MatrixXd& A, Eigen::MatrixXd& B,
+		Eigen::MatrixXd& C, Eigen::MatrixXd& D) const override;
+	bool usesPortStateSpace() const override { return true; }
+	bool hasDistributedModel() const override { return true; }
+	int getNumberOfPlantStates() const override { return portStateCount(); }
+	void writeMNAmatrix(SymEngine::DenseMatrix& m, std::unordered_map<Bus*, int>& idx, int loc,
+		std::map<Element*, std::vector<RCP<const Basic>>>& syms) override { stampPortStateSpace(m, idx, loc, syms); }
+	/// Shunt conductance per phase conductor [S/m] (default 1e-11; JSON "conductor": {"gc": ...}).
+	/// Replaces the value on the diagonal of the per-unit-length shunt admittance Y'.
+	void setShuntConductance(double gc);
+	/// Ideal transposition (JSON "transposed": true): equal self and equal mutual terms of Z' and of the potential
+	/// coefficients, the means of the untransposed line. Three phases only.
+	void setTransposed();
+	/// Per-unit-length R', L', G', C' at the fit frequency.
+	void perUnitLength(Eigen::MatrixXd& Rp, Eigen::MatrixXd& Lp, Eigen::MatrixXd& Gp, Eigen::MatrixXd& Cp) const;
+
 	void computePowerFlow(std::map<std::string, double>& branchData,
 		std::map<std::string, double>& globalParams) const override;
 
 private:
-	std::vector<std::vector<complex<double>>> compute_y_at_omega(double omega_rad);
+	std::vector<std::vector<std::complex<double>>> compute_y_at_omega(double omega_rad);
 };
 
 #endif // HARMONY_ELEMENTS_TRANSMISSIONLINE_OVERHEAD_LINE_H

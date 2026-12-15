@@ -31,8 +31,10 @@ build\Release\Harmony.exe --help
 |------|------|---------|
 | C++ example | `--cpp <name>` | Run a bundled demonstration program |
 | JSON case | `--json <file>` | Build a network from JSON and run configured computations |
+| Check only | `--validate <file>` | Validate a JSON file without building or running it (exit code 0 = valid) |
+| Plant states | `--state-names <file>` | Build the network and print the DQsym state names of the PV, WT3 and WT4 plants as JSON (`{"WT4": ["x0 stator current d", …]}`), for `x<k>` set-point events |
 | Discover | `--list-cpp`, `--list-json` | List available examples or JSON files |
-| Help | `--help`, `-h` | Print usage |
+| Help | `--help`, `-h` | Print usage (exit code 0; after an unknown or incomplete argument the usage is printed with exit code 1) |
 
 Common options:
 
@@ -42,6 +44,12 @@ Common options:
 | `--verbose`, `-v` | Extra console output |
 | `--json-path <dir>` | Replace default JSON search directories (repeatable) |
 | `--search-path <dir>` | Append a directory when resolving JSON filenames (repeatable) |
+| `--set NAME=VALUE` | Override root parameter `NAME` before validation (repeatable) |
+| `--set /json/pointer=VALUE` | Override any field, e.g. `/simulation/frequency_range/points=400` (repeatable) |
+| `--output-dir <dir>` | Write all result files to `<dir>` (overrides `simulation.output_directory`; lets parallel runs use separate folders). Also works with `--cpp` for the files written through the common output folder |
+| `--csv-precision <n>` | Significant digits in frequency-domain result CSVs (1–17, default 6); `simulation.csv_precision` in the case takes precedence. Also works with `--cpp` |
+| `--opf-solver <name>` | OPF solver of this run where the case names none: `gurobi`, `clarabel`, `scip`, `ipopt` or `auto` (JSON and `--cpp`); see [OPF solvers](07-analysis-workflows.md#opf-solvers) |
+| `--list-solvers` | Print the OPF solvers of this build and exit |
 
 ---
 
@@ -62,7 +70,7 @@ Example names in `--list-cpp` omit the `example_` prefix (e.g. `stability_check`
 ```bash
 ./build/Harmony --cpp stability_check
 ./build/Harmony --cpp mmc --no-plot
-./build/Harmony --cpp opf --verbose
+./build/Harmony --cpp opf_csv --verbose
 ```
 
 Examples that open plot windows respect `--no-plot` (useful on headless machines or in CI). The CLI opens a separate **Harmony Visualization** window and waits for it to close on JSON runs with plots. In **HarmonyUI**, charts appear in the **Plots** tab of the same window instead.
@@ -103,7 +111,8 @@ Override defaults for one run:
 Set defaults for all runs in the shell:
 
 ```bash
-export HARMONY_JSON_PATH=/path/to/my_cases:/path/to/other
+export HARMONY_JSON_PATH=/path/to/my_cases:/path/to/other     # Linux / macOS: ':' or ';'
+set HARMONY_JSON_PATH=D:\cases;D:\other                       # Windows: ';' only (':' belongs to the drive letter)
 ```
 
 Append a directory without replacing defaults:
@@ -114,6 +123,16 @@ Append a directory without replacing defaults:
 
 JSON format and component types: [Chapter 5](05-json-input.md) and [`../input-file-format.md`](../input-file-format.md).
 
+### Validate and override (for scripts)
+
+```bash
+./build/Harmony --validate my_case.json                       # exit 0 = valid, nothing is run
+./build/Harmony --json passives_rlc.json --set R_ohm=12 --no-plot
+./build/Harmony --json mmc.json --set /simulation/frequency_range/points=400 --no-plot
+```
+
+`--set NAME=VALUE` changes a root named parameter (numeric); a name that is neither a root parameter nor used in the case is an error. `--set /json/pointer=VALUE` changes any field (zero-based array indices; VALUE parsed as JSON). Overrides are applied in order before the strict validation, and also work with `--validate`. Result CSV files are written to `simulation.output_directory` (default `files/` under the working directory) or to `--output-dir <dir>`. Full scripting guide: [Chapter 13](13-scripting.md).
+
 ---
 
 ## 11.5 Example names (C++)
@@ -122,10 +141,10 @@ JSON format and component types: [Chapter 5](05-json-input.md) and [`../input-fi
 |----------|--------|
 | `stability_check` | Full AC–DC hybrid stability study |
 | `mmc` | MMC equilibrium, ABCD, Y-matrix |
-| `opf`, `opf_csv`, `opf_1`, `opf_csv_1`, `opf_pv`, `opf_wt` | Optimal power flow cases |
+| `opf_csv`, `opf_csv_1`, `opf_pv`, `opf_wt` | Optimal power flow cases |
 | `dqsym_rlc`, `dqsym_simple_mmc`, `dqsym_dsss2` | Dynamic phasor (DQsym) demos |
 | `cable`, `ohl` | Cable and overhead line Y sweeps |
-| `wt_type_3`, `wt_type_4`, `pv_plant` | RES models |
+| `wt3_plant`, `wt4_plant`, `pv_plant` | RES models |
 | `state_space`, `constructors`, `transformer` | Learning / component demos |
 
 Run `./build/Harmony --list-cpp` (or `build\Release\Harmony.exe --list-cpp` on Windows) for the full list registered in `src/ui/cli.cpp`.
@@ -141,8 +160,11 @@ When using `--json`, the `computations` array in the file runs after the network
 | `print_connections`, `network_summary` | Wiring and area summary |
 | `y_matrix` | Y-parameter frequency sweep to CSV |
 | `stability_assessment` | Impedance-based stability (needs converters in model) |
-| `opf`, `power_flow` | OPF; requires `"case_name"` (CSV prefix under `src/data/`); optional `"plot_result": true` |
+| `opf`, `power_flow` | OPF of the built network, or with `"case_name"` (CSV prefix under `src/data/`) of a CSV case; optional `"plot_result": true` |
 | `dqsym`, `time_domain` | DQsym time-domain run on the built network; optional `"plot": true`, `"snapshot_time"` |
+| `stability_scan` | Stability boundary scan over one variable (e.g. share of grid-following generation), §7.6 |
+
+Environment: `HARMONY_THREADS` sets the number of threads of the exact Nyquist count (default: all cores, at most 16; `1` runs it sequentially; the result is the same).
 
 Plot flags in JSON are ignored when you pass `--no-plot` on the CLI.
 
@@ -162,7 +184,7 @@ Example DQsym block:
 }
 ```
 
-`"snapshot_time"` linearizes each MMC at the nearest stored sample (frozen `x,u`, not Newton). With `"plot": true`, Harmony opens eigenvalue / participation / Bode-Nyquist tabs; with `--no-plot` it still writes transfer-function CSV. Optional `"frequency_range"` overrides the default 0.1 Hz–10 kHz sweep.
+`"snapshot_time"` linearizes each MMC and PV/WT plant at the nearest stored sample (frozen `x,u`, not Newton). With `"plot": true`, Harmony opens eigenvalue / participation / Bode-Nyquist tabs; with `--no-plot` it still writes transfer-function CSV. Optional `"frequency_range"` overrides the default 0.1 Hz–10 kHz sweep.
 
 ---
 

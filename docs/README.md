@@ -8,7 +8,10 @@ This folder holds all project documentation. Start from the role that matches wh
 |------|------------|
 | **New user** — install, build, first run | [User Manual](manual/README.md) → [Chapter 2](manual/02-getting-started.md) |
 | **Run studies** (GUI / CLI) | [Running Harmony](running-harmony.md) · [HarmonyUI](manual/12-harmony-ui.md) · [CLI](manual/11-command-line.md) |
-| **JSON cases** | [Manual Ch. 5](manual/05-json-input.md) · [JSON field reference](input-file-format.md) |
+| **JSON cases** | [Manual Ch. 5](manual/05-json-input.md) · [JSON field reference](input-file-format.md) · [JSON Schema](../schema/harmony-input.schema.json) |
+| **Scripting** (Python, MATLAB, Julia, …) | [Manual Ch. 13](manual/13-scripting.md) |
+| **Web GUI** (draw, run, plot) | [Manual Ch. 14](manual/14-web-gui.md) · [gui/README](../gui/README.md) |
+| **Planned work** (GUI, scripting, analysis features) | [Roadmap](roadmap-gui-scripting.md) |
 | **Workflows** (OPF, stability, certificates, …) | [Manual Ch. 7](manual/07-analysis-workflows.md) · [Ch. 8 Certificates](manual/08-certificates.md) |
 | **C++ API** | [Doxygen](doxygen/README.md) |
 | **Extend Harmony** | [Developer guide](developer-guide.md) |
@@ -25,7 +28,7 @@ README.md (repo)          short overview + link here
     │
 docs/README.md            ← you are here (index)
     │
-    ├── manual/           user guide (chapters 1–12)
+    ├── manual/           user guide (chapters 1–14)
     │     └── points to → installation, running, JSON reference
     │
     ├── installation.md   detailed install / build / test (screenshots)
@@ -65,6 +68,8 @@ docs/README.md            ← you are here (index)
 | [10](manual/10-troubleshooting.md) | Troubleshooting |
 | [11](manual/11-command-line.md) | Command-line interface |
 | [12](manual/12-harmony-ui.md) | HarmonyUI |
+| [13](manual/13-scripting.md) | Scripting from other languages |
+| [14](manual/14-web-gui.md) | Web GUI |
 
 Full TOC and quick-reference table: [manual/README.md](manual/README.md).
 
@@ -75,5 +80,4 @@ Full TOC and quick-reference table: [manual/README.md](manual/README.md).
 | Path | Content |
 |------|---------|
 | [`benchmarking/`](../benchmarking/) | MMC / external-tool comparison notes |
-| [`documentation-plan.md`](documentation-plan.md) | Short roadmap of remaining doc gaps |
 | [`install/res/HARMONY_figure.png`](../install/res/HARMONY_figure.png) | Overview figure used above |

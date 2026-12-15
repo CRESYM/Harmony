@@ -1,0 +1,200 @@
+{
+ "title": "Type-3 wind turbine (MHI Type3_Ave_Nov_2018): Harmony vs PSCAD (DLIA)",
+ "description": "Averaged type-3 (DFIG) turbine of the MHI PSCAD example, 60 Hz, one unit (2 MW, 2.5 MVA machine), scanned with DLIA at the 33 kV HV terminal of the unit transformer (21-22 Nov 2026): T1 at 11 m/s (2 MW, speed 1.2 pu) and T2 at 7.28 m/s (0.92 MW, speed 0.93 pu, sub-synchronous), and T1b, the grid-side converter alone (PSCAD part L, gsc_only). Harmony: the wt3_plant example; nothing fitted.",
+ "runs": {
+  "t1": {
+   "json": "harmony/t1.json",
+   "frequencies_from": "t1",
+   "dense_points": 300
+  },
+  "t2": {
+   "json": "harmony/t2.json",
+   "frequencies_from": "t2",
+   "dense_points": 300
+  },
+  "t1b": {
+   "json": "harmony/t1b.json",
+   "frequencies_from": "t1b",
+   "dense_points": 300
+  }
+ },
+ "references": {
+  "t1": {
+   "file": "data/t1_Y.csv",
+   "label": "PSCAD (DLIA, 10 $\\mu$s)"
+  },
+  "t2": {
+   "file": "data/t2_Y.csv",
+   "label": "PSCAD (DLIA, 10 $\\mu$s)"
+  },
+  "t1b": {
+   "file": "data/t1b_Y.csv",
+   "label": "PSCAD (DLIA, 10 $\\mu$s)"
+  }
+ },
+ "comparisons": [
+  {
+   "name": "t1",
+   "title": "T1: full turbine (11 m/s, 2 MW): Harmony vs PSCAD",
+   "model": {
+    "run": "t1",
+    "file": "WT3.csv",
+    "label": "Harmony",
+    "transform": "dlia"
+   },
+   "reference": {
+    "ref": "t1"
+   },
+   "names": [
+    "dd",
+    "dq",
+    "qd",
+    "qq"
+   ],
+   "symbol": "Y",
+   "plot": "overlay_t1",
+   "reference_style": "markers",
+   "phase": "unwrapped",
+   "frequency_range": [
+    0.5,
+    2000
+   ],
+   "bands": [
+    [
+     0.5,
+     3
+    ],
+    [
+     3,
+     20
+    ],
+    [
+     20,
+     100
+    ],
+    [
+     100,
+     700
+    ],
+    [
+     700,
+     2001
+    ]
+   ],
+   "acceptance": {
+    "mean": 0.05,
+    "max": 0.1
+   },
+   "reference_split": {
+    "max_Hz": 5,
+    "label": "PSCAD (DLIA, 10 $\\mu$s), 0.003 pu (5 Hz and below)",
+    "high_label": "PSCAD (DLIA, 10 $\\mu$s), 0.03 pu (0.01 pu at 45-100 Hz)",
+    "color": "#6a4fd8"
+   }
+  },
+  {
+   "name": "t2",
+   "title": "T2: full turbine (7.28 m/s, 0.92 MW, speed 0.93 pu): Harmony vs PSCAD",
+   "model": {
+    "run": "t2",
+    "file": "WT3.csv",
+    "label": "Harmony",
+    "transform": "dlia"
+   },
+   "reference": {
+    "ref": "t2"
+   },
+   "names": [
+    "dd",
+    "dq",
+    "qd",
+    "qq"
+   ],
+   "symbol": "Y",
+   "plot": "overlay_t2",
+   "reference_style": "markers",
+   "phase": "unwrapped",
+   "frequency_range": [
+    0.5,
+    2000
+   ],
+   "bands": [
+    [
+     0.5,
+     3
+    ],
+    [
+     3,
+     20
+    ],
+    [
+     20,
+     100
+    ],
+    [
+     100,
+     700
+    ],
+    [
+     700,
+     2001
+    ]
+   ],
+   "acceptance": {
+    "mean": 0.05,
+    "max": 0.1
+   },
+   "reference_split": {
+    "max_Hz": 5,
+    "label": "PSCAD (DLIA, 10 $\\mu$s), 0.003 pu (5 Hz and below)",
+    "high_label": "PSCAD (DLIA, 10 $\\mu$s), 0.03 pu (0.01 pu at 52-62 Hz; 48, 55, 58 Hz not settled)",
+    "color": "#6a4fd8"
+   }
+  },
+  {
+   "name": "t1b",
+   "title": "T1b: grid-side converter alone (PSCAD part L): Harmony vs PSCAD",
+   "model": {
+    "run": "t1b",
+    "file": "WT3.csv",
+    "label": "Harmony",
+    "transform": "dlia"
+   },
+   "reference": {
+    "ref": "t1b"
+   },
+   "names": [
+    "dd",
+    "dq",
+    "qd",
+    "qq"
+   ],
+   "symbol": "Y",
+   "plot": "overlay_t1b",
+   "reference_style": "markers",
+   "phase": "unwrapped",
+   "frequency_range": [
+    50,
+    2000
+   ],
+   "bands": [
+    [
+     50,
+     100
+    ],
+    [
+     100,
+     700
+    ],
+    [
+     700,
+     2001
+    ]
+   ],
+   "acceptance": {
+    "mean": 0.05,
+    "max": 0.1
+   }
+  }
+ ]
+}

@@ -1,0 +1,559 @@
+{
+  "simulation": {
+    "title": "opf_single_area",
+    "description": "Single-area AC/DC OPF: five AC buses with generators and loads, a three-terminal DC grid with MMCs (JSON equivalent of example_OPF_single_area).",
+    "output_directory": "./files",
+    "nominal_power": 2500.0,
+    "nominal_voltage": 345.0,
+    "dc_nominal_voltage": 800.0,
+    "omega": 314.1592653589793
+  },
+  "buses": [
+    {
+      "id": "ACBUS01",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS02",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS03",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS04",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS05",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "DCBUS01",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    },
+    {
+      "id": "DCBUS02",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    },
+    {
+      "id": "DCBUS03",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "LOAD01",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1000000000000.0,
+        0.0,
+        0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS01",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "LOAD02",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        396.75,
+        0.0,
+        0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS02",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "LOAD03",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        297.5625,
+        0.0,
+        0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS03",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "LOAD04",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        297.5625,
+        0.0,
+        0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS04",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "LOAD05",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        132.25,
+        0.0,
+        0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS05",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "GEN01",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 365700.0,
+      "values": [
+        0.02,
+        0.3,
+        0.05
+      ],
+      "opf_info": {
+        "Pmax": 8000,
+        "Pmin": 0,
+        "Qmax": 10000.0,
+        "Qmin": -10000.0,
+        "c2": 0.11,
+        "c1": 5.0,
+        "c0": 150,
+        "Ref": 1,
+        "Vg": 365.7
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS01",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "GEN02",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 345000.0,
+      "values": [
+        0.02,
+        0.3,
+        0.05
+      ],
+      "opf_info": {
+        "Pmax": 8000.0,
+        "Pmin": 500.0,
+        "Qmax": 4000.0,
+        "Qmin": -4000.0,
+        "c2": 0.085,
+        "c1": 1.2,
+        "c0": 600
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS02",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "br1_ac",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        0.9522,
+        2.8566
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "br2_ac",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        3.8088,
+        11.4264
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS03",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "br3_ac",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        2.8566,
+        8.5698
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS03",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "br4_ac",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        2.8566,
+        8.5698
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS04",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "br5_ac",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        1.9044,
+        5.7132
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS05",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "br6_ac",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        0.4761,
+        1.4283
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS03",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS04",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "br7_ac",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        3.8088,
+        11.4264
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS04",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS05",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "br1_dc",
+      "location": "DC1",
+      "type": "impedance",
+      "pins": 2,
+      "values": [
+        5.2
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "DCBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "br2_dc",
+      "location": "DC1",
+      "type": "impedance",
+      "pins": 2,
+      "values": [
+        7.3
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "DCBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS03",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "br3_dc",
+      "location": "DC1",
+      "type": "impedance",
+      "pins": 2,
+      "values": [
+        5.2
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "DCBUS02",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS03",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "MMC1",
+      "location": "AC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.159265358979,
+        "P_nom": -1200000000.0,
+        "Q_nom": -600000000.0,
+        "theta_nom": 0.0,
+        "V_ac": 281691.3786616803,
+        "P_dc": -1200000000.0,
+        "V_dc": 800000.0,
+        "L_arm": 0.05,
+        "R_arm": 1.07,
+        "C_arm": 0.01,
+        "N_sm": 400,
+        "L_reactor": 0.0005,
+        "R_reactor": 0.0001,
+        "t_delay": 0.0
+      },
+      "controllers": {
+        "pll": { "kp": 0.001103374, "ki": 0.00073, "ref": 0 },
+        "active_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": -1200000000.0 },
+        "reactive_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": -600000000.0 },
+        "energy": { "kp": 120, "ki": 400, "ref": 0 },
+        "zcc": { "kp": 19.93, "ki": 4500, "ref": 4000.0 },
+        "occ": { "kp": 117.93, "ki": 85000.0, "ref": [16000.0, 0] },
+        "ccc": { "kp": 19.93, "ki": 4500, "ref": [0, 0] }
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS01",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "MMC2",
+      "location": "AC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.159265358979,
+        "P_nom": 0.0,
+        "Q_nom": 0.0,
+        "theta_nom": 0.0,
+        "V_ac": 281691.3786616803,
+        "P_dc": 0.0,
+        "V_dc": 800000.0,
+        "L_arm": 0.05,
+        "R_arm": 1.07,
+        "C_arm": 0.01,
+        "N_sm": 400,
+        "L_reactor": 0.0005,
+        "R_reactor": 0.0001,
+        "t_delay": 0.0
+      },
+      "controllers": {
+        "pll": { "kp": 0.001103374, "ki": 0.00073, "ref": 0 },
+        "dc_voltage": { "kp": 0.2, "ki": 8, "ref": 800000.0 },
+        "reactive_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": 0.0 },
+        "energy": { "kp": 120, "ki": 400, "ref": 0 },
+        "zcc": { "kp": 19.93, "ki": 4500, "ref": 0.0 },
+        "occ": { "kp": 117.93, "ki": 85000.0, "ref": [0.0, 0] },
+        "ccc": { "kp": 19.93, "ki": 4500, "ref": [0, 0] }
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS03",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "MMC3",
+      "location": "AC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.159265358979,
+        "P_nom": 800000000.0,
+        "Q_nom": 100000000.0,
+        "theta_nom": 0.0,
+        "V_ac": 281691.3786616803,
+        "P_dc": 800000000.0,
+        "V_dc": 800000.0,
+        "L_arm": 0.05,
+        "R_arm": 1.07,
+        "C_arm": 0.01,
+        "N_sm": 400,
+        "L_reactor": 0.0005,
+        "R_reactor": 0.0001,
+        "t_delay": 0.0
+      },
+      "controllers": {
+        "pll": { "kp": 0.001103374, "ki": 0.00073, "ref": 0 },
+        "active_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": 800000000.0 },
+        "reactive_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": 100000000.0 },
+        "energy": { "kp": 120, "ki": 400, "ref": 0 },
+        "zcc": { "kp": 19.93, "ki": 4500, "ref": 10666.7 },
+        "occ": { "kp": 117.93, "ki": 85000.0, "ref": [1435.36, 0] },
+        "ccc": { "kp": 19.93, "ki": 4500, "ref": [0, 0] }
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS05",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS03",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "opf",
+      "vsc_control": true,
+      "write_txt": false,
+      "plot_result": true,
+      "print_info": true
+    },
+    {
+      "type": "stability_assessment",
+      "converter_id": "MMC1",
+      "location": "device",
+      "frequency_range": {
+        "start": 1,
+        "end": 1000,
+        "points": 200
+      },
+      "plot": true,
+      "plot_type": "bode"
+    },
+    {
+      "type": "stability_assessment",
+      "location": "system",
+      "plot_type": "nyquist",
+      "frequency_range": {
+        "start": 1,
+        "end": 1000,
+        "points": 200
+      },
+      "plot": true
+    }
+  ]
+}

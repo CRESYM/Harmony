@@ -8,6 +8,10 @@
 #include "network/Bus.h"
 #include "core/Include_components.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_transformer() {
 	std::vector<double> transformer_values = { 4.3218, 0.0, 0.7938, 0.084225, 2.0, 0.0 };
 

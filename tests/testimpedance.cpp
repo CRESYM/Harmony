@@ -1,6 +1,10 @@
 #include <gtest/gtest.h>
 #include "Elements/Impedance/Impedance.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 class TestImpedance : public testing::Test {};
 
 // Test cases for Impedance constructor
@@ -61,3 +65,27 @@ TEST_F(TestImpedance, TestYMatrix) {
     testing::internal::GetCapturedStderr();
 }
 
+// A numeric R + jX is R + L (X > 0) or R + C (X < 0) in the frequency domain, equal to 1/(R + jX) at
+// the network frequency and the same as the DQsym port model.
+TEST_F(TestImpedance, ComplexIsRLorRCEqualAtTheNetworkFrequency) {
+    const std::complex<double> zL(2.0, 30.0), zC(5.0, -80.0);
+    Impedance a("a", "AC1", 1, zL), c("c", "AC1", 1, zC);
+    auto y00 = [](Impedance& z, double f) { return vectorToMatrix(z.compute_y_parameters(f))(0, 0); };
+    EXPECT_NEAR(std::abs(y00(a, 50.0) - 1.0 / zL), 0.0, 1e-12);
+    EXPECT_NEAR(std::abs(y00(c, 50.0) - 1.0 / zC), 0.0, 1e-12);
+    const double w0 = 2.0 * M_PI * 50.0, f = 437.0, w = 2.0 * M_PI * f;
+    const std::complex<double> jw(0.0, w);
+    EXPECT_NEAR(std::abs(y00(a, f) - 1.0 / (zL.real() + jw * (zL.imag() / w0))), 0.0, 1e-12);
+    EXPECT_NEAR(std::abs(y00(c, f) - 1.0 / (zC.real() + 1.0 / (jw * (-1.0 / (w0 * zC.imag()))))), 0.0, 1e-12);
+    // 60 Hz network: L = X/(2 pi 60), equal to 1/(R + jX) at 60 Hz
+    a.setNominalFrequency(60.0);
+    EXPECT_NEAR(std::abs(y00(a, 60.0) - 1.0 / zL), 0.0, 1e-12);
+    EXPECT_GT(std::abs(y00(a, 50.0) - 1.0 / zL), 1e-4);
+    // the port model has the same Y(s)
+    Eigen::MatrixXd A, B, C, D;
+    ASSERT_TRUE(a.portStateSpace(A, B, C, D));
+    const Eigen::MatrixXcd Yp = C.cast<std::complex<double>>()
+        * (jw * Eigen::MatrixXcd::Identity(A.rows(), A.cols()) - A.cast<std::complex<double>>()).inverse()
+        * B.cast<std::complex<double>>() + D.cast<std::complex<double>>();
+    EXPECT_NEAR(std::abs(Yp(0, 0) - y00(a, f)), 0.0, 1e-12);
+}

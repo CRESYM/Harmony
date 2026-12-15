@@ -1,0 +1,20 @@
+{
+  "simulation": {
+    "title": "opf_csv_1",
+    "description": "JSON equivalent of example_OPF_csv_1: CSV cases ac9ac14 (AC) and mtdc3slack_a (DC), VSC control on.",
+    "output_directory": "./files"
+  },
+  "buses": [],
+  "components": [],
+  "computations": [
+    {
+      "type": "opf",
+      "case_name": "ac9ac14",
+      "dc_case_name": "mtdc3slack_a",
+      "vsc_control": true,
+      "write_txt": false,
+      "plot_result": true,
+      "print_info": false
+    }
+  ]
+}

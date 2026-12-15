@@ -62,7 +62,7 @@ It verifies that Doxygen + Graphviz succeed and uploads the HTML folder as artif
 Keep your existing Pages repository unchanged. When you want to refresh the online API reference:
 
 1. **Get fresh HTML** — either:
-   - Download **`harmony-api-docs`** from a green [Build API docs](https://github.com/CRESYM/Harmony/actions/workflows/docs.yml) run, or
+   - Download **`harmony-api-docs`** from a green [Build API docs](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/docs.yml) run, or
    - Build locally (`build/docs/html/` as above).
 2. **Copy into the Pages repo** — replace the API section (or the whole site tree) with the contents of `html/` (include hidden `.nojekyll` if your host requires it).
 3. **Commit and push** the Pages repository as you do today.

@@ -1,0 +1,90 @@
+{
+  "title": "Type-3 wind turbine (MHI Type3_Ave_Nov_2018): Harmony vs PSCAD (DLIA)",
+  "comparisons": {
+    "t1": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.009205655583366078,
+      "max_rel_error": 0.03720790276593432,
+      "max_error_frequency_Hz": 500.0,
+      "median_rel_error": 0.0068151736608928135,
+      "band_mean_rel_error": {
+        "0.5-3 Hz": 0.00037175208755444686,
+        "3-20 Hz": 0.0024080503848517,
+        "20-100 Hz": 0.006926198447191115,
+        "100-700 Hz": 0.015648084457802084,
+        "700-2001 Hz": 0.01553126757632417
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_t1.svg",
+        "results/overlay_t1.pdf"
+      ]
+    },
+    "t2": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.015757081779702514,
+      "max_rel_error": 0.09507719457503078,
+      "max_error_frequency_Hz": 55.0,
+      "median_rel_error": 0.006098538680669411,
+      "band_mean_rel_error": {
+        "0.5-3 Hz": 0.0009689642596775761,
+        "3-20 Hz": 0.002743105819574167,
+        "20-100 Hz": 0.029503296765972707,
+        "100-700 Hz": 0.012796996922692918,
+        "700-2001 Hz": 0.015410293332477733
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_t2.svg",
+        "results/overlay_t2.pdf"
+      ]
+    },
+    "t1b": {
+      "points": 18,
+      "f_min_Hz": 50.0,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.03272563705202958,
+      "max_rel_error": 0.08797956162146979,
+      "max_error_frequency_Hz": 50.0,
+      "median_rel_error": 0.02579260833033553,
+      "band_mean_rel_error": {
+        "50-100 Hz": 0.08204307827102858,
+        "100-700 Hz": 0.033044762709232,
+        "700-2001 Hz": 0.007109539470922799
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_t1b.svg",
+        "results/overlay_t1b.pdf"
+      ]
+    }
+  },
+  "harmony_seconds": {
+    "t1": 2.008,
+    "t2": 2.541,
+    "t1b": 0.393
+  },
+  "wall_seconds": 49.08
+}

@@ -1,0 +1,269 @@
+{
+  "simulation": {
+    "title": "dqsym_p2p_hvdc",
+    "description": "Point-to-point MMC-HVDC link in DQsym: 800 MW, +-320 kV, 100 km cable, ratings of the DQsym Simulink P2P example (333 kV, 0.15 p.u. arms, 36 x 1.758 mF). MMC1 controls P/Q, MMC2 the DC voltage and Q; both follow a PLL. Steady-state start at the operating point; at 1 s the power reference of MMC1 ramps from 800 to 400 MW in 0.2 s.",
+    "output_directory": "./files",
+    "omega": 314.1592653589793
+  },
+  "buses": [
+    {
+      "id": "gnd",
+      "location": "GND",
+      "pins": 1
+    },
+    {
+      "id": "AC1G",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "AC1C",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "AC2G",
+      "location": "AC2",
+      "pins": 3
+    },
+    {
+      "id": "AC2C",
+      "location": "AC2",
+      "pins": 3
+    },
+    {
+      "id": "DC1",
+      "location": "DC1",
+      "pins": 2
+    },
+    {
+      "id": "DC2",
+      "location": "DC1",
+      "pins": 2
+    }
+  ],
+  "components": [
+    {
+      "id": "G1",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 271893.3614489328,
+      "values": [
+        0.01
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "AC1G",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Z1",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        1.1,
+        18.8
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "AC1G",
+          "terminal": 1
+        },
+        {
+          "bus_id": "AC1C",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "MMC1",
+      "location": "AC1_DC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.1592653589793,
+        "P_nom": 800000000.0,
+        "Q_nom": 0.0,
+        "theta_nom": 0.0,
+        "V_ac": 271893.3614489328,
+        "P_dc": 800000000.0,
+        "V_dc": 640000.0,
+        "L_arm": 0.052945597453551554,
+        "R_arm": 0.16633350000000005,
+        "C_arm": 0.001758,
+        "N_sm": 36,
+        "L_reactor": 0.0,
+        "R_reactor": 0.0,
+        "t_delay": 0.0
+      },
+      "controllers": {
+        "pll": { "kp": 0.001143133924924374, "ki": 0.0007563054460181162, "ref": 0 },
+        "active_power": { "kp": 4.086569474112742e-07, "ki": 2.4519416844676452e-05, "ref": 800000000.0 },
+        "reactive_power": { "kp": 4.086569474112742e-07, "ki": 2.4519416844676452e-05, "ref": 0.0 },
+        "energy": { "kp": 120, "ki": 400, "ref": 0 },
+        "zcc": { "kp": 20, "ki": 4500, "ref": 416.6666666666667 },
+        "occ": { "kp": 66.53340000000001, "ki": 665.3340000000002, "ref": [1961.5533475741163, 0.0] },
+        "ccc": { "kp": 20, "ki": 4500, "ref": [0, 0] }
+      },
+      "connected_buses": [
+        {
+          "bus_id": "AC1C",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DC1",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Cable",
+      "location": "DC1",
+      "type": "transmission_line",
+      "pins": 2,
+      "values": [
+        5e-06,
+        1.5e-07,
+        0.0,
+        2e-10,
+        100000.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "DC1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DC2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "MMC2",
+      "location": "AC2_DC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.1592653589793,
+        "P_nom": -800000000.0,
+        "Q_nom": 0.0,
+        "theta_nom": 0.0,
+        "V_ac": 271893.3614489328,
+        "P_dc": -800000000.0,
+        "V_dc": 640000.0,
+        "L_arm": 0.052945597453551554,
+        "R_arm": 0.16633350000000005,
+        "C_arm": 0.001758,
+        "N_sm": 36,
+        "L_reactor": 0.0,
+        "R_reactor": 0.0,
+        "t_delay": 0.0
+      },
+      "controllers": {
+        "pll": { "kp": 0.001143133924924374, "ki": 0.0007563054460181162, "ref": 0 },
+        "dc_voltage": { "kp": 0.03, "ki": 0.1, "ref": 640000.0 },
+        "reactive_power": { "kp": 4.086569474112742e-07, "ki": 2.4519416844676452e-05, "ref": 0.0 },
+        "energy": { "kp": 120, "ki": 400, "ref": 0 },
+        "zcc": { "kp": 20, "ki": 4500, "ref": -416.6666666666667 },
+        "occ": { "kp": 66.53340000000001, "ki": 665.3340000000002, "ref": [-1961.5533475741163, 0.0] },
+        "ccc": { "kp": 20, "ki": 4500, "ref": [0, 0] }
+      },
+      "connected_buses": [
+        {
+          "bus_id": "AC2C",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DC2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Z2",
+      "location": "AC2",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        1.1,
+        18.8
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "AC2G",
+          "terminal": 1
+        },
+        {
+          "bus_id": "AC2C",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "G2",
+      "location": "AC2",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 271893.3614489328,
+      "values": [
+        0.01
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "AC2G",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "dqsym",
+      "dt": 2e-05,
+      "t_start": 0.0,
+      "t_end": 2.0,
+      "frequency": 50.0,
+      "n_keep": 5,
+      "switch_count": 0,
+      "switch_on_resistance": [],
+      "switch_off_resistance": [],
+      "switch_types": [],
+      "output_bus_ids": [
+        "AC1C",
+        "AC2C",
+        "DC1",
+        "DC2"
+      ],
+      "csv_file": "dqsym_p2p.csv",
+      "plot": true,
+      "initial_state": "steady_state",
+      "setpoint_events": [
+        {
+          "component": "MMC1",
+          "quantity": "P",
+          "time": 1.0,
+          "value": 400000000.0,
+          "ramp": 0.2
+        }
+      ]
+    }
+  ]
+}

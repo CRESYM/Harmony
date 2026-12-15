@@ -32,8 +32,9 @@ struct DeviceGateResult {
 /**
  * @brief Evaluate passivity / phase / geometric certificates on device Y(jω).
  *
- * ALLOW only if all enabled checks in @p spec pass. Intended as a local
- * plug-and-play gate before interconnecting into an unknown network.
+ * ALLOW only if all enabled checks in @p spec pass on the load-convention Y, the device has no
+ * open-loop RHP poles and Y is finite at every point. Holds only on [f_min_Hz, f_max_Hz].
+ * Intended as a local plug-and-play gate before interconnecting into an unknown network.
  */
 DeviceGateResult evaluateDeviceGate(
 	Element& elem,

@@ -4,6 +4,16 @@
 #include "network/Bus.h"
 #include "core/Include_components.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
+// isApprox is a relative test: against an all-zero matrix it only passes for exact zeros, and a rounding
+// residue of 1e-17 (seen on macOS) failed it. Compare by the norm of the difference instead.
+static bool closeTo(const Eigen::MatrixXd& a, const Eigen::MatrixXd& e, double tol = 1e-9) {
+	return a.rows() == e.rows() && a.cols() == e.cols() && (a - e).norm() <= tol * std::max(1.0, e.norm());
+}
+
 class TestABCDmatrices : public testing::Test {};
 
 // Test network with a single-phase AC source, resistor, and capacitor
@@ -50,10 +60,10 @@ TEST_F(TestABCDmatrices, TestSimpleSinglePhase) {
 	Eigen::MatrixXd D = model.getD(), Dexpected = MatrixXd(1, 1);
 	Dexpected <<  1.0;
 
-	EXPECT_TRUE(A.isApprox(Aexpected, 1e-9));
-	EXPECT_TRUE(B.isApprox(Bexpected, 1e-9));
-	EXPECT_TRUE(C.isApprox(Cexpected, 1e-9));
-	EXPECT_TRUE(D.isApprox(Dexpected, 1e-9));
+	EXPECT_TRUE(closeTo(A, Aexpected));
+	EXPECT_TRUE(closeTo(B, Bexpected));
+	EXPECT_TRUE(closeTo(C, Cexpected));
+	EXPECT_TRUE(closeTo(D, Dexpected));
 
 	delete myNetwork;
 }
@@ -103,10 +113,10 @@ TEST_F(TestABCDmatrices, TestSimpleThreePhase) {
 	Eigen::MatrixXd D = model.getD(), Dexpected = MatrixXd(3, 3);
 	Dexpected << 1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0;
 
-	EXPECT_TRUE(A.isApprox(Aexpected, 1e-9));
-	EXPECT_TRUE(B.isApprox(Bexpected, 1e-9));
-	EXPECT_TRUE(C.isApprox(Cexpected, 1e-9));
-	EXPECT_TRUE(D.isApprox(Dexpected, 1e-9));
+	EXPECT_TRUE(closeTo(A, Aexpected));
+	EXPECT_TRUE(closeTo(B, Bexpected));
+	EXPECT_TRUE(closeTo(C, Cexpected));
+	EXPECT_TRUE(closeTo(D, Dexpected));
 
 	delete myNetwork;
 }
@@ -154,10 +164,10 @@ TEST_F(TestABCDmatrices, TestThreePhaseInductor) {
 	Eigen::MatrixXd D = model.getD(), Dexpected = MatrixXd(3, 3);
 	Dexpected << 1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0;
 
-	EXPECT_TRUE(A.isApprox(Aexpected, 1e-9));
-	EXPECT_TRUE(B.isApprox(Bexpected, 1e-9));
-	EXPECT_TRUE(C.isApprox(Cexpected, 1e-9));
-	EXPECT_TRUE(D.isApprox(Dexpected, 1e-9));
+	EXPECT_TRUE(closeTo(A, Aexpected));
+	EXPECT_TRUE(closeTo(B, Bexpected));
+	EXPECT_TRUE(closeTo(C, Cexpected));
+	EXPECT_TRUE(closeTo(D, Dexpected));
 
 	// Cleanup
 	delete myNetwork;
@@ -214,22 +224,22 @@ TEST_F(TestABCDmatrices, TestThreePhaseSwitch) {
 	Eigen::MatrixXd D = model.getD(), Dexpected = MatrixXd(3, 3);
 	Dexpected << 1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0;
 
-	EXPECT_TRUE(A.isApprox(Aexpected, 1e-9));
-	EXPECT_TRUE(B.isApprox(Bexpected, 1e-9));
-	EXPECT_TRUE(C.isApprox(Cexpected, 1e-9));
-	EXPECT_TRUE(D.isApprox(Dexpected, 1e-9));
+	EXPECT_TRUE(closeTo(A, Aexpected));
+	EXPECT_TRUE(closeTo(B, Bexpected));
+	EXPECT_TRUE(closeTo(C, Cexpected));
+	EXPECT_TRUE(closeTo(D, Dexpected));
 
 	// Test for another bus
 	model.formState(myNetwork, { bus2 });
 
 	A = model.getA(); // Recompute A matrix
-	EXPECT_TRUE(A.isApprox(Aexpected, 1e-9));
+	EXPECT_TRUE(closeTo(A, Aexpected));
 	B = model.getB(); // Recompute B matrix
-	EXPECT_TRUE(B.isApprox(Bexpected, 1e-9));
+	EXPECT_TRUE(closeTo(B, Bexpected));
 	C = model.getC(); // Recompute C matrix
-	EXPECT_TRUE(C.isApprox(Dexpected, 1e-9));
+	EXPECT_TRUE(closeTo(C, Dexpected));
 	D = model.getD(); // Recompute D matrix
-	EXPECT_TRUE(D.isApprox(Cexpected, 1e-9));
+	EXPECT_TRUE(closeTo(D, Cexpected));
 
 
 	// Open switch and recompute
@@ -237,13 +247,13 @@ TEST_F(TestABCDmatrices, TestThreePhaseSwitch) {
 	model.formState(myNetwork, { bus2 });
 
 	A = model.getA(); // Recompute A matrix
-	EXPECT_TRUE(A.isApprox(Cexpected, 1e-9));
+	EXPECT_TRUE(closeTo(A, Cexpected));
 	B = model.getB(); // Recompute B matrix
-	EXPECT_TRUE(B.isApprox(Cexpected, 1e-9));
+	EXPECT_TRUE(closeTo(B, Cexpected));
 	C = model.getC(); // Recompute C matrix
-	EXPECT_TRUE(C.isApprox(Cexpected, 1e-9));
+	EXPECT_TRUE(closeTo(C, Cexpected));
 	D = model.getD(); // Recompute D matrix
-	EXPECT_TRUE(D.isApprox(Dexpected, 1e-9));
+	EXPECT_TRUE(closeTo(D, Dexpected));
 
 
 	delete myNetwork;

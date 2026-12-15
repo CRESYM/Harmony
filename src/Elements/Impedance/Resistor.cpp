@@ -3,10 +3,15 @@
  * @brief Implementation of Resistor element for nodal admittance (MNA) stamping.
  */
 #include "Resistor.h"
+#include "network/Bus.h"
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 
 Resistor::Resistor(const std::string& symbol, const std::string& location, int pins, const std::vector<double>& R)
-    : Element(symbol, location, pins, pins)
+    : Impedance_base(symbol, location, pins, pins)
 {
     if (pins <= 0) {
         throw std::invalid_argument("Invalid number of pins. Must be greater than 0.");
@@ -80,6 +85,13 @@ void Resistor::writeMNAmatrix(SymEngine::DenseMatrix& matrix, std::unordered_map
             matrix.set(n2+i, n2+i, addSym(matrix.get(n2+i, n2+i), inv(real_double(R_values[i]))));
         }
     }
+}
+
+bool Resistor::isShuntToGround() const {
+    int ends = 0;
+    for (const auto& [bus, terminal] : connections)
+        if (bus && !bus->isGround()) ++ends;
+    return ends == 1;
 }
 
 void Resistor::printElementValues() {

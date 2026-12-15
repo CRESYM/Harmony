@@ -1,0 +1,275 @@
+{
+  "title": "PV plant $Y_{dq}$: Harmony vs PSCAD",
+  "description": "Averaged PV plant (1.0096 MW, 315 V, 800 V DC) in PSCAD (native array, diode ideality 1.4, + 14-state Fortran plant), multi-tone scan at 120 integer frequencies 1-1000 Hz, five operating points: V1 500 W/m$^2$, V2 200 W/m$^2$, V3 1000 W/m$^2$ and 50 $^\\circ$C, V4/V5 reactive power $\\pm$0.3 pu. Harmony evaluates its PV plant at the same frequencies with the same array (diode_ideality 1.4). Both in the MMC frame ($v_q=-V\\sin\\theta$), generator current.",
+  "runs": {
+    "v1": {
+      "json": "harmony/v1.json",
+      "frequencies_from": "v1",
+      "dense_points": 600
+    },
+    "v2": {
+      "json": "harmony/v2.json",
+      "frequencies_from": "v2",
+      "dense_points": 600
+    },
+    "v3": {
+      "json": "harmony/v3.json",
+      "frequencies_from": "v3",
+      "dense_points": 600
+    },
+    "v4": {
+      "json": "harmony/v4.json",
+      "frequencies_from": "v4",
+      "dense_points": 600
+    },
+    "v5": {
+      "json": "harmony/v5.json",
+      "frequencies_from": "v5",
+      "dense_points": 600
+    }
+  },
+  "references": {
+    "v1": {
+      "file": "data/v1/pscad_Y.csv",
+      "label": "PSCAD"
+    },
+    "v2": {
+      "file": "data/v2/pscad_Y.csv",
+      "label": "PSCAD"
+    },
+    "v3": {
+      "file": "data/v3/pscad_Y.csv",
+      "label": "PSCAD"
+    },
+    "v4": {
+      "file": "data/v4/pscad_Y.csv",
+      "label": "PSCAD"
+    },
+    "v5": {
+      "file": "data/v5/pscad_Y.csv",
+      "label": "PSCAD"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "pv_ydq_v1",
+      "title": "PV plant $Y_{dq}$, G 500 W/m$^2$, 25 $^\\circ$C, P 0.5 pu, Q 0: Harmony vs PSCAD",
+      "model": {
+        "run": "v1",
+        "file": "PV1.csv",
+        "label": "Harmony"
+      },
+      "reference": {
+        "ref": "v1"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_Y_v1",
+      "bands": [
+        [
+          1,
+          10
+        ],
+        [
+          10,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          1001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.005,
+        "max": 0.01
+      },
+      "reference_style": "markers",
+      "phase": "unwrapped"
+    },
+    {
+      "name": "pv_ydq_v2",
+      "title": "PV plant $Y_{dq}$, G 200 W/m$^2$, 25 $^\\circ$C, P 0.2 pu, Q 0: Harmony vs PSCAD",
+      "model": {
+        "run": "v2",
+        "file": "PV1.csv",
+        "label": "Harmony"
+      },
+      "reference": {
+        "ref": "v2"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_Y_v2",
+      "bands": [
+        [
+          1,
+          10
+        ],
+        [
+          10,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          1001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.005,
+        "max": 0.01
+      },
+      "reference_style": "markers",
+      "phase": "unwrapped"
+    },
+    {
+      "name": "pv_ydq_v3",
+      "title": "PV plant $Y_{dq}$, G 1000 W/m$^2$, 50 $^\\circ$C, P 0.85 pu, Q 0: Harmony vs PSCAD",
+      "model": {
+        "run": "v3",
+        "file": "PV1.csv",
+        "label": "Harmony"
+      },
+      "reference": {
+        "ref": "v3"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_Y_v3",
+      "bands": [
+        [
+          1,
+          10
+        ],
+        [
+          10,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          1001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.005,
+        "max": 0.01
+      },
+      "reference_style": "markers",
+      "phase": "unwrapped"
+    },
+    {
+      "name": "pv_ydq_v4",
+      "title": "PV plant $Y_{dq}$, G 1000 W/m$^2$, 25 $^\\circ$C, P 1 pu, Q +0.3 pu (capacitive): Harmony vs PSCAD",
+      "model": {
+        "run": "v4",
+        "file": "PV1.csv",
+        "label": "Harmony"
+      },
+      "reference": {
+        "ref": "v4"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_Y_v4",
+      "bands": [
+        [
+          1,
+          10
+        ],
+        [
+          10,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          1001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.005,
+        "max": 0.01
+      },
+      "reference_style": "markers",
+      "phase": "unwrapped"
+    },
+    {
+      "name": "pv_ydq_v5",
+      "title": "PV plant $Y_{dq}$, G 1000 W/m$^2$, 25 $^\\circ$C, P 1 pu, Q -0.3 pu (inductive): Harmony vs PSCAD",
+      "model": {
+        "run": "v5",
+        "file": "PV1.csv",
+        "label": "Harmony"
+      },
+      "reference": {
+        "ref": "v5"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_Y_v5",
+      "bands": [
+        [
+          1,
+          10
+        ],
+        [
+          10,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          1001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.005,
+        "max": 0.01
+      },
+      "reference_style": "markers",
+      "phase": "unwrapped"
+    }
+  ]
+}

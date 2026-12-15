@@ -1,0 +1,176 @@
+{
+  "simulation": {
+    "title": "pscad_wt4_w1b",
+    "description": "W1b: grid-side converter alone on an ideal 1.45 kV DC source (DC capacitor 1000 F, DC loop off: id fixed), Q loop, AC-voltage loop off. Voltage angle -0.01631 deg in the DLIA frame (plant theta).",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 0.5,
+      "end": 2000,
+      "points": 300
+    }
+  },
+  "buses": [
+    {
+      "id": "bus1",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "WT4",
+      "location": "AC1",
+      "type": "wt4_plant",
+      "plant": {
+        "Pref": 2007400.0,
+        "Qref": 0.0,
+        "Vll_rms": 692.569,
+        "f_Hz": 60,
+        "theta": -0.000284719,
+        "Vdc": 1450.0,
+        "Rf": 0.001,
+        "Lf": 0.000335,
+        "Rs": 0.000404685,
+        "Ls": 0.000694592,
+        "psi": 2.98884,
+        "pole_pairs": 150,
+        "omega_m": 1.25664,
+        "Cdc": 1000.0,
+        "k_ff": 1,
+        "radius": 50,
+        "rho": 1.225,
+        "v_wind": 11,
+        "v_cutin": 3,
+        "v_cutout": 25,
+        "pitch_min_deg": 0,
+        "pitch_max_deg": 28,
+        "J": 10132100.0,
+        "B": 12665.0,
+        "Cf": 9.33492e-05,
+        "Rdamp": 5.99056,
+        "Ldamp": 0.001675,
+        "Cdamp": 4.66746e-05,
+        "f_meas": 540,
+        "R_chop": 1.39,
+        "V_chop": 1667.5,
+        "i_max_pu": 1.1,
+        "m_max_pu": 1.15,
+        "Lq": 0.00140181,
+        "L_mr": 0.00075,
+        "V_msc_max": 837.158,
+        "i_feedback": 1,
+        "L_ls": 0.0,
+        "R_kd": 0.0,
+        "L_kd": 0.0,
+        "R_kq": 0.0,
+        "L_kq": 0.0
+      },
+      "controllers": {
+        "pll": {
+          "kp": 0.0887496,
+          "ki": 0.177499,
+          "ref": 0
+        },
+        "dc_voltage": {
+          "kp": 0.0,
+          "ki": 1e-06,
+          "ref": 1450.0
+        },
+        "active_power": {
+          "kp": 0.000295832,
+          "ki": 0.0118333,
+          "ref": 2007400.0
+        },
+        "reactive_power": {
+          "kp": 0.00118333,
+          "ki": 0.0591664,
+          "ref": 0
+        },
+        "machine_voltage": {
+          "kp": 4.2008,
+          "ki": 420.08,
+          "ref": 0
+        },
+        "occ": {
+          "kp": 0.119025,
+          "ki": 4.761,
+          "ref": [
+            0,
+            0
+          ]
+        },
+        "msc": {
+          "kp": 0.23805,
+          "ki": 23.805,
+          "ref": [
+            0,
+            0
+          ]
+        },
+        "pitch": {
+          "kp": 40.0,
+          "ki": 4.0,
+          "ref": 0
+        },
+        "decoupling": true
+      },
+      "filters": {
+        "ff_voltage_d": {
+          "shape": "high_reject",
+          "f": 600,
+          "zeta": 0.5
+        },
+        "ff_voltage_q": {
+          "shape": "high_reject",
+          "f": 600,
+          "zeta": 0.9
+        },
+        "grid_current": {
+          "shape": "high_reject",
+          "f": 360,
+          "zeta": 0.9
+        },
+        "power_meter": {
+          "shape": "low_pass",
+          "T": 0.02
+        },
+        "voltage_meter": {
+          "shape": "moving_average",
+          "T": 0.0166667
+        },
+        "dc_voltage": {
+          "shape": "lead_lag",
+          "T": 0.01,
+          "T_lead": 0.005
+        },
+        "modulation_dc": {
+          "shape": "low_pass",
+          "T": 0.002
+        },
+        "machine_voltage": {
+          "shape": "low_pass",
+          "f": 540,
+          "zeta": 0.707107
+        },
+        "machine_current": {
+          "shape": "low_pass",
+          "f": 540,
+          "zeta": 0.707107
+        }
+      },
+      "connected_bus": {
+        "bus_id": "bus1",
+        "terminal": 1
+      },
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "WT4",
+      "plot": false
+    }
+  ]
+}

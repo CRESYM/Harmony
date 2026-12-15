@@ -1,0 +1,67 @@
+{
+  "simulation": {
+    "title": "pscad_sg_gen",
+    "description": "Same machine as generator: constant Tm (P = 60 MW) and constant Efd = 1.1186452 pu (Q ~ 0). Ra = 0.003059 pu from Ta. Operating point at the DLIA scan block.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 1000,
+      "points": 40
+    }
+  },
+  "buses": [
+    {
+      "id": "bus1",
+      "location": "AC1",
+      "pins": 3
+    }
+  ],
+  "components": [
+    {
+      "id": "G1",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 13800.0,
+      "machine": {
+        "S_MVA": 120,
+        "V_kV": 13.8,
+        "f_Hz": 60,
+        "Ra": 0.003059,
+        "Xl": 0.163,
+        "Xd": 1.014,
+        "Xd_p": 0.314,
+        "Xd_pp": 0.28,
+        "Xq": 0.77,
+        "Xq_pp": 0.375,
+        "Td0_p": 6.55,
+        "Td0_pp": 0.039,
+        "Tq0_pp": 0.071,
+        "H": 3.117,
+        "D": 0
+      },
+      "exciter": {
+        "type": "none"
+      },
+      "governor": {
+        "type": "none"
+      },
+      "operating_point": {
+        "P_MW": 59.95708,
+        "Q_MVAr": 0.42925,
+        "V_pu": 1.003139,
+        "angle_deg": -0.00129
+      },
+      "connected_bus": {
+        "bus_id": "bus1",
+        "terminal": 1
+      }
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "G1"
+    }
+  ]
+}

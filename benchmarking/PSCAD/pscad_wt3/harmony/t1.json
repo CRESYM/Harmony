@@ -1,0 +1,180 @@
+{
+  "simulation": {
+    "title": "pscad_wt3_t1",
+    "description": "T1: MHI type-3 averaged example (Type3_Ave_Nov_2018), one unit, 11 m/s, 2 MW, scanned with DLIA at the 33 kV HV terminal of the unit transformer. Harmony: values and structure of wt3_structure.md / wt3_params.json (control_mode 1, Sconv 1.0714 MVA, ki = 1/Ti, PSCAD filters, Vrms -> Qref -> Q cascade); P and Q of the PSCAD operating point; theta = -90 deg, the operating-point voltage angle in the DLIA frame. Nothing fitted.",
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "bus1",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "WT3",
+      "location": "AC1",
+      "type": "wt3_plant",
+      "plant": {
+        "Pref": 1999987.18,
+        "Qref": -79191.7,
+        "Vll_rms": 33000.0,
+        "f_Hz": 60.0,
+        "theta": -1.5707963267948966,
+        "Vdc": 1450.0,
+        "Smachine": 2500000.0,
+        "Vstator": 900.0,
+        "Vgsc": 690.0,
+        "Rs_pu": 0.0054,
+        "Rr_pu": 0.00607,
+        "Rc_pu": 0.298,
+        "Xm_pu": 4.5,
+        "Xls_pu": 0.1,
+        "Xlr_pu": 0.11,
+        "Xlc_pu": 0.05,
+        "Xrc_pu": 0.02,
+        "turns": 0.391,
+        "J": 6.0,
+        "D": 0.0001,
+        "speed_pu": 1.2,
+        "slip_max": 0.3,
+        "Cdc": 0.0075,
+        "Lgsc": 0.000192,
+        "Lrsc": 0.0,
+        "f_cut": 300.0,
+        "radius": 46.0,
+        "rho": 1.225,
+        "v_wind": 11.0,
+        "v_cutin": 3.0,
+        "v_cutout": 25.0,
+        "pitch_min_deg": 0.0,
+        "pitch_max_deg": 25.0,
+        "rpm_nom": 12.0,
+        "Xl12": 0.025,
+        "Xl13": 0.013,
+        "Xl23": 0.013,
+        "CuL": 0.005,
+        "i_max_pu": 1.2,
+        "m_max_pu": 1.15,
+        "Rconv_ohm": 0.0005,
+        "Imag_pu": 0.02,
+        "NLL_pu": 0.002,
+        "Sconv_VA": 1071428.5714285716,
+        "control_mode": 1,
+        "Rbrk_ohm": 0.001,
+        "Ptorque_base_W": 2000000.0,
+        "Prated_W": 2000000.0,
+        "gsc_only": 0,
+        "gsc_delay_s": 1e-05
+      },
+      "controllers": {
+        "pll_gsc": {
+          "kp": 500.0,
+          "ki": 2000.0,
+          "ref": 0
+        },
+        "pll_rsc": {
+          "kp": 200.0,
+          "ki": 2000.0,
+          "ref": 0
+        },
+        "dc_voltage": {
+          "kp": 2.0,
+          "ki": 100.0,
+          "ref": 1
+        },
+        "gsc_q": {
+          "kp": 1.0,
+          "ki": 10.0,
+          "ref": 0
+        },
+        "gsc": {
+          "kp": 2.0,
+          "ki": 100.0,
+          "ref": [
+            0,
+            0
+          ]
+        },
+        "active_power": {
+          "kp": 2.0,
+          "ki": 50.0,
+          "ref": 1
+        },
+        "reactive_power": {
+          "kp": 2.0,
+          "ki": 20.0,
+          "ref": 0
+        },
+        "ac_voltage": {
+          "kp": 0.5,
+          "ki": 20.0,
+          "ref": 1
+        },
+        "rsc_d": {
+          "kp": 2.0,
+          "ki": 40.0,
+          "ref": 0
+        },
+        "rsc_q": {
+          "kp": 2.0,
+          "ki": 100.0,
+          "ref": 0
+        },
+        "pitch": {
+          "kp": 400.0,
+          "ki": 1000.0,
+          "ref": 0
+        },
+        "decoupling": true
+      },
+      "connected_bus": {
+        "bus_id": "bus1",
+        "terminal": 1
+      },
+      "enabled": true,
+      "filters": {
+        "gsc_voltage": {
+          "shape": "low_pass",
+          "f": 600,
+          "zeta": 1.0
+        },
+        "gsc_current": {
+          "shape": "low_pass",
+          "f": 600,
+          "zeta": 1.0
+        },
+        "rotor_current": {
+          "shape": "low_pass",
+          "f": 500,
+          "zeta": 1.0
+        },
+        "gsc_reactive_power": {
+          "shape": "low_pass",
+          "T": 0.02
+        },
+        "modulation_dc": {
+          "shape": "low_pass",
+          "T": 0.002
+        },
+        "rsc_power": {
+          "shape": "low_pass",
+          "T": 0.02
+        },
+        "rsc_voltage": {
+          "shape": "moving_average",
+          "T": 0.016666666666666666
+        }
+      }
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "WT3",
+      "plot": false
+    }
+  ]
+}

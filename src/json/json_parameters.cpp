@@ -11,6 +11,10 @@
 #include <symengine/real_double.h>
 #include <symengine/symbol.h>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 
 void JsonParameterTable::clear() {
 	values_.clear();

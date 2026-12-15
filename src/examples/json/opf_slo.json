@@ -1,0 +1,875 @@
+{
+  "simulation": {
+    "title": "opf_slo",
+    "description": "AC OPF of the SLO 9-bus system built from components (JSON equivalent of example_OPF_SLO).",
+    "output_directory": "./files",
+    "nominal_power": 100.0,
+    "nominal_voltage": 400.0,
+    "dc_nominal_voltage": 0.0,
+    "omega": 314.1592653589793
+  },
+  "buses": [
+    {
+      "id": "ACBUS01",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS02",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS03",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS04",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS05",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS06",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS07",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS08",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS09",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "SLO_LOAD01",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1254.90196078431,
+        0.998619250773,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS01",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_LOAD02",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1158.37104072398,
+        0.921802385329,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS02",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_LOAD03",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1882.35294117647,
+        1.497928876159,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS03",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_LOAD04",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2151.26050420168,
+        1.71191871561,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS04",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_LOAD05",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1075.63025210084,
+        0.855959357805,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS05",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_LOAD06",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1673.20261437908,
+        1.331492334364,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS06",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_LOAD07",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1882.35294117647,
+        1.497928876159,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS07",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_LOAD08",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        1003.92156862745,
+        0.798895400618,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS08",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_LOAD09",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2509.80392156863,
+        1.997238501545,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS09",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_GEN01",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 400000.0,
+      "values": [
+        0.02,
+        0.3,
+        0.05
+      ],
+      "operating_point": {
+        "P_MW": -0.008753023195,
+        "Q_MVAr": 94.532329159469
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 400.0,
+        "Pmin": 0.0,
+        "c2": 0.008,
+        "c1": 14.0,
+        "c0": 0.0,
+        "Ref": 1.0,
+        "Vg": 400.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS01",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_GEN02",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 400000.0,
+      "values": [
+        0.02,
+        0.3,
+        0.05
+      ],
+      "operating_point": {
+        "P_MW": 9.177088e-06,
+        "Q_MVAr": 41.984320507475
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 250.0,
+        "Pmin": 0.0,
+        "c2": 0.01,
+        "c1": 16.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS02",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_GEN03",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 400000.0,
+      "values": [
+        0.02,
+        0.3,
+        0.05
+      ],
+      "operating_point": {
+        "P_MW": 3.852385e-06,
+        "Q_MVAr": 21.757398388744
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 180.0,
+        "Pmin": 0.0,
+        "c2": 0.012,
+        "c1": 20.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS03",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_GEN04",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 400000.0,
+      "values": [
+        0.02,
+        0.3,
+        0.05
+      ],
+      "operating_point": {
+        "P_MW": 5.02e-10,
+        "Q_MVAr": 0.002834161409
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 160.0,
+        "Pmin": 0.0,
+        "c2": 0.013,
+        "c1": 21.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS04",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_GEN05",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 400000.0,
+      "values": [
+        0.02,
+        0.3,
+        0.05
+      ],
+      "operating_point": {
+        "P_MW": 1.0644039e-05,
+        "Q_MVAr": 56.836211961876
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 300.0,
+        "Pmin": 0.0,
+        "c2": 0.009,
+        "c1": 15.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS05",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_GEN06",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 400000.0,
+      "values": [
+        0.02,
+        0.3,
+        0.05
+      ],
+      "operating_point": {
+        "P_MW": 2.25271e-06,
+        "Q_MVAr": 10.279960472783
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 180.0,
+        "Pmin": 0.0,
+        "c2": 0.014,
+        "c1": 23.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS06",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_GEN07",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 400000.0,
+      "values": [
+        0.02,
+        0.3,
+        0.05
+      ],
+      "operating_point": {
+        "P_MW": 9.2611e-08,
+        "Q_MVAr": 18.297778025872
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 180.0,
+        "Pmin": 0.0,
+        "c2": 0.015,
+        "c1": 25.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS07",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_GEN08",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 400000.0,
+      "values": [
+        0.02,
+        0.3,
+        0.05
+      ],
+      "operating_point": {
+        "P_MW": 4.846131e-06,
+        "Q_MVAr": 33.467749170672
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 350.0,
+        "Pmin": 0.0,
+        "c2": 0.0085,
+        "c1": 14.5,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS08",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_GEN09",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 400000.0,
+      "values": [
+        0.02,
+        0.3,
+        0.05
+      ],
+      "operating_point": {
+        "P_MW": 5.97411e-07,
+        "Q_MVAr": 4.120436240157
+      },
+      "opf_info": {
+        "Qmax": 300.0,
+        "Qmin": -300.0,
+        "Pmax": 120.0,
+        "Pmin": 0.0,
+        "c2": 0.016,
+        "c1": 27.0,
+        "c0": 0.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS09",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH01",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        2.31568980217,
+        0.07836609955115025,
+        0.0,
+        8.651081417913747e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 692.820323027551,
+        "rateB": 692.820323027551,
+        "rateC": 692.820323027551,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS03",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH02",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        2.158400058746,
+        0.07299800799562675,
+        0.0,
+        8.008800299069666e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 692.820323027551,
+        "rateB": 692.820323027551,
+        "rateC": 692.820323027551,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS05",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH03",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        2.158400058746,
+        0.07299800799562675,
+        0.0,
+        8.008800299069666e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 692.820323027551,
+        "rateB": 692.820323027551,
+        "rateC": 692.820323027551,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS05",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH04",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        0.932579994202,
+        0.031424061125828684,
+        0.0,
+        3.639887828151767e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 692.820323027551,
+        "rateB": 692.820323027551,
+        "rateC": 692.820323027551,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS07",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS01",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH05",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        0.932579994202,
+        0.031424061125828684,
+        0.0,
+        3.639887828151767e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 692.820323027551,
+        "rateB": 692.820323027551,
+        "rateC": 692.820323027551,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS07",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS01",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH06",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        1.533059954643,
+        0.05205207025580603,
+        0.0,
+        5.649977166049918e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 692.820323027551,
+        "rateB": 692.820323027551,
+        "rateC": 692.820323027551,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS08",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH07",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        1.763200044632,
+        0.059669097218202446,
+        0.0,
+        6.587060177794316e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 692.820323027551,
+        "rateB": 692.820323027551,
+        "rateC": 692.820323027551,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS05",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH08",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        0.547200024128,
+        0.018506537195573512,
+        0.0,
+        2.045880014840789e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 692.820323027551,
+        "rateB": 692.820323027551,
+        "rateC": 692.820323027551,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS06",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH09",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        0.547200024128,
+        0.018517995217360285,
+        0.0,
+        2.04425995469178e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 692.820323027551,
+        "rateB": 692.820323027551,
+        "rateC": 692.820323027551,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS06",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH10",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        1.611199975014,
+        0.054491473835695046,
+        0.0,
+        6.023980111170732e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 692.820323027551,
+        "rateB": 692.820323027551,
+        "rateC": 692.820323027551,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS08",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH11",
+      "location": "AC1",
+      "type": "pi_line",
+      "pins": 3,
+      "values": [
+        0.396576017141,
+        0.013464966627870598,
+        0.0,
+        1.6394399245999477e-07,
+        1.0
+      ],
+      "opf_info": {
+        "rateAC": 692.820323027551,
+        "rateB": 692.820323027551,
+        "rateC": 692.820323027551,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS09",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS08",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SLO_BRANCH12",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        0.8,
+        32.0
+      ],
+      "opf_info": {
+        "rateAC": 600.0,
+        "rateB": 600.0,
+        "rateC": 600.0,
+        "angmin": -30.0,
+        "angmax": 30.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS03",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS04",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "opf",
+      "vsc_control": false,
+      "write_txt": false,
+      "plot_result": true,
+      "print_info": false,
+      "include_dc": false
+    },
+    {
+      "type": "stability_assessment",
+      "location": "system",
+      "plot_type": "nyquist",
+      "frequency_range": {
+        "start": 1,
+        "end": 1000,
+        "points": 200
+      },
+      "plot": true
+    }
+  ]
+}

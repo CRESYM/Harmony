@@ -1,0 +1,171 @@
+{
+  "simulation": {
+    "title": "pscad_sg_motor_step",
+    "description": "Motor of sg_motor.json on the 13.8 kV, 0.01 ohm source (1 uH added: DQsym needs a network state) in DQsym. Torque step from -59.5 MW to the PSCAD operating point (-60.119 MW) at 1 s; the ring-down gives the swing and field modes for the comparison with the PSCAD settling (time_domain.py).",
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "gnd",
+      "location": "GND",
+      "pins": 1,
+      "enabled": true
+    },
+    {
+      "id": "bus0",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "bus1",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "bus2",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "Vs",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 11267.65281680262,
+      "values": [
+        0.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus0",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Rline",
+      "location": "AC1",
+      "type": "resistor",
+      "pins": 3,
+      "values": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus0",
+          "terminal": 1
+        },
+        {
+          "bus_id": "bus2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Lline",
+      "location": "AC1",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        1e-06,
+        1e-06,
+        1e-06
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus2",
+          "terminal": 1
+        },
+        {
+          "bus_id": "bus1",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "G1",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 13800.0,
+      "machine": {
+        "S_MVA": 120,
+        "V_kV": 13.8,
+        "f_Hz": 60,
+        "Ra": 0.003059,
+        "Xl": 0.163,
+        "Xd": 1.014,
+        "Xd_p": 0.314,
+        "Xd_pp": 0.28,
+        "Xq": 0.77,
+        "Xq_pp": 0.375,
+        "Td0_p": 6.55,
+        "Td0_pp": 0.039,
+        "Tq0_pp": 0.071,
+        "H": 3.117,
+        "D": 0
+      },
+      "exciter": {
+        "type": "none"
+      },
+      "governor": {
+        "type": "none"
+      },
+      "operating_point": {
+        "P_MW": -59.5,
+        "Q_MVAr": 0.4827,
+        "V_pu": 0.996833,
+        "angle_deg": -0.00146
+      },
+      "connected_bus": {
+        "bus_id": "bus1",
+        "terminal": 1
+      },
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "dqsym",
+      "dt": 0.0001,
+      "t_start": 0.0,
+      "t_end": 9.0,
+      "frequency": 60.0,
+      "n_keep": 2,
+      "switch_count": 0,
+      "switch_on_resistance": [],
+      "switch_off_resistance": [],
+      "switch_types": [],
+      "output_bus_ids": [
+        "bus1"
+      ],
+      "initial_state": "steady_state",
+      "res_operating_point": "parameters",
+      "csv_file": "sg_motor_step.csv",
+      "plot": false,
+      "setpoint_events": [
+        {
+          "component": "G1",
+          "quantity": "P",
+          "time": 1.0,
+          "value": -60119000.0
+        }
+      ],
+      "output_step": 0.001
+    }
+  ]
+}

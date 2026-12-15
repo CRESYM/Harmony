@@ -1,0 +1,298 @@
+{
+  "title": "Two-level GFL inverter (EPRI generic PV inverter, averaged): Harmony vs PSCAD (DLIA)",
+  "description": "EPRI generic PV inverter (PSCAD knowledge base 894) at unit level, switching bridge replaced by an averaged bridge, PV and boost by an ideal 1.4 kV source; scanned with DLIA (19 Nov 2026). Harmony: 2lc with the extras (LCL + damping branch, 120 Hz third-order Butterworth filters, P-f droop, C_f compensation); values from PSCAD, nothing fitted.",
+  "runs": {
+    "l1": {
+      "json": "harmony/l1.json",
+      "frequencies_from": "l1",
+      "dense_points": 300
+    },
+    "l2": {
+      "json": "harmony/l2.json",
+      "frequencies_from": "l2",
+      "dense_points": 300
+    },
+    "l3": {
+      "json": "harmony/l3.json",
+      "frequencies_from": "l3",
+      "dense_points": 300
+    },
+    "l5": {
+      "json": "harmony/l5.json",
+      "frequencies_from": "l5",
+      "dense_points": 300
+    }
+  },
+  "references": {
+    "l1": {
+      "file": "data/l1_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)"
+    },
+    "l2": {
+      "file": "data/l2_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "l3": {
+      "file": "data/l3_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "l5": {
+      "file": "data/l5_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "l1",
+      "title": "L1: rated P: Harmony vs PSCAD",
+      "model": {
+        "run": "l1",
+        "file": "VSC.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            1,
+            2
+          ],
+          "diag": [
+            1,
+            -1
+          ],
+          "scale": -1
+        }
+      },
+      "reference": {
+        "ref": "l1"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_l1",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          45
+        ],
+        [
+          45,
+          75
+        ],
+        [
+          75,
+          300
+        ],
+        [
+          300,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      }
+    },
+    {
+      "name": "l2",
+      "title": "L2: P = 0.5 pu: Harmony vs PSCAD",
+      "model": {
+        "run": "l2",
+        "file": "VSC.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            1,
+            2
+          ],
+          "diag": [
+            1,
+            -1
+          ],
+          "scale": -1
+        }
+      },
+      "reference": {
+        "ref": "l2"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_l2",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          45
+        ],
+        [
+          45,
+          75
+        ],
+        [
+          75,
+          300
+        ],
+        [
+          300,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      }
+    },
+    {
+      "name": "l3",
+      "title": "L3: rated P, Q = +0.3 pu: Harmony vs PSCAD",
+      "model": {
+        "run": "l3",
+        "file": "VSC.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            1,
+            2
+          ],
+          "diag": [
+            1,
+            -1
+          ],
+          "scale": -1
+        }
+      },
+      "reference": {
+        "ref": "l3"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_l3",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          45
+        ],
+        [
+          45,
+          75
+        ],
+        [
+          75,
+          300
+        ],
+        [
+          300,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      }
+    },
+    {
+      "name": "l5",
+      "title": "L5: current-loop kp x 2: Harmony vs PSCAD",
+      "model": {
+        "run": "l5",
+        "file": "VSC.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            1,
+            2
+          ],
+          "diag": [
+            1,
+            -1
+          ],
+          "scale": -1
+        }
+      },
+      "reference": {
+        "ref": "l5"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_l5",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          45
+        ],
+        [
+          45,
+          75
+        ],
+        [
+          75,
+          300
+        ],
+        [
+          300,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      }
+    }
+  ]
+}

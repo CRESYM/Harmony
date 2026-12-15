@@ -7,9 +7,16 @@ on:
   # Runs at 2:00 AM UTC, Monday through Friday
   schedule:
     - cron: '0 2 * * 1-5'
+  # On every push (any branch)
+  push:
   # When a pull request to merge a branch into main or develop is opened/updated
   pull_request:
     branches: [ "main", "develop"]
+
+# A newer push to the same branch cancels the run that is still in progress
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # This workflow defines one job: build-and-test
 jobs:
@@ -28,18 +35,12 @@ jobs:
 
       # Install dependencies
       # Call .github/actions/setup-env/action.yml
-      # This script creates the conda env and installs Gurobi and its license
+      # This script creates the conda env (Gurobi is not needed: Harmony loads it at run time if installed)
       - name: Install dependencies
         uses: ./.github/actions/setup-env
-        with:
-          gurobi_wlsaccessid: ${{ secrets.GUROBI_WLSACCESSID }}
-          gurobi_wlssecret: ${{ secrets.GUROBI_WLSSECRET }}
-          gurobi_licenseid: ${{ secrets.GUROBI_LICENSEID }}
 
       - name: Build Harmony and HarmonyUI
         uses: ./.github/actions/build-harmony
-        with:
-          gurobi_path: ${{ github.workspace }}/dependencies/gurobi1301/linux64
 
       # Build the tests
       - name: Build the tests
@@ -50,11 +51,25 @@ jobs:
       - name: Run the tests (except examples)
         uses: ./.github/actions/run-ctest
         with:
-          gurobi_path: ${{ github.workspace }}/dependencies/gurobi1301/linux64
           ctest_args: '-E TestExamples'
 
       - name: Run the example tests
         uses: ./.github/actions/run-ctest
         with:
-          gurobi_path: ${{ github.workspace }}/dependencies/gurobi1301/linux64
           ctest_args: '-R TestExamples'
+
+      # Python tests (scripting interface, web GUI server) and all JSON examples
+      - name: Run the scripting tests and the JSON examples
+        uses: ./.github/actions/run-scripting-tests
+
+      # Julia binding (bindings/julia/HarmonyCLI): parsing and runs of the built Harmony
+      - name: Set up Julia
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.10'
+
+      - name: Run the Julia binding tests
+        shell: bash -l {0}
+        run: |
+          export HARMONY_EXE="$(pwd)/build/Harmony"
+          julia --project=bindings/julia/HarmonyCLI -e 'using Pkg; Pkg.test()'

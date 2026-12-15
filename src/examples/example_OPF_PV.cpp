@@ -10,6 +10,10 @@
 #include "Solver/OPF/Powerflow.h"
 #include "Solver/Stability_Estimate/Stability_estimate.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_OPF_PV(bool plotting_enabled /*=true*/)
 {
     /* ---------- 0 Set Network Object ---------- */
@@ -30,38 +34,50 @@ void example_OPF_PV(bool plotting_enabled /*=true*/)
     net.connectElementToBus(load2, 1, bus6_ac);
 
     /* ---------- 1.3 Add PV Plant ---------- */
-    std::vector<double> pv_parameters = {
-        5e6, 6570, 2760, 720, 1.5, 2.5, 1e-10, 7.2e-3,
-        900.0, 16e-6, 70e-3, 4.9809e-06, 4.9809e-09,
-        103e-6, 0, 220e-6, 0.1, 125e-6, 690.0, 50.0,
-        1.0, 500.0, 0.45, 69.7, 0.5, 1.0
+    const std::vector<double> plant_params = {
+        3.8e6, 0.0,
+        2760, 720, 1.5, 2.5, 1e-10,
+        7.2e-3, 2700.0, 16e-6, 70e-3,
+        103e-6, 0.0, 220e-6, 0.1, 125e-6,
+        690.0, 50.0, 0.0, 0.0, 0.95, 0.0
+    };
+    const std::vector<double> controller_params = {
+        1, 0, 0.5, 1.0, 1, 0,
+        1, 0, 1.0, 500.0, 1, 2700.0,
+        0,
+        1, 0, 4.9809e-06, 4.9809e-09, 1, 0,
+        0,
+        1, 0, 0.45, 69.7, 2, 0, 0,
+        0
     };
 
-    PVplant* pv1 = new PVplant("PV1", "AC1", pv_parameters);
+    PVplant* pv1 = new PVplant("PV1", "AC1", plant_params, controller_params);
+    pv1->setGridVoltage(345e3);   // 690 V unit behind an ideal unit transformer to the 345 kV bus
     net.connectElementToBus(pv1, 1, bus1_ac);
 
     /* ---------- 1.4 Add AC Branches ---------- */
-    double ACR1 = 5;
-    double ACX1 = 140;
+    double ACR1 = 1.25;
+    double ACX1 = 35;
     std::complex<double> ACZ1(ACR1, ACX1);
     Impedance* br1_ac = new Impedance("br1_ac", "AC1", 3, ACZ1);
     net.connectElementToBus(br1_ac, 1, bus1_ac);
     net.connectElementToBus(br1_ac, 2, bus2_ac);
 
-    double ACR2 = 5;
-    double ACX2 = 140;
+    double ACR2 = 1.25;
+    double ACX2 = 35;
     std::complex<double> ACZ2(ACR2, ACX2);
     Impedance* br2_ac = new Impedance("br2_ac", "AC2", 3, ACZ2);
     net.connectElementToBus(br2_ac, 1, bus5_ac);
     net.connectElementToBus(br2_ac, 2, bus6_ac);
 
     /* ---------- 1.5 Add AC Transformers ---------- */
+    // 1:1 transformer: 30 ohm leakage (0.025 p.u. on 100 MVA), magnetising reactance 314 kohm.
     std::vector<double> tr_values = {
-        0.01,   // Rp
-        1.0,    // Lp
-        0.01,   // Rs
-        1.0,    // Ls
-        0.999   // M
+        0.125,     // Rp
+        1000.0,  // Lp
+        0.125,     // Rs
+        1000.0,  // Ls
+        999.9525   // M
     };
 
     Transformer_classic* tr1 = new Transformer_classic("TR1", "AC1", 3, tr_values);
@@ -72,12 +88,26 @@ void example_OPF_PV(bool plotting_enabled /*=true*/)
     net.connectElementToBus(tr2, 1, bus4_ac);
     net.connectElementToBus(tr2, 2, bus5_ac);
 
+    /* ---------- 1.6 Grid equivalents (voltage and frequency reference of each AC area) ---------- */
+    // 345 kV line-to-line RMS = 281.69 kV peak phase, behind 0.025 Ohm (series resistance). Both take part in the OPF.
+    const double Vgrid = 345e3 * std::sqrt(2.0 / 3.0);
+    std::map<std::string, double> grid_info = {
+        {"Pmax", 250.0}, {"Pmin", -250.0}, {"Qmax", 100.0}, {"Qmin", -100.0},
+        {"c2", 0.11}, {"c1", 5.0}, {"c0", 150.0}, {"Vg", 345.0}, {"Ref", 1}
+    };
+    AC_source* grid1 = new AC_source("GRID1", "AC1", 3, Vgrid, 0.025);
+    net.connectElementToBus(grid1, 1, bus2_ac);
+    grid1->setOPFInfo(grid_info);
+    AC_source* grid2 = new AC_source("GRID2", "AC2", 3, Vgrid, 0.025);
+    net.connectElementToBus(grid2, 1, bus6_ac);
+    grid2->setOPFInfo(grid_info);
+
     /* ---------- 2.1 Create DC Buses ---------- */
     Bus* bus1_dc = new Bus("DCBUS01", "DC1", 2);
     Bus* bus2_dc = new Bus("DCBUS02", "DC1", 2);
 
     /* ---------- 2.2 Create DC Branch ---------- */
-    double DCR1 = 20;
+    double DCR1 = 10;
     Impedance* br1_dc = new Impedance("br1_dc", "DC1", 2, DCR1);
     net.connectElementToBus(br1_dc, 1, bus1_dc);
     net.connectElementToBus(br1_dc, 2, bus2_dc);
@@ -88,9 +118,9 @@ void example_OPF_PV(bool plotting_enabled /*=true*/)
         50.0 * 1e6,
         0 * 1e6,
         0.0,
-        345.0 * 1e3,
+        345e3 * std::sqrt(2.0 / 3.0),   // AC voltage, peak phase
         50 * 1e6,
-        440.0 * 1e3,
+        640.0 * 1e3,
         0.05,
         1.07,
         0.01,
@@ -123,9 +153,9 @@ void example_OPF_PV(bool plotting_enabled /*=true*/)
         -50.0 * 1e6,
         -20e6,
         0.0,
-        345.0 * 1e3,
+        345e3 * std::sqrt(2.0 / 3.0),   // AC voltage, peak phase
         -50 * 1e6,
-        440.0 * 1e3,
+        640.0 * 1e3,
         0.05,
         1.07,
         0.01,
@@ -137,7 +167,7 @@ void example_OPF_PV(bool plotting_enabled /*=true*/)
 
     std::vector<double> controller_params2 = {
         1, 0, 0.001103374, 0.00073, 1, 0,
-        1, 0, 2, 82, 1, 440e3,
+        1, 0, 0.05, 2.0, 1, 640e3,
         0,
         0,
         1, 0, 6.6667e-07, 3.3333e-04, 1, -20e6,
@@ -161,7 +191,7 @@ void example_OPF_PV(bool plotting_enabled /*=true*/)
     global_params["omega"] = omega;
     global_params["baseMVA"] = 100;
     global_params["ACbaseKV"] = 345.0;
-    global_params["DCbaseKV"] = 500.0;
+    global_params["DCbaseKV"] = 640.0;
 
     global_params["ACZbase"] =
         global_params["ACbaseKV"] * global_params["ACbaseKV"]
@@ -174,4 +204,7 @@ void example_OPF_PV(bool plotting_enabled /*=true*/)
     global_params["Z_base"] = global_params["ACZbase"];
 
     pf.make_OPF(&net, global_params, false, false, plotting_enabled, true);
+
+    // Same stability cuts as opf_pv.json
+    runExampleStability(net, { {"PV1", "AC"}, {"MMC1", "DC"}, {"", "system", "nyquist"} }, 1.0, 1000.0, 200, plotting_enabled);
 }

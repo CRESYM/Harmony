@@ -1,0 +1,682 @@
+{
+  "title": "Grid-following MMC station (CIGRE B4, averaged arms): Harmony vs PSCAD (DLIA)",
+  "description": "CIGRE B4 DC grid test system station (800 MVA, ±200 kV), averaged arm model, grid following, scanned at the valve-side AC terminals and the DC terminals with DLIA (Nov 2026). Harmony: `mmc` with `control_options` for the measurement filter, the outer voltage base, the modulation gain and the third-harmonic injection; values from PSCAD, nothing fitted.",
+  "runs": {
+    "c1": {
+      "json": "harmony/c1.json",
+      "frequencies_from": "c1",
+      "dense_points": 300
+    },
+    "c2": {
+      "json": "harmony/c2.json",
+      "frequencies_from": "c2",
+      "dense_points": 300
+    },
+    "c3": {
+      "json": "harmony/c3.json",
+      "frequencies_from": "c3",
+      "dense_points": 300
+    },
+    "c4": {
+      "json": "harmony/c4.json",
+      "frequencies_from": "c4",
+      "dense_points": 300
+    },
+    "c5": {
+      "json": "harmony/c5.json",
+      "frequencies_from": "c5",
+      "dense_points": 300
+    },
+    "c6": {
+      "json": "harmony/c6.json",
+      "frequencies_from": "c6",
+      "dense_points": 300
+    },
+    "c1_no3h": {
+      "json": "harmony/c1_no3h.json",
+      "frequencies_from": "c1_no3h",
+      "dense_points": 300
+    }
+  },
+  "references": {
+    "c1": {
+      "file": "data/c1_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "c2": {
+      "file": "data/c2_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "c3": {
+      "file": "data/c3_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "c4": {
+      "file": "data/c4_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "c5": {
+      "file": "data/c5_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "c6": {
+      "file": "data/c6_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "c1_no3h": {
+      "file": "data/c1_no3h_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s), third harmonic off"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "c1",
+      "title": "MMC C1: P control, inverter, 0.8 pu: Harmony vs PSCAD, valve side",
+      "model": {
+        "run": "c1",
+        "file": "MMC1.csv",
+        "label": "Harmony",
+        "transform": {
+          "diag": [
+            1,
+            1,
+            -1
+          ],
+          "negate_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "reference": {
+        "ref": "c1"
+      },
+      "entries": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "names": [
+        "dc,d",
+        "dc,q",
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_c1",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          2001
+        ]
+      ],
+      "reference_split": {
+        "max_Hz": 5,
+        "label": "PSCAD (DLIA, 10 $\\mu$s), 0.003 pu (5 Hz and below)",
+        "high_label": "PSCAD (DLIA, 10 $\\mu$s), 0.03 pu",
+        "color": "#6a4fd8"
+      }
+    },
+    {
+      "name": "c2",
+      "title": "MMC C2: P control, inverter, 0.5 pu: Harmony vs PSCAD, valve side",
+      "model": {
+        "run": "c2",
+        "file": "MMC1.csv",
+        "label": "Harmony",
+        "transform": {
+          "diag": [
+            1,
+            1,
+            -1
+          ],
+          "negate_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "reference": {
+        "ref": "c2"
+      },
+      "entries": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "names": [
+        "dc,d",
+        "dc,q",
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_c2",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          2001
+        ]
+      ],
+      "reference_split": {
+        "max_Hz": 5,
+        "label": "PSCAD (DLIA, 10 $\\mu$s), 0.003 pu (5 Hz and below)",
+        "high_label": "PSCAD (DLIA, 10 $\\mu$s), 0.03 pu",
+        "color": "#6a4fd8"
+      }
+    },
+    {
+      "name": "c3",
+      "title": "MMC C3: P control, rectifier, 0.8 pu: Harmony vs PSCAD, valve side",
+      "model": {
+        "run": "c3",
+        "file": "MMC1.csv",
+        "label": "Harmony",
+        "transform": {
+          "diag": [
+            1,
+            1,
+            -1
+          ],
+          "negate_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "reference": {
+        "ref": "c3"
+      },
+      "entries": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "names": [
+        "dc,d",
+        "dc,q",
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_c3",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          2001
+        ]
+      ],
+      "reference_split": {
+        "max_Hz": 5,
+        "label": "PSCAD (DLIA, 10 $\\mu$s), 0.003 pu (5 Hz and below)",
+        "high_label": "PSCAD (DLIA, 10 $\\mu$s), 0.03 pu",
+        "color": "#6a4fd8"
+      }
+    },
+    {
+      "name": "c4",
+      "title": "MMC C4: $V_{dc}$ control, DC current source: Harmony vs PSCAD, valve side",
+      "model": {
+        "run": "c4",
+        "file": "MMC1.csv",
+        "label": "Harmony",
+        "transform": {
+          "kron": [
+            1,
+            2
+          ],
+          "diag": [
+            1,
+            -1
+          ],
+          "scale": -1
+        }
+      },
+      "reference": {
+        "ref": "c4"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_c4",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          2001
+        ]
+      ],
+      "reference_split": {
+        "max_Hz": 5,
+        "label": "PSCAD (DLIA, 10 $\\mu$s), 0.003 pu (5 Hz and below)",
+        "high_label": "PSCAD (DLIA, 10 $\\mu$s), 0.03 pu",
+        "color": "#6a4fd8"
+      }
+    },
+    {
+      "name": "c5",
+      "title": "MMC C5: P control, inverter, 0.8 pu, Q = 0.3 pu: Harmony vs PSCAD, valve side",
+      "model": {
+        "run": "c5",
+        "file": "MMC1.csv",
+        "label": "Harmony",
+        "transform": {
+          "diag": [
+            1,
+            1,
+            -1
+          ],
+          "negate_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "reference": {
+        "ref": "c5"
+      },
+      "entries": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "names": [
+        "dc,d",
+        "dc,q",
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_c5",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          2001
+        ]
+      ],
+      "reference_split": {
+        "max_Hz": 5,
+        "label": "PSCAD (DLIA, 10 $\\mu$s), 0.003 pu (5 Hz and below)",
+        "high_label": "PSCAD (DLIA, 10 $\\mu$s), 0.03 pu",
+        "color": "#6a4fd8"
+      }
+    },
+    {
+      "name": "c6",
+      "title": "MMC C6: as C1, circulating-current suppression off: Harmony vs PSCAD, valve side",
+      "model": {
+        "run": "c6",
+        "file": "MMC1.csv",
+        "label": "Harmony",
+        "transform": {
+          "diag": [
+            1,
+            1,
+            -1
+          ],
+          "negate_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "reference": {
+        "ref": "c6"
+      },
+      "entries": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "names": [
+        "dc,d",
+        "dc,q",
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_c6",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          500
+        ],
+        [
+          500,
+          2001
+        ]
+      ],
+      "reference_split": {
+        "max_Hz": 5,
+        "label": "PSCAD (DLIA, 10 $\\mu$s), 0.003 pu (5 Hz and below)",
+        "high_label": "PSCAD (DLIA, 10 $\\mu$s), 0.03 pu",
+        "color": "#6a4fd8"
+      }
+    },
+    {
+      "name": "c1_no3h",
+      "title": "MMC C1 without third-harmonic injection: Harmony vs PSCAD, valve side",
+      "model": {
+        "run": "c1_no3h",
+        "file": "MMC1.csv",
+        "label": "Harmony",
+        "transform": {
+          "diag": [
+            1,
+            1,
+            -1
+          ],
+          "negate_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "reference": {
+        "ref": "c1_no3h"
+      },
+      "entries": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "names": [
+        "dc,d",
+        "dc,q",
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_c1_no3h",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        20,
+        180
+      ],
+      "bands": [
+        [
+          20,
+          50
+        ],
+        [
+          50,
+          100
+        ],
+        [
+          100,
+          181
+        ]
+      ]
+    }
+  ]
+}

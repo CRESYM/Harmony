@@ -1,26 +1,88 @@
 {
-    "simulation": {
-        "title": "generator",
-        "description": "JSON equivalent of example_generator.cpp — generator Y-parameter sweep.",
-        "output_directory": "./files",
-        "frequency_range": { "start": 1, "end": 100, "points": 20 }
+  "simulation": {
+    "title": "generator",
+    "description": "Synchronous generator (dq machine with ST1A exciter and TGOV1 governor, 100 MVA, 13.8 kV) at 80 MW / 10 MVAr: dq admittance Y(f), eigenvalues and participation factors at the operating point (terminal voltage held).",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 0.1,
+      "end": 1000,
+      "points": 400
+    }
+  },
+  "buses": [
+    {
+      "id": "bus1",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "G1",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 13800.0,
+      "machine": {
+        "S_MVA": 100,
+        "V_kV": 13.8,
+        "f_Hz": 50,
+        "Ra": 0.002,
+        "Xl": 0.163,
+        "Xd": 1.014,
+        "Xd_p": 0.314,
+        "Xd_pp": 0.28,
+        "Xq": 0.77,
+        "Xq_pp": 0.375,
+        "Td0_p": 6.55,
+        "Td0_pp": 0.039,
+        "Tq0_pp": 0.071,
+        "H": 3.117,
+        "D": 0
+      },
+      "exciter": {
+        "type": "st1a",
+        "TR": 0.02,
+        "KA": 200,
+        "TA": 0.02,
+        "TC": 1,
+        "TB": 10,
+        "Efd_max": 6,
+        "Efd_min": -5
+      },
+      "governor": {
+        "type": "tgov1",
+        "R": 0.05,
+        "T1": 0.5,
+        "T2": 3,
+        "T3": 10,
+        "Vmax": 1.1,
+        "Vmin": 0,
+        "Dt": 0
+      },
+      "operating_point": {
+        "P_MW": 80,
+        "Q_MVAr": 10,
+        "V_pu": 1.0,
+        "angle_deg": 0
+      },
+      "connected_bus": {
+        "bus_id": "bus1",
+        "terminal": 1
+      },
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "G1",
+      "plot": true
     },
-    "buses": [
-        { "id": "bus1", "location": "AC1", "pins": 1, "enabled": true }
-    ],
-    "components": [
-        {
-            "id": "G1",
-            "location": "AC1",
-            "type": "generator",
-            "pins": 1,
-            "voltage": 345000.0,
-            "values": [0.0952, 0.5, 2.285],
-            "connected_bus": { "bus_id": "bus1", "terminal": 1 },
-            "enabled": true
-        }
-    ],
-    "computations": [
-        { "type": "y_matrix", "component_id": "G1" }
-    ]
+    {
+      "type": "eigen_analysis",
+      "plot": true
+    }
+  ]
 }

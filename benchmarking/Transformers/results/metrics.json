@@ -1,0 +1,72 @@
+{
+  "title": "Three-phase real transformers: native connections vs transformed Y-Y",
+  "comparisons": {
+    "delta_y": {
+      "points": 1000,
+      "f_min_Hz": 10.0,
+      "f_max_Hz": 10000.0000000007,
+      "mean_rel_error": 5.08474698540029e-16,
+      "max_rel_error": 1.837871327058474e-15,
+      "max_error_frequency_Hz": 511.338753841454,
+      "median_rel_error": 4.3294255968099557e-16,
+      "model": "native $\\Delta$-Y",
+      "reference": "$L\\thinspace Y_{YY}\\thinspace R$",
+      "acceptance": {
+        "max": 0.0001
+      },
+      "passed": true,
+      "figures": [
+        "results/delta_y_overlay.svg",
+        "results/delta_y_overlay.pdf"
+      ]
+    },
+    "y_delta": {
+      "points": 1000,
+      "f_min_Hz": 10.0,
+      "f_max_Hz": 10000.0000000007,
+      "mean_rel_error": 1.480587830760802e-15,
+      "max_rel_error": 5.722451898367969e-15,
+      "max_error_frequency_Hz": 1196.9557023591,
+      "median_rel_error": 1.2406280504945848e-15,
+      "model": "native Y-$\\Delta$",
+      "reference": "$L\\thinspace Y_{YY}\\thinspace R$",
+      "acceptance": {
+        "max": 0.0001
+      },
+      "passed": true,
+      "figures": [
+        "results/y_delta_overlay.svg",
+        "results/y_delta_overlay.pdf"
+      ]
+    },
+    "delta_delta": {
+      "points": 1000,
+      "f_min_Hz": 10.0,
+      "f_max_Hz": 10000.0000000007,
+      "mean_rel_error": 1.6307530627182742e-15,
+      "max_rel_error": 5.755711644933888e-15,
+      "max_error_frequency_Hz": 1196.9557023591,
+      "median_rel_error": 1.4545867671172285e-15,
+      "model": "native $\\Delta$-$\\Delta$",
+      "reference": "$L\\thinspace Y_{YY}\\thinspace R$",
+      "acceptance": {
+        "max": 0.0001
+      },
+      "passed": true,
+      "figures": [
+        "results/delta_delta_overlay.svg",
+        "results/delta_delta_overlay.pdf"
+      ]
+    }
+  },
+  "exports": [
+    "YY/YY/T3.csv",
+    "YD/T3.csv",
+    "DY/T3.csv",
+    "DD/T3.csv"
+  ],
+  "harmony_seconds": {
+    "tr": 0.495
+  },
+  "wall_seconds": 38.02
+}

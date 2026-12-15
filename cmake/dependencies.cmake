@@ -7,7 +7,7 @@
 #   - SymEngine  (symbolic mathematics)
 #   - Sundials   (numerical solvers)
 #   - ImPlot     (interactive plotting)
-#   - Gurobi     (optimization)
+#   - OPF solvers (optimization): Gurobi, Clarabel, SCIP, Ipopt - each optional
 #
 # Each function below connects ("links") a library to a build target
 # (i.e., a program being compiled).
@@ -131,98 +131,257 @@ endfunction()
 
 
 # Gurobi
-set(GUROBI_PATH "" CACHE PATH "Path to Gurobi installation")
+# Gurobi is loaded at run time (src/Solver/OPF/Opf_backend_gurobi.cpp): no Gurobi header or library is needed to
+# build, every build starts without Gurobi installed, and uses it when it finds it (GUROBI_HOME, as the Gurobi
+# installer sets it, HARMONY_GUROBI_LIBRARY, the usual installation folders). GUROBI_PATH, if given, is one more
+# place the build looks in first. HARMONY_WITH_GUROBI=OFF leaves the backend out.
+set(GUROBI_PATH "" CACHE PATH "Gurobi installation searched first at run time (optional; Gurobi is loaded at run time)")
+option(HARMONY_WITH_GUROBI "Gurobi backend, loaded at run time when Gurobi is installed" ON)
 function(link_gurobi TARGET_NAME)
-    if(NOT GUROBI_PATH)
-        # User did not provide a path for the Gurobi installation
-        message(WARNING 
-            "Gurobi path not specified. The project may fail to link.\n"
-            "To fix this, provide the Gurobi installation directory via CMake:\n"
-            "  cmake -DGUROBI_PATH=\"/path/to/gurobi\" ..\n\n"
-            "Common default paths:\n"
-            "  - Windows: C:\gurobi1200\win64\n"
-            "  - macOS:   /Library/gurobi1200/macos_universal2\n"
-            "  - Linux:   /opt/gurobi1301/linux64")
+    if(NOT HARMONY_WITH_GUROBI)
         return()
     endif()
+    if(GUROBI_PATH AND NOT EXISTS "${GUROBI_PATH}")
+        message(WARNING "GUROBI_PATH=\"${GUROBI_PATH}\" does not exist; Gurobi is still searched at run time.")
+    endif()
+    # dlopen / LoadLibrary
+    target_link_libraries(${TARGET_NAME} PRIVATE ${CMAKE_DL_LIBS})
+endfunction()
 
-    if(NOT EXISTS "${GUROBI_PATH}")
-        # Path was provided but is invalid
-        message(FATAL_ERROR 
-            " Invalid GUROBI_PATH: \"${GUROBI_PATH}\"\n"
-            " The directory does not exist. Please check for typos or ensure Gurobi is correctly installed.")
+
+# -----------------------------------------------------------------------------
+# OPF solvers
+# -----------------------------------------------------------------------------
+# The OPF model (src/Solver/OPF/Opf_model.h) is solved by one of four backends, chosen per case
+# ("solver" in JSON, PowerFlow::setSolver in C++). A backend is built when its library is found:
+#
+#   Gurobi    loaded at run time when installed (commercial licence); -DGUROBI_PATH=<installation> is searched first
+#   SCIP      find_package(SCIP)                      (conda: scip)
+#   Ipopt     header IpIpoptApplication.hpp + library (conda: ipopt)
+#   Clarabel  -DCLARABEL_ROOT=<Clarabel.cpp built with cargo>, or fetched and built here when cargo (Rust) is found
+#             (conda: rust). -DHARMONY_FETCH_CLARABEL=OFF switches the fetch off.
+#
+# The result is written to <build>/generated/Harmony_solvers.h (a header instead of -D flags, because the
+# targets share one precompiled header).
+set(CLARABEL_ROOT "" CACHE PATH "Clarabel.cpp source tree that has been built (include/, rust_wrapper/target/release)")
+option(HARMONY_FETCH_CLARABEL "Fetch and build Clarabel.cpp when cargo is available" ON)
+option(HARMONY_WITH_SCIP "Use SCIP when found" ON)
+option(HARMONY_WITH_IPOPT "Use Ipopt when found" ON)
+
+function(harmony_find_opf_solvers)
+    get_property(_searched GLOBAL PROPERTY HARMONY_OPF_SOLVERS_SEARCHED)
+    if(_searched)
         return()
     endif()
+    set_property(GLOBAL PROPERTY HARMONY_OPF_SOLVERS_SEARCHED TRUE)
+    set(_found "")
 
+    # Gurobi: compiled always, loaded at run time
+    set(_gurobi 0)
+    if(HARMONY_WITH_GUROBI)
+        set(_gurobi 1)
+        list(APPEND _found "gurobi (at run time, if installed)")
+    endif()
 
-    message(STATUS "Found Gurobi in: ${GUROBI_PATH}")
-
-    # Add Gurobi header files
-    include_directories("${GUROBI_PATH}/include")
-    
-    if(MSVC)
-        # 1. Find gurobi*.lib that is NOT the C++ wrapper
-        file(GLOB GUROBI_CORE_LIB "${GUROBI_PATH}/lib/gurobi[0-9]*.lib")
-
-        # 2. Based on build config, choose the C++ wrapper lib pattern
-        file(GLOB GUROBI_CPP_DEBUG_LIB "${GUROBI_PATH}/lib/gurobi_c++mdd*.lib")
-        file(GLOB GUROBI_CPP_RELEASE_LIB "${GUROBI_PATH}/lib/gurobi_c++md[0-9]*.lib")
-
-        # Fail if either is missing
-        if(NOT GUROBI_CORE_LIB)
-            message(FATAL_ERROR "Could not find Gurobi core library (gurobi*.lib) in ${GUROBI_PATH}/lib")
+    # SCIP
+    set(_scip 0)
+    if(HARMONY_WITH_SCIP)
+        find_package(SCIP CONFIG QUIET)
+        if(SCIP_FOUND AND TARGET libscip)
+            set(_scip 1)
+            list(APPEND _found scip)
         endif()
+    endif()
 
-        if(NOT GUROBI_CPP_DEBUG_LIB OR NOT GUROBI_CPP_RELEASE_LIB)
-            message(FATAL_ERROR "Could not find Gurobi C++ wrapper library (gurobi_c++md*.lib or gurobi_c++mdd*.lib) in ${GUROBI_PATH}/lib")
+    # Ipopt
+    set(_ipopt 0)
+    if(HARMONY_WITH_IPOPT)
+        find_path(HARMONY_IPOPT_INCLUDE_DIR IpIpoptApplication.hpp PATH_SUFFIXES coin-or coin)
+        find_library(HARMONY_IPOPT_LIBRARY NAMES ipopt ipopt-3 libipopt libipopt-3 ipopt.dll)
+        if(HARMONY_IPOPT_INCLUDE_DIR AND HARMONY_IPOPT_LIBRARY)
+            set(_ipopt 1)
+            list(APPEND _found ipopt)
         endif()
+    endif()
 
-        message(STATUS "Using Gurobi core lib: ${GUROBI_CORE_LIB}")
-        message(STATUS "Using Gurobi C++ Debug lib: ${GUROBI_CPP_DEBUG_LIB}")
-        message(STATUS "Using Gurobi C++ Release lib: ${GUROBI_CPP_RELEASE_LIB}")
-
-        # Link the libraries
-        target_link_libraries(
-            ${TARGET_NAME}
-            PRIVATE
-            "${GUROBI_CORE_LIB}"
-            $<$<CONFIG:Debug>:${GUROBI_CPP_DEBUG_LIB}>
-            $<$<CONFIG:Release>:${GUROBI_CPP_RELEASE_LIB}>)
-    else()
-        # 1. Find the Core Library (Dynamic)
-        if (APPLE)
-            # On Mac this is libgurobi[ver].dylib
-            file(GLOB GUROBI_CORE_LIB "${GUROBI_PATH}/lib/libgurobi[0-9]*.dylib")
+    # Clarabel (Rust solver with a C/C++ interface, linked statically)
+    set(_clarabel 0)
+    set(_clarabel_inc "")
+    set(_clarabel_lib "")
+    if(CLARABEL_ROOT)
+        find_library(HARMONY_CLARABEL_LIBRARY NAMES libclarabel_c.a clarabel_c.lib clarabel_c
+            PATHS "${CLARABEL_ROOT}/rust_wrapper/target/release" "${CLARABEL_ROOT}/lib" NO_DEFAULT_PATH)
+        if(HARMONY_CLARABEL_LIBRARY AND EXISTS "${CLARABEL_ROOT}/include/clarabel.hpp")
+            set(_clarabel 1)
+            set(_clarabel_inc "${CLARABEL_ROOT}/include")
+            set(_clarabel_lib "${HARMONY_CLARABEL_LIBRARY}")
         else()
-            # On Linux this is libgurobi[ver].so
-            file(GLOB GUROBI_CORE_LIB "${GUROBI_PATH}/lib/libgurobi[0-9]*.so")
+            message(WARNING "CLARABEL_ROOT=${CLARABEL_ROOT}: include/clarabel.hpp or the built library (rust_wrapper/target/release) not found")
         endif()
-
-        # 2. Find the C++ Wrapper (Static)
-        # Usually just libgurobi_c++.a. Unlike Windows, there isn't usually a separate debug version.
-        set(GUROBI_CPP_LIB "${GUROBI_PATH}/lib/libgurobi_c++.a")
-
-        # Fail if either is missing
-        if(NOT GUROBI_CORE_LIB)
-            if (APPLE)
-                message(FATAL_ERROR "Could not find Gurobi core library (libgurobi*.dylib) in ${GUROBI_PATH}/lib")
+    elseif(HARMONY_FETCH_CLARABEL)
+        # Rust toolchain, checked once here so that a broken or half-installed toolchain leaves Clarabel out
+        # instead of failing the build:
+        # - cargo and rustc of the active conda environment first (environment.yml has rust), then the PATH,
+        #   then rustup's %USERPROFILE%\.cargo\bin (Visual Studio builds often do not have it on their PATH);
+        # - rustc is taken next to cargo and handed to cargo as RUSTC (build scripts such as autocfg call it);
+        # - "rustc --version" and "cargo --version" run here, one after the other: a rustup proxy that still has
+        #   to install its toolchain does it now, once, and not in the parallel build scripts of the build,
+        #   where the downloads collide ("could not rename ... .partial", "detected conflict").
+        set(_rust_hints "")
+        if(DEFINED ENV{CONDA_PREFIX})
+            list(APPEND _rust_hints "$ENV{CONDA_PREFIX}/bin" "$ENV{CONDA_PREFIX}/Library/bin")
+        endif()
+        if(DEFINED ENV{CARGO_HOME})
+            list(APPEND _rust_hints "$ENV{CARGO_HOME}/bin")
+        endif()
+        if(DEFINED ENV{USERPROFILE})
+            list(APPEND _rust_hints "$ENV{USERPROFILE}/.cargo/bin")
+        endif()
+        if(DEFINED ENV{HOME})
+            list(APPEND _rust_hints "$ENV{HOME}/.cargo/bin")
+        endif()
+        find_program(HARMONY_CARGO cargo HINTS ${_rust_hints})
+        if(HARMONY_CARGO)
+            get_filename_component(_cargo_dir "${HARMONY_CARGO}" DIRECTORY)
+            find_program(HARMONY_RUSTC rustc HINTS "${_cargo_dir}" NO_DEFAULT_PATH)
+            if(NOT HARMONY_RUSTC)
+                find_program(HARMONY_RUSTC rustc HINTS ${_rust_hints})
+            endif()
+            set(_rust_ok FALSE)
+            if(HARMONY_RUSTC)
+                execute_process(COMMAND "${HARMONY_RUSTC}" --version
+                    RESULT_VARIABLE _rc_res OUTPUT_VARIABLE _rc_out ERROR_VARIABLE _rc_err
+                    OUTPUT_STRIP_TRAILING_WHITESPACE TIMEOUT 900)
+                if(_rc_res EQUAL 0)
+                    execute_process(COMMAND "${CMAKE_COMMAND}" -E env "RUSTC=${HARMONY_RUSTC}" "${HARMONY_CARGO}" --version
+                        RESULT_VARIABLE _cg_res OUTPUT_VARIABLE _cg_out ERROR_VARIABLE _cg_err
+                        OUTPUT_STRIP_TRAILING_WHITESPACE TIMEOUT 900)
+                    if(_cg_res EQUAL 0)
+                        set(_rust_ok TRUE)
+                        message(STATUS "Clarabel: ${_cg_out}, ${_rc_out} (${_cargo_dir})")
+                    else()
+                        message(STATUS "Clarabel: '${HARMONY_CARGO} --version' failed, solver left out: ${_cg_err}")
+                    endif()
+                else()
+                    message(STATUS "Clarabel: '${HARMONY_RUSTC} --version' failed, solver left out: ${_rc_err}\n"
+                                   "   A rustup toolchain that is half installed is repaired by: rustup toolchain uninstall "
+                                   "stable; rustup toolchain install stable --profile minimal. Or build in the conda "
+                                   "environment 'harmony' (environment.yml has rust), or -DHARMONY_FETCH_CLARABEL=OFF.")
+                endif()
             else()
-                message(FATAL_ERROR "Could not find Gurobi core library (libgurobi*.so) in ${GUROBI_PATH}/lib")
+                message(STATUS "Clarabel: cargo found (${HARMONY_CARGO}) but no rustc, solver left out "
+                               "(conda install -c conda-forge rust, or rustup, or -DCLARABEL_ROOT=...)")
+            endif()
+            if(NOT _rust_ok)
+                set(HARMONY_CARGO "")
             endif()
         endif()
-
-        if(NOT EXISTS "${GUROBI_CPP_LIB}")
-            message(FATAL_ERROR "Could not find Gurobi C++ wrapper (libgurobi_c++.a) in ${GUROBI_PATH}/lib")
+        if(HARMONY_CARGO)
+            # Sources only (SOURCE_SUBDIR without a CMakeLists.txt keeps Clarabel's own CMake project, with its
+            # examples, out of this build); the Rust library is built by cargo, always optimised.
+            include(FetchContent)
+            FetchContent_Declare(clarabel_cpp
+                GIT_REPOSITORY https://github.com/oxfordcontrol/Clarabel.cpp.git
+                GIT_TAG v0.11.1
+                GIT_SHALLOW TRUE
+                SOURCE_SUBDIR harmony_sources_only)
+            FetchContent_MakeAvailable(clarabel_cpp)
+            if(EXISTS "${clarabel_cpp_SOURCE_DIR}/include/clarabel.hpp" AND EXISTS "${clarabel_cpp_SOURCE_DIR}/rust_wrapper/Cargo.toml")
+                if(WIN32)
+                    set(_clarabel_lib "${clarabel_cpp_SOURCE_DIR}/rust_wrapper/target/release/clarabel_c.lib")
+                else()
+                    set(_clarabel_lib "${clarabel_cpp_SOURCE_DIR}/rust_wrapper/target/release/libclarabel_c.a")
+                endif()
+                add_custom_command(OUTPUT "${_clarabel_lib}"
+                    # --cap-lints allow: Clarabel's own Rust warnings (unused imports, lifetimes) are not ours
+                    COMMAND "${CMAKE_COMMAND}" -E env "RUSTC=${HARMONY_RUSTC}" "RUSTFLAGS=--cap-lints allow"
+                            "${HARMONY_CARGO}" build --release
+                    WORKING_DIRECTORY "${clarabel_cpp_SOURCE_DIR}/rust_wrapper"
+                    COMMENT "Building Clarabel (cargo build --release)"
+                    VERBATIM)
+                add_custom_target(harmony_clarabel DEPENDS "${_clarabel_lib}")
+                set(_clarabel 1)
+                set(_clarabel_inc "${clarabel_cpp_SOURCE_DIR}/include")
+            else()
+                message(WARNING "Clarabel: the fetched sources are incomplete, solver left out")
+            endif()
+        else()
+            message(STATUS "Clarabel: cargo (Rust) not found, solver left out (conda install -c conda-forge rust, or -DCLARABEL_ROOT=...)")
         endif()
+    endif()
+    if(_clarabel)
+        list(APPEND _found clarabel)
+    endif()
 
-        message(STATUS "Using Gurobi core lib: ${GUROBI_CORE_LIB}")
-        message(STATUS "Using Gurobi C++ lib: ${GUROBI_CPP_LIB}")
+    set(HARMONY_HAVE_GUROBI ${_gurobi} CACHE INTERNAL "")
+    set(HARMONY_HAVE_SCIP ${_scip} CACHE INTERNAL "")
+    set(HARMONY_HAVE_IPOPT ${_ipopt} CACHE INTERNAL "")
+    set(HARMONY_HAVE_CLARABEL ${_clarabel} CACHE INTERNAL "")
+    set(HARMONY_CLARABEL_INCLUDE "${_clarabel_inc}" CACHE INTERNAL "")
+    set(HARMONY_CLARABEL_LINK "${_clarabel_lib}" CACHE INTERNAL "")
 
-        # Link the libraries
-        target_link_libraries(
-            ${TARGET_NAME}
-            PRIVATE
-            "${GUROBI_CPP_LIB}"
-            "${GUROBI_CORE_LIB}")
+    set(_text "// Generated by cmake/dependencies.cmake: OPF solvers of this build.\n#pragma once\n")
+    foreach(_s GUROBI CLARABEL SCIP IPOPT)
+        if(HARMONY_HAVE_${_s})
+            string(APPEND _text "#define HARMONY_HAVE_${_s} 1\n")
+        endif()
+    endforeach()
+    if(HARMONY_HAVE_GUROBI AND GUROBI_PATH)
+        file(TO_CMAKE_PATH "${GUROBI_PATH}" _gp)
+        string(APPEND _text "#define HARMONY_GUROBI_HINT \"${_gp}\"\n")
+    endif()
+    file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated")
+    set(_file "${CMAKE_BINARY_DIR}/generated/Harmony_solvers.h")
+    set(_old "")
+    if(EXISTS "${_file}")
+        file(READ "${_file}" _old)
+    endif()
+    if(NOT "${_old}" STREQUAL "${_text}")
+        file(WRITE "${_file}" "${_text}")
+    endif()
+
+    if(_found)
+        string(REPLACE ";" ", " _list "${_found}")
+        message(STATUS "OPF solvers in this build: ${_list}")
+    else()
+        message(WARNING "No OPF solver found: Harmony builds, but every OPF computation will fail.\n"
+            "Install one of: SCIP (conda install scip), Ipopt (conda install ipopt), "
+            "Clarabel (conda install rust, fetched at configure time).")
+    endif()
+endfunction()
+
+function(link_opf_solvers TARGET_NAME)
+    harmony_find_opf_solvers()
+    target_include_directories(${TARGET_NAME} PRIVATE "${CMAKE_BINARY_DIR}/generated")
+    if(HARMONY_HAVE_SCIP)
+        find_package(SCIP CONFIG QUIET)
+        # the conda package has the release library only: use it for every configuration
+        set_target_properties(libscip PROPERTIES
+            MAP_IMPORTED_CONFIG_DEBUG Release
+            MAP_IMPORTED_CONFIG_RELWITHDEBINFO Release
+            MAP_IMPORTED_CONFIG_MINSIZEREL Release)
+        target_link_libraries(${TARGET_NAME} PRIVATE libscip)
+    endif()
+    if(HARMONY_HAVE_IPOPT)
+        target_include_directories(${TARGET_NAME} PRIVATE "${HARMONY_IPOPT_INCLUDE_DIR}")
+        target_link_libraries(${TARGET_NAME} PRIVATE "${HARMONY_IPOPT_LIBRARY}")
+    endif()
+    if(HARMONY_HAVE_CLARABEL)
+        if(HARMONY_CLARABEL_INCLUDE)
+            target_include_directories(${TARGET_NAME} PRIVATE "${HARMONY_CLARABEL_INCLUDE}")
+        endif()
+        target_link_libraries(${TARGET_NAME} PRIVATE "${HARMONY_CLARABEL_LINK}")
+        if(TARGET harmony_clarabel)
+            add_dependencies(${TARGET_NAME} harmony_clarabel)
+        endif()
+        # system libraries the Rust runtime in the static library needs
+        # (synchronization: WaitOnAddress / WakeByAddress*, used by the Rust std since 1.78)
+        if(WIN32)
+            target_link_libraries(${TARGET_NAME} PRIVATE ws2_32 userenv bcrypt ntdll advapi32 dbghelp synchronization)
+        elseif(APPLE)
+            target_link_libraries(${TARGET_NAME} PRIVATE "-framework Security" "-framework CoreFoundation")
+        else()
+            target_link_libraries(${TARGET_NAME} PRIVATE pthread dl m)
+        endif()
     endif()
 endfunction()

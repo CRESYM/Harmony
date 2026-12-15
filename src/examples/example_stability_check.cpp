@@ -10,6 +10,10 @@
 #include "Solver/Stability_Estimate/Stability_estimate.h"
 #include "Solver/OPF/Powerflow.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_stability_check(bool plotting_enabled /*=true*/) {
     ///* ---------- 0 Set Network Object ---------- */
     Network net;
@@ -26,11 +30,21 @@ void example_stability_check(bool plotting_enabled /*=true*/) {
     Load* load2 = new Load("LOAD02", "AC2", 3, load_params2);
     net.connectElementToBus(load2, 1, bus4_ac);
 
+    // Grid equivalent of the second AC area (voltage and frequency reference): 345 kV behind 0.025 H.
+    // In the OPF it is a generator that can also absorb power.
+    AC_source* grid2 = new AC_source("GRID2", "AC2", 3, 345e3 * std::sqrt(2.0 / 3.0), 0.025);
+    net.connectElementToBus(grid2, 1, bus4_ac);
+    std::map<std::string, double> grid2_info = {
+        {"Pmax", 250.0}, {"Pmin", -250.0}, {"Qmax", 100.0}, {"Qmin", -100.0},
+        {"c2", 0.11}, {"c1", 5.0}, {"c0", 150.0}, {"Vg", 345.0}, {"Ref", 1}
+    };
+    grid2->setOPFInfo(grid2_info);
+
     ///*  ---------- 1.3 Add AC Generators  ---------- */
 
     /// Generator 1
-    double Zsrc = 0.1;
-    AC_source* src1 = new AC_source("SRC01", "AC1", 3, 345e3, Zsrc);
+    double Zsrc = 0.025;
+    AC_source* src1 = new AC_source("SRC01", "AC1", 3, 345e3 * std::sqrt(2.0 / 3.0), Zsrc);   // peak phase voltage of a 345 kV (line-to-line RMS) grid
     net.connectElementToBus(src1, 1, bus1_ac);
     map<string, double> src_info1 = {
         {"Pmax", 250.0},
@@ -83,7 +97,7 @@ void example_stability_check(bool plotting_enabled /*=true*/) {
         0.0,            // Theta (Voltage Angle in rad)
         Vm_peak,        // AC Voltage (V_m) peak phase in V
         50 * 1e6,       // DC power (P_dc) in W
-        400.0 * 1e3,    // DC Voltage (V_dc) in V
+        640.0 * 1e3,    // DC Voltage (V_dc) in V
         0.05,           // Arm Inductance (L_arm) in H
         1.07,           // Arm Resistance (R_arm) in Ω
         0.01,           // Capacitance per Submodule (C_arm) in F
@@ -107,8 +121,6 @@ void example_stability_check(bool plotting_enabled /*=true*/) {
     MMC* mmc1 = new MMC("MMC1", "AC1_DC1", converter_params1, controller_params1);
     net.connectElementToBus(mmc1, 1, bus2_ac);
     net.connectElementToBus(mmc1, 2, bus1_dc);
-    map<string, double> mmc1_info = { {"type_dc", 1}, {"type_ac", 1} };
-    mmc1->setOPFInfo(mmc1_info);
 
     vector<double> converter_params2 = {
         2 * M_PI * 50,  // Omega (Nominal Frequency in rad/s)
@@ -117,7 +129,7 @@ void example_stability_check(bool plotting_enabled /*=true*/) {
         0.0,            // Theta (Voltage Angle in rad)
         Vm_peak,        // AC Voltage (V_m) peak phase in V
         -50 * 1e6,     // DC power (P_dc) in W
-        400.0 * 1e3,    // DC Voltage (V_dc) in V
+        640.0 * 1e3,    // DC Voltage (V_dc) in V
         0.05,           // Arm Inductance (L_arm) in H
         1.07,           // Arm Resistance (R_arm) in Ω
         0.01,           // Capacitance per Submodule (C_arm) in F
@@ -128,7 +140,7 @@ void example_stability_check(bool plotting_enabled /*=true*/) {
     };
     std::vector<double> controller_params2 = {
         1, 0, 0.001103374, 0.00073, 1, 0, // PLL controller parameters
-        1, 0, 2, 82, 1, 400e3, // DC voltage controller parameters
+        1, 0, 0.05, 2.0, 1, 640e3, // DC voltage controller parameters
         0, // active power
         0, // AC voltage
         1, 0, 6.6667e-07, 3.3333e-04, 1, -10e6, // reactive power
@@ -141,19 +153,16 @@ void example_stability_check(bool plotting_enabled /*=true*/) {
     MMC* mmc2 = new MMC("MMC2", "AC2_DC1", converter_params2, controller_params2);
     net.connectElementToBus(mmc2, 1, bus3_ac);
     net.connectElementToBus(mmc2, 2, bus2_dc);
-    map<string, double> mmc2_info = { {"type_dc", 2}, {"type_ac", 1} };
-    mmc2->setOPFInfo(mmc2_info);
 
     ///*----- 3 OPF Implementatiopn ----- */
     PowerFlow pf;
 
-    //const auto& data = net.getNetData();
     std::map<std::string, double> global_params;
     double omega = 2 * M_PI * 50;
     global_params["omega"] = omega;
     global_params["baseMVA"] = 100;
     global_params["ACbaseKV"] = 345.0; // Base voltage in kV, can be adjusted as needed
-    global_params["DCbaseKV"] = 400.0; // Base voltage for DC, can be adjusted as needed
+    global_params["DCbaseKV"] = 640.0; // Base voltage for DC, can be adjusted as needed
     global_params["ACZbase"] =
         global_params["ACbaseKV"] * global_params["ACbaseKV"]
         / global_params["baseMVA"];
@@ -181,7 +190,6 @@ void example_stability_check(bool plotting_enabled /*=true*/) {
     if (plotting_enabled) {
         mmc2->plotYParameters(1, 1000, 400);
 
-	//stability->writeFileTF("MMC2", "DC", 10, 2000, 500);
 	    stability->bodeplotTF("MMC2", "DC", 0.1, 10000, 500);
 	    stability->nyquistplotTF("MMC2", "DC", 10, 2000, 400);
     }

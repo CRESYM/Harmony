@@ -1,0 +1,298 @@
+{
+  "title": "Two-level GFM inverter (EPRI generic PV inverter, PLL-based GFM, averaged): Harmony vs PSCAD (DLIA)",
+  "description": "EPRI generic PV inverter (PSCAD knowledge base 894), GFM mode wtype 0 (PLL-based: P-f droop on the P loop, AC-voltage loop with the Q-V droop), unit level, averaged bridge, ideal 1.4 kV source; scanned with DLIA (20 Nov 2026). Harmony: 2lc with the extras and the voltage_droop; values from PSCAD, nothing fitted.",
+  "runs": {
+    "m1": {
+      "json": "harmony/m1.json",
+      "frequencies_from": "m1",
+      "dense_points": 300
+    },
+    "m2": {
+      "json": "harmony/m2.json",
+      "frequencies_from": "m2",
+      "dense_points": 300
+    },
+    "m3": {
+      "json": "harmony/m3.json",
+      "frequencies_from": "m3",
+      "dense_points": 300
+    },
+    "m4": {
+      "json": "harmony/m4.json",
+      "frequencies_from": "m4",
+      "dense_points": 300
+    }
+  },
+  "references": {
+    "m1": {
+      "file": "data/m1_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)"
+    },
+    "m2": {
+      "file": "data/m2_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "m3": {
+      "file": "data/m3_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    },
+    "m4": {
+      "file": "data/m4_Y.csv",
+      "label": "PSCAD (DLIA, 10 $\\mu$s)"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "m1",
+      "title": "M1: GFM, rated P: Harmony vs PSCAD",
+      "model": {
+        "run": "m1",
+        "file": "VSC.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            1,
+            2
+          ],
+          "diag": [
+            1,
+            -1
+          ],
+          "scale": -1
+        }
+      },
+      "reference": {
+        "ref": "m1"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_m1",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          45
+        ],
+        [
+          45,
+          75
+        ],
+        [
+          75,
+          300
+        ],
+        [
+          300,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      }
+    },
+    {
+      "name": "m2",
+      "title": "M2: GFM, P = 0.5 pu: Harmony vs PSCAD",
+      "model": {
+        "run": "m2",
+        "file": "VSC.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            1,
+            2
+          ],
+          "diag": [
+            1,
+            -1
+          ],
+          "scale": -1
+        }
+      },
+      "reference": {
+        "ref": "m2"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_m2",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          45
+        ],
+        [
+          45,
+          75
+        ],
+        [
+          75,
+          300
+        ],
+        [
+          300,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      }
+    },
+    {
+      "name": "m3",
+      "title": "M3: GFM, P-f droop x 2: Harmony vs PSCAD",
+      "model": {
+        "run": "m3",
+        "file": "VSC.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            1,
+            2
+          ],
+          "diag": [
+            1,
+            -1
+          ],
+          "scale": -1
+        }
+      },
+      "reference": {
+        "ref": "m3"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_m3",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          45
+        ],
+        [
+          45,
+          75
+        ],
+        [
+          75,
+          300
+        ],
+        [
+          300,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      }
+    },
+    {
+      "name": "m4",
+      "title": "M4: GFM, Q-V droop x 2: Harmony vs PSCAD",
+      "model": {
+        "run": "m4",
+        "file": "VSC.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            1,
+            2
+          ],
+          "diag": [
+            1,
+            -1
+          ],
+          "scale": -1
+        }
+      },
+      "reference": {
+        "ref": "m4"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_m4",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        2000
+      ],
+      "bands": [
+        [
+          0.5,
+          10
+        ],
+        [
+          10,
+          45
+        ],
+        [
+          45,
+          75
+        ],
+        [
+          75,
+          300
+        ],
+        [
+          300,
+          2001
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      }
+    }
+  ]
+}

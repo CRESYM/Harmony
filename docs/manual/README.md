@@ -48,6 +48,8 @@ Certificates live **in** this manual: [Chapter 8](08-certificates.md) (detail) a
 | [10](10-troubleshooting.md) | Troubleshooting | Common errors and fixes |
 | [11](11-command-line.md) | Command-line interface | `--cpp` / `--json` reference |
 | [12](12-harmony-ui.md) | HarmonyUI | Graphical launcher, plots, PNG export |
+| [13](13-scripting.md) | Scripting from other languages | Python, MATLAB/Octave, Julia; `--validate`, `--set`, JSON Schema |
+| [14](14-web-gui.md) | Web GUI | Drag-and-drop network editor, run panel and live result plots |
 
 ---
 
@@ -59,9 +61,11 @@ Certificates live **in** this manual: [Chapter 8](08-certificates.md) (detail) a
 | Run Harmony (GUI) | [Chapter 12](12-harmony-ui.md) · [running-harmony.md](../running-harmony.md) |
 | Run Harmony (CLI) | [Chapter 11](11-command-line.md) · [running-harmony.md](../running-harmony.md) |
 | Hybrid AC–DC stability | `Harmony --cpp stability_check` · [Chapter 7](07-analysis-workflows.md) |
-| Optimal power flow | `Harmony --cpp opf` · [Chapter 7](07-analysis-workflows.md) |
+| Optimal power flow | `Harmony --cpp opf_ac` · [Chapter 7](07-analysis-workflows.md) |
 | Device certificates | `Harmony --cpp certificate_figures` · [Chapter 8](08-certificates.md) |
 | Define a case without C++ | `Harmony --json …` · [Chapter 5](05-json-input.md) |
+| Script studies (Python / MATLAB / Julia) | `pip install -e bindings/python` · [Chapter 13](13-scripting.md) |
+| Draw a network and run it | `python -m harmony gui` · [Chapter 14](14-web-gui.md) |
 | MMC parameters | [Chapter 6 § MMC](06-component-reference.md#62-modular-multilevel-converter-mmc) |
 | Unit tests | [Chapter 2 § Tests](02-getting-started.md#27-running-the-test-suite) |
 | Full docs map | [docs/README.md](../README.md) |
@@ -74,9 +78,12 @@ Certificates live **in** this manual: [Chapter 8](08-certificates.md) (detail) a
 Harmony/
 ├── src/                  Main library, CLI, UI, examples, json/
 ├── tests/                GoogleTest suite
+├── schema/               JSON Schema + component catalogue
+├── bindings/             Python, MATLAB/Octave and Julia scripting packages
+├── gui/                  Web GUI (React Flow) — Chapter 14
 ├── install/res/          Overview figure (HARMONY_figure.png)
 └── docs/                 Documentation hub → README.md
-    ├── manual/           This user manual (chapters 1–12)
+    ├── manual/           This user manual (chapters 1–14)
     ├── installation.md
     ├── running-harmony.md
     ├── input-file-format.md

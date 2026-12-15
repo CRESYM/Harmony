@@ -3,6 +3,8 @@
 #include <sstream>
 #include <filesystem> // For checking output files
 #include "examples/Examples.h"
+#include "core/Output_paths.h"
+
 
 class TestExamples : public testing::Test {
 protected:
@@ -12,6 +14,9 @@ protected:
 
     // Runs automatically BEFORE each TEST_F
     void SetUp() override {
+        // The examples write to the default folder ./files; a JSON run earlier in the suite leaves the output
+        // folder of its own case set.
+        harmony_output::setDirectory(harmony_output::defaultDirectory());
         // Setup simulated input: a single newline character
         simulated_input.str("\n");
         
@@ -43,6 +48,15 @@ TEST_F(TestExamples, MMC) {
     std::filesystem::remove("files/MMC1.csv");
 }
 
+// RES plant examples: equilibrium + A/B/C/D must solve with the bundled data.
+TEST_F(TestExamples, WT4_plant) {
+    EXPECT_NO_THROW(example_WT4_plant(false));
+}
+
+TEST_F(TestExamples, WT3_plant) {
+    EXPECT_NO_THROW(example_WT3_plant(false));
+}
+
 TEST_F(TestExamples, MMC_GFM) {
     try {
         example_MMC_gfm(false);
@@ -57,16 +71,6 @@ TEST_F(TestExamples, Certificate_figures) {
     } catch (...) {
         GTEST_SKIP() << "Skipped (KINSOL convergence or SEH fault in certificate example)";
     }
-}
-
-TEST_F(TestExamples, WT_type_3) {
-    EXPECT_NO_THROW(example_WT_type_3(false));
-    EXPECT_TRUE(std::filesystem::exists("files/DFIG.csv"));
-    std::filesystem::remove("files/DFIG.csv");
-}
-
-TEST_F(TestExamples, WT_type_4) {
-    EXPECT_NO_THROW(example_WT_type_4(false));
 }
 
 TEST_F(TestExamples, PV_plant) {
@@ -116,22 +120,25 @@ TEST_F(TestExamples, DQsym_DSSS2) {
     EXPECT_NO_THROW(example_DQsym_DSSS2(false));
     
     // Verify the generated files
-    EXPECT_TRUE(std::filesystem::exists("dsss2_abc_output.csv"));
+    // (in the output folder, files/, not in the working directory)
+    EXPECT_TRUE(std::filesystem::exists(harmony_output::file("dsss2_abc_output.csv")));
     
     // Clean up the file after the test so the next run is fresh
-    std::filesystem::remove("dsss2_abc_output.csv");
+    std::filesystem::remove(harmony_output::file("dsss2_abc_output.csv"));
 }
 
 TEST_F(TestExamples, DQsym_RLC) {
     EXPECT_NO_THROW(example_DQsym_RLC(false));
-    EXPECT_TRUE(std::filesystem::exists("DQsymRLC_abc_output.csv"));
-    std::filesystem::remove("DQsymRLC_abc_output.csv");
+    EXPECT_TRUE(std::filesystem::exists(harmony_output::file("DQsymRLC_abc_output.csv")));
+    std::filesystem::remove(harmony_output::file("DQsymRLC_abc_output.csv"));
 }
 
 TEST_F(TestExamples, DQsym_Simple_MMC) {
     EXPECT_NO_THROW(example_DQsym_Simple_MMC(false));
-    EXPECT_TRUE(std::filesystem::exists("DQsym_MMC_SigmaDelta.csv"));
-    std::filesystem::remove("DQsym_MMC_SigmaDelta.csv");
+    // Bare file names go to the output folder (files/), as in the JSON twin dqsym_mmc.json.
+    const std::string csv = harmony_output::file("DQsym_MMC_SigmaDelta.csv");
+    EXPECT_TRUE(std::filesystem::exists(csv));
+    std::filesystem::remove(csv);
 }
 
 TEST_F(TestExamples, DQsym_math_operations) {
@@ -147,17 +154,17 @@ TEST_F(TestExamples, State_Space) {
 }
 
 // ----------------------------------------------------------------------------
-// Solvers - Stability Estimate (failing)
+// Solvers - Stability Estimate
 // ----------------------------------------------------------------------------
 
-//TEST_F(TestExamples, Stability_Check) {
-//    EXPECT_NO_THROW(example_stability_check(false));
-//}
+TEST_F(TestExamples, Stability_Check) {
+    EXPECT_NO_THROW(example_stability_check(false));
+}
 
 // ----------------------------------------------------------------------------
-// Solvers - Point 2 Point Case (failing)
+// Solvers - Point 2 Point Case
 // ----------------------------------------------------------------------------
 
-//TEST_F(TestExamples, Point2Point_Case) {
-//    EXPECT_NO_THROW(example_point2point_case());
-//}
+TEST_F(TestExamples, Point2Point_Case) {
+    EXPECT_NO_THROW(example_point2point_case());
+}

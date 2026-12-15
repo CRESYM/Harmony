@@ -31,14 +31,25 @@ set(TESTHARMONY_SOURCES
     testswitch.cpp
     testrealtransformer.cpp
     testtransformerclassic.cpp
+    testPortStateSpace.cpp
     testMMC.cpp
     test2LC.cpp
     testPVgeneric.cpp
+    testWT4plant.cpp
+    testNamedBlocks.cpp
     testStabilityEstimate.cpp
     testCertificate.cpp
     testOPF.cpp
+    testOpfBranch.cpp
+    testPiLine.cpp
+    testOpfSolvers.cpp
+    testDQsymDC.cpp
+    testDQsymFeatures.cpp
+    testGenerator.cpp
     testJsonPipeline.cpp
+    testJsonOverrides.cpp
     testexamples.cpp
+    testExamplePairing.cpp
     utils.cpp
 )
 
@@ -58,6 +69,7 @@ file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/files")
 
 
 # Enable test coverage
+option(ENABLE_TEST_COVERAGE "Enable test coverage tracking" OFF)
 if(ENABLE_TEST_COVERAGE)
     target_compile_options(testharmony PRIVATE -O0 -g --coverage)
     target_link_options(testharmony PRIVATE --coverage)
@@ -76,9 +88,10 @@ link_symengine(testharmony)
 link_sundials(testharmony)
 link_implot(testharmony)
 link_gurobi(testharmony)
+link_opf_solvers(testharmony)
 link_nlohmann_json(testharmony)
 
-target_link_libraries(testharmony PRIVATE harmony_core harmony_examples harmony_core)
+target_link_libraries(testharmony PRIVATE harmony_cli harmony_examples harmony_core)
 
 include(FetchContent)
 FetchContent_Declare(

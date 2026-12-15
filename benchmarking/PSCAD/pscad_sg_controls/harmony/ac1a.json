@@ -1,0 +1,68 @@
+{
+  "simulation": {
+    "title": "pscad_sg_ac1a",
+    "description": "PSCAD sync_motor machine, motor at Tm = -0.5 pu with AC1A; operating point at the DLIA scan block. Ra = 0.003059 pu from Ta. TR = 0.02 s is PSCAD's machine Vt smoothing Ts (PSCAD AC1A TR = 0).",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 1000,
+      "points": 40
+    }
+  },
+  "buses": [
+    {
+      "id": "bus1",
+      "location": "AC1",
+      "pins": 3
+    }
+  ],
+  "components": [
+    {
+      "id": "G1",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 13800.0,
+      "machine": {
+        "S_MVA": 120,
+        "V_kV": 13.8,
+        "f_Hz": 60,
+        "Ra": 0.003059,
+        "Xl": 0.163,
+        "Xd": 1.014,
+        "Xd_p": 0.314,
+        "Xd_pp": 0.28,
+        "Xq": 0.77,
+        "Xq_pp": 0.375,
+        "Td0_p": 6.55,
+        "Td0_pp": 0.039,
+        "Tq0_pp": 0.071,
+        "H": 3.117,
+        "D": 0
+      },
+      "exciter": {
+        "type": "ac1a",
+        "TR": 0.02
+      },
+      "governor": {
+        "type": "none"
+      },
+      "operating_point": {
+        "P_MW": -60.11906,
+        "Q_MVAr": 0.46395,
+        "V_pu": 0.996833,
+        "angle_deg": -0.0014
+      },
+      "connected_bus": {
+        "bus_id": "bus1",
+        "terminal": 1
+      }
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "G1"
+    }
+  ]
+}

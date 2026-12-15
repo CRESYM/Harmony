@@ -1,0 +1,368 @@
+{
+  "simulation": {
+    "title": "point2point_case",
+    "description": "Point-to-point HVDC link between two AC systems, MISOCP OPF (JSON equivalent of example_point2point_case); grid equivalents in both AC areas.",
+    "output_directory": "./files",
+    "nominal_power": 100,
+    "nominal_voltage": 345.0,
+    "dc_nominal_voltage": 640.0,
+    "omega": 314.1592653589793
+  },
+  "buses": [
+    {
+      "id": "ACBUS01",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS02",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS03",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS04",
+      "location": "AC2",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS05",
+      "location": "AC2",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS06",
+      "location": "AC2",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "DCBUS01",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    },
+    {
+      "id": "DCBUS02",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "LOAD02",
+      "location": "AC2",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2280.0,
+        1.457,
+        0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS06",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SRC01",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 281691.3786616803,
+      "values": [
+        0.025
+      ],
+      "opf_info": {
+        "Pmax": 250.0,
+        "Pmin": 10.0,
+        "Qmax": 10.0,
+        "Qmin": -10.0,
+        "c2": 0.11,
+        "c1": 5.0,
+        "c0": 150,
+        "Ref": 1,
+        "Vg": 365.7
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS01",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "br1_ac",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        1.25,
+        35.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "br2_ac",
+      "location": "AC2",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        1.25,
+        35.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS05",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS06",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "TR1",
+      "location": "AC1",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.125,
+        "L_primary": 1000.0,
+        "R_secondary": 0.125,
+        "L_secondary": 1000.0,
+        "M": 999.9525
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS03",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "TR2",
+      "location": "AC2",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.125,
+        "L_primary": 1000.0,
+        "R_secondary": 0.125,
+        "L_secondary": 1000.0,
+        "M": 999.9525
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS04",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS05",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "br1_dc",
+      "location": "DC1",
+      "type": "impedance",
+      "pins": 2,
+      "values": [
+        10.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "DCBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "MMC1",
+      "location": "AC1_DC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.159265358979,
+        "P_nom": 50000000.0,
+        "Q_nom": 0.0,
+        "theta_nom": 0.0,
+        "V_ac": 281691.3786616803,
+        "P_dc": 50000000.0,
+        "V_dc": 640000.0,
+        "L_arm": 0.05,
+        "R_arm": 1.07,
+        "C_arm": 0.01,
+        "N_sm": 400,
+        "L_reactor": 0.0005,
+        "R_reactor": 0.0001,
+        "t_delay": 0.0
+      },
+      "controllers": {
+        "pll": { "kp": 0.001103374, "ki": 0.00073, "ref": 0 },
+        "active_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": 50000000.0 },
+        "reactive_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": 0 },
+        "energy": { "kp": 120, "ki": 400, "ref": 0 },
+        "zcc": { "kp": 19.93, "ki": 4500, "ref": 166.67 },
+        "occ": { "kp": 117.93, "ki": 85000.0, "ref": [666.67, 0] },
+        "ccc": { "kp": 19.93, "ki": 4500, "ref": [0, 0] }
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS03",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS01",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "MMC2",
+      "location": "AC2_DC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.159265358979,
+        "P_nom": -50000000.0,
+        "Q_nom": -20000000.0,
+        "theta_nom": 0.0,
+        "V_ac": 281691.3786616803,
+        "P_dc": -50000000.0,
+        "V_dc": 640000.0,
+        "L_arm": 0.05,
+        "R_arm": 1.07,
+        "C_arm": 0.01,
+        "N_sm": 400,
+        "L_reactor": 0.0005,
+        "R_reactor": 0.0001,
+        "t_delay": 0.0
+      },
+      "controllers": {
+        "pll": { "kp": 0.001103374, "ki": 0.00073, "ref": 0 },
+        "dc_voltage": { "kp": 0.05, "ki": 2.0, "ref": 640000.0 },
+        "reactive_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": -20000000.0 },
+        "energy": { "kp": 120, "ki": 400, "ref": 0 },
+        "zcc": { "kp": 19.93, "ki": 4500, "ref": -41.66 },
+        "occ": { "kp": 117.93, "ki": 85000.0, "ref": [-89.71, 0] },
+        "ccc": { "kp": 19.93, "ki": 4500, "ref": [0, 0] }
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS04",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "GRID2",
+      "location": "AC2",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 281691.3786616803,
+      "values": [
+        0.025
+      ],
+      "opf_info": {
+        "Pmax": 250.0,
+        "Pmin": -250.0,
+        "Qmax": 100.0,
+        "Qmin": -100.0,
+        "c2": 0.11,
+        "c1": 5.0,
+        "c0": 150.0,
+        "Vg": 345.0,
+        "Ref": 1.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS06",
+        "terminal": 1
+      },
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "opf",
+      "vsc_control": false,
+      "write_txt": false,
+      "plot_result": true,
+      "print_info": true,
+      "misocp": true
+    },
+    {
+      "type": "stability_assessment",
+      "converter_id": "MMC1",
+      "location": "AC",
+      "frequency_range": {
+        "start": 1,
+        "end": 1000,
+        "points": 200
+      },
+      "plot": true,
+      "plot_type": "bode"
+    },
+    {
+      "type": "stability_assessment",
+      "converter_id": "MMC2",
+      "location": "DC",
+      "frequency_range": {
+        "start": 1,
+        "end": 1000,
+        "points": 200
+      },
+      "plot": true,
+      "plot_type": "nyquist"
+    },
+    {
+      "type": "stability_assessment",
+      "location": "system",
+      "plot_type": "nyquist",
+      "frequency_range": {
+        "start": 1,
+        "end": 1000,
+        "points": 200
+      },
+      "plot": true
+    }
+  ]
+}

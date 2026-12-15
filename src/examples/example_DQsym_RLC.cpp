@@ -3,9 +3,16 @@
  * @brief Runnable example: Simple RLC circuit in the DQsym framework.
  */
 #include "Examples.h"
+#include "core/Output_paths.h"
+#include <chrono>
+#include <iomanip>
 
 #include "Solver/DQsym/DQsym.h"
 #include "Solver/Helper_Functions/Helper_Functions.h"
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 void example_DQsym_RLC(bool plotting_enabled /*=true*/)
 {
@@ -13,7 +20,6 @@ void example_DQsym_RLC(bool plotting_enabled /*=true*/)
 
     DQsym dq;
     DSSState st;
-    //dq.reset();
 
     Eigen::MatrixXcd Ad(6, 6);
     Ad <<
@@ -80,6 +86,7 @@ void example_DQsym_RLC(bool plotting_enabled /*=true*/)
         cd(0, 0), cd(-216.5, 514.10000000000002), cd(-400.19999999999999, 211.40000000000001), cd(-82.400000000000006, -141.30000000000001), cd(-536.90000000000009, 212.40000000000001), cd(-515.59999999999991, -399.89999999999998),
         cd(0, 0), cd(-119.40000000000001, -115.7), cd(-335.69999999999999, -128.80000000000001), cd(-889.59999999999991, -92.899999999999991), cd(3.2000000000000002, -257.60000000000002), cd(242.69999999999999, 301.70000000000005);
 
+    const auto loopStart = std::chrono::steady_clock::now();
     for (int k = 0; k < N; ++k)
     {
         const double t = t0 + k * dt;
@@ -105,7 +112,10 @@ void example_DQsym_RLC(bool plotting_enabled /*=true*/)
         }
     }
 
-    
+    const double loopSeconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - loopStart).count();
+    // Same line format as benchmarking/dqsym_rlc (Python/Julia twins) for the timing chart.
+    std::cout << "Harmony DQsym RLC: steps=" << N << ", time_s=" << std::setprecision(9) << loopSeconds << "\n";
+
     std::vector<Eigen::MatrixXd> values;
 
     values.push_back(brkHistory.cast<double>());
@@ -123,9 +133,9 @@ void example_DQsym_RLC(bool plotting_enabled /*=true*/)
         headers.push_back("xa" + std::to_string(g + 1));
     }
 
-    write_file(time, values, headers, "DQsymRLC_abc_output.csv");
+    write_file(time, values, headers, harmony_output::file("DQsymRLC_abc_output.csv"));
 
-    std::cout << "Wrote DQsymRLC_abc_output.csv\n";
+    std::cout << "Wrote " << harmony_output::file("DQsymRLC_abc_output.csv") << "\n";
 
     if (plotting_enabled){
         DQsymResult result;
