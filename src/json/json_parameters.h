@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include <nlohmann/json.hpp>
+#include "core/Json.h"
 #include <symengine/basic.h>
 
 using JSON = nlohmann::json;

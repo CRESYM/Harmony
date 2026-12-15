@@ -1,0 +1,100 @@
+{
+  "title": "Grid-forming MMC station (CIGRE B4, averaged arms): Harmony vs PSCAD (DLIA)",
+  "comparisons": {
+    "g1": {
+      "points": 35,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.03651705935506223,
+      "max_rel_error": 0.8334856352419027,
+      "max_error_frequency_Hz": 300.0,
+      "median_rel_error": 0.00514336118655842,
+      "band_mean_rel_error": {
+        "0.5-10 Hz": 0.003914482222150979,
+        "10-50 Hz": 0.007193511642632142,
+        "50-100 Hz": 0.010544450538349945,
+        "100-500 Hz": 0.09596833317809599,
+        "500-2001 Hz": 0.00065285813253269
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "figures": [
+        "results/overlay_g1.svg",
+        "results/overlay_g1.pdf"
+      ]
+    },
+    "g2": {
+      "points": 35,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.02883442128660941,
+      "max_rel_error": 0.5795484173263687,
+      "max_error_frequency_Hz": 300.0,
+      "median_rel_error": 0.004816900625406545,
+      "band_mean_rel_error": {
+        "0.5-10 Hz": 0.0033481763951234236,
+        "10-50 Hz": 0.006830429056413249,
+        "50-100 Hz": 0.010456382559553203,
+        "100-500 Hz": 0.07411850696593254,
+        "500-2001 Hz": 0.0006449280759759219
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "figures": [
+        "results/overlay_g2.svg",
+        "results/overlay_g2.pdf"
+      ]
+    },
+    "g3": {
+      "points": 40,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.034438749825269295,
+      "max_rel_error": 0.8554139338402104,
+      "max_error_frequency_Hz": 300.0,
+      "median_rel_error": 0.0069056075073009975,
+      "band_mean_rel_error": {
+        "0.5-10 Hz": 0.004234514866060623,
+        "10-50 Hz": 0.009522231049594456,
+        "50-100 Hz": 0.015130603390422754,
+        "100-500 Hz": 0.09470532719324082,
+        "500-2001 Hz": 0.000665139716991542
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "figures": [
+        "results/overlay_g3.svg",
+        "results/overlay_g3.pdf"
+      ]
+    },
+    "g4": {
+      "points": 40,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.08403910887850781,
+      "max_rel_error": 2.4471800255296072,
+      "max_error_frequency_Hz": 300.0,
+      "median_rel_error": 0.006362681974518508,
+      "band_mean_rel_error": {
+        "0.5-10 Hz": 0.0037338694423475136,
+        "10-50 Hz": 0.007063956326699011,
+        "50-100 Hz": 0.04465473797062764,
+        "100-500 Hz": 0.23978663134011446,
+        "500-2001 Hz": 0.0006634540111225556
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "figures": [
+        "results/overlay_g4.svg",
+        "results/overlay_g4.pdf"
+      ]
+    }
+  },
+  "harmony_seconds": {
+    "g1": 0.268,
+    "g2": 0.246,
+    "g3": 0.239,
+    "g4": 0.222
+  },
+  "wall_seconds": 103.62
+}

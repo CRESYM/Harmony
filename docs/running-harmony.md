@@ -91,8 +91,10 @@ build\Release\Harmony.exe --json src/examples/json/stability_check.json --verbos
 | `--help`, `-h` | Print usage (includes ASCII banner) |
 | `--list-cpp` | List available C++ examples |
 | `--list-json` | List JSON files in search paths |
-| `--cpp <name>` | Run a C++ example (e.g. `stability_check`, `mmc`, `opf`) |
+| `--cpp <name>` | Run a C++ example (e.g. `stability_check`, `mmc`, `opf_ac`) |
 | `--json <file>` | Run a JSON simulation file |
+| `--validate <file>` | Validate a JSON file only (exit code 0 = valid) |
+| `--state-names <file>` | Print the DQsym plant state names (`x0`, `x1`, …) of a case as JSON |
 
 ### Options
 
@@ -102,6 +104,8 @@ build\Release\Harmony.exe --json src/examples/json/stability_check.json --verbos
 | `--verbose`, `-v` | Extra console output |
 | `--json-path <dir>` | Replace default JSON search directories (repeatable) |
 | `--search-path <dir>` | Append directory for resolving JSON filenames (repeatable) |
+| `--set NAME=VALUE` / `--set /json/pointer=VALUE` | Override a parameter or any field before validation (repeatable) — see [Scripting](manual/13-scripting.md) |
+| `--output-dir <dir>` | Result folder for this run (overrides `simulation.output_directory`) |
 
 Example names for `--cpp` omit the `example_` prefix: `example_stability_check` → `--cpp stability_check`.
 
@@ -147,7 +151,7 @@ List and run bundled demonstrations:
 ```bash
 Harmony --list-cpp
 Harmony --cpp mmc
-Harmony --cpp opf --no-plot
+Harmony --cpp opf_ac --no-plot
 Harmony --cpp dqsym_simple_mmc --verbose
 ```
 
@@ -159,9 +163,9 @@ Common examples:
 | `mmc` | MMC equilibrium and Y-matrix |
 | `mmc_gfm` | GFM MMC mode + StabilityEstimate (`H = Y Z_eq`) |
 | `certificate_figures` | Paper-style passivity/phase/gate/(P,Q)/local-vs-H certificate plots |
-| `opf`, `opf_csv`, `opf_1`, `opf_csv_1`, `opf_pv`, `opf_wt` | Optimal power flow |
+| `opf_ac`, `opf_slo`, `opf_csv`, `opf_csv_1`, `opf_pv`, `opf_wt`, `opf_ieee9`, `opf_ieee39`, … | Optimal power flow (all names starting with `opf`; `Harmony --list-cpp`) |
 | `cable`, `ohl` | Line/cable Y-parameter sweeps |
-| `wt_type_3`, `pv_plant` | RES models |
+| `wt3_plant`, `wt4_plant`, `pv_plant` | RES models |
 | `dqsym_rlc`, `dqsym_simple_mmc` | Dynamic phasor (DQsym) |
 
 See also [Manual Chapter 8 — Certificates](manual/08-certificates.md) for the five certificate workflows (device gate, PnP library, operating region, GFM tuning, local vs system).
@@ -226,7 +230,7 @@ Create `./files` if needed, or set `"output_directory"` in the JSON `simulation`
 | `Unknown C++ example` | Run `--list-cpp` for valid names. |
 | JSON file not found | Run `Harmony --list-json`. Use repo root as cwd, a full path, or `--json-path`. |
 | Plots block the terminal (CLI) | Use `--no-plot`. In HarmonyUI, leave **Plot** unchecked. |
-| OPF fails | Ensure Gurobi is installed and `GUROBI_PATH` was set at configure time. |
+| OPF fails | The log names the solver and the reason. `Harmony --list-solvers` shows the OPF solvers of the build; choose one with `--opf-solver clarabel` (or `gurobi`, `scip`, `ipopt`). |
 | HarmonyUI: no charts | Check **Plot** before Run; JSON needs `"plot": true` or `"plot_result": true`. |
 | ImGui focus / plot crash (old builds) | Use current HarmonyUI with embedded **Plots** tab (single window). |
 

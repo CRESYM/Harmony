@@ -1,68 +1,75 @@
 /**
  * @file ProportionalIntegral_controller.cpp
- * @brief Implementation of Proportional–integral (PI) controller.
+ * @brief Implementation of the proportional–integral (PI) controller.
  */
 #include "ProportionalIntegral_controller.h"
 
-/**
- * @brief Update controller parameters (if dynamic change is needed).
- *
- * @param newKp New proportional gain.
- * @param newKi New integral gain.
- * @param newZeta New damping ratio.
- * @param newBandwidth New bandwidth (Hz).
- */
+#include <algorithm>
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void ProportionalIntegralController::updateParameters(double newKp, double newKi, double newZeta, double newBandwidth) {
-    Kp = newKp;
-    Ki = newKi;
+    std::fill(kp_.begin(), kp_.end(), newKp);
+    std::fill(ki_.begin(), ki_.end(), newKi);
     zeta = newZeta;
     bandwidth = newBandwidth;
-    std::cout << "Controller parameters updated: \n"
-        << "  New Proportional Gain (Kp): " << Kp << "\n"
-        << "  New Integral Gain (Ki): " << Ki << "\n"
-        << "  New Damping Ratio (zeta): " << zeta << "\n"
-        << "  New Bandwidth: " << bandwidth << " Hz\n";
 }
 
 /**
- * @brief Defines the differential equations for a vector PI controller.
- * 
- * This function computes the error between the reference and input, updates the integrator state,
- * and calculates the PI controller output for each channel. The returned vector concatenates the
- * state derivatives and controller outputs.
- * 
- * @param x Integrator state vector.
- * @param u Input (measured) vector.
- * @param c Constant/reference output signal vector.
- * @return Eigen::VectorXd Concatenated vector of state derivatives and controller outputs.
+ * @brief Vector PI: [dx/dt; y] with dx_i/dt = r_i - u_i and y_i = Kp_i (r_i - u_i) + Ki_i x_i + c_i.
  */
 Eigen::VectorXd ProportionalIntegralController::define_equations(const Eigen::VectorXd& x, const Eigen::VectorXd& u, const Eigen::VectorXd& c) {
-    Eigen::MatrixXd dx_dt(reference.size(), 1); // Error signal (state derivative)
-    Eigen::MatrixXd output(reference.size(), 1); // PI controller output
-    for (int i = 0; i < reference.size(); ++i) {
-        dx_dt(i) = (reference[i] - u(i));
-        output(i) = Kp * dx_dt(i) + Ki * x(i) + c(i);
+    const int n = static_cast<int>(reference.size());
+    Eigen::VectorXd r(x.size() + n);
+    for (int i = 0; i < n; ++i) {
+        const double e = reference[static_cast<size_t>(i)] - u(i);
+        r(i) = e;
+        r(x.size() + i) = kp_[static_cast<size_t>(i)] * e + ki_[static_cast<size_t>(i)] * x(i) + c(i);
     }
-    Eigen::VectorXd state_derivative = Eigen::VectorXd::Zero(x.size() + output.size());
-    state_derivative << dx_dt, output;
-    return state_derivative;
+    return r;
 }
 
 /**
- * @brief Defines the differential equations for a scalar PI controller.
- * 
- * This function computes the error between the reference and input, updates the integrator state,
- * and calculates the PI controller output. The returned vector contains the state derivative and controller output.
- * 
- * @param x Integrator state (scalar).
- * @param u Input (measured) value.
- * @param c Constant/reference output signal.
- * @return Eigen::VectorXd Vector containing state derivative and controller output.
+ * @brief Scalar PI: [dx/dt; y] with dx/dt = r - u and y = Kp (r - u) + Ki x + c.
  */
 Eigen::VectorXd ProportionalIntegralController::define_equations(const double x, const double u, const double c) {
-    double dx_dt = (reference[0] - u);
-    double output = Kp * dx_dt + Ki * x + c;
-    Eigen::VectorXd state_derivative = Eigen::VectorXd::Zero(2);
-    state_derivative << dx_dt, output;
-    return state_derivative;
+    const double e = reference[0] - u;
+    Eigen::VectorXd r(2);
+    r << e, kp_[0] * e + ki_[0] * x + c;
+    return r;
+}
+
+ProportionalIntegralController::Step ProportionalIntegralController::step(int ch, double x, double u, double c,
+    bool windup_active) const
+{
+    const size_t k = static_cast<size_t>(ch);
+    const double e = reference[k] - u;
+    const double kp = kp_[k], ki = ki_[k];
+    // PI part and the state derivative without a limit
+    const double yPI = sat_.integral_state ? kp * e + x : kp * e + ki * x;
+    Step s;
+    s.dx = sat_.integral_state ? ki * e : e;
+    if (!(sat_.limit > 0.0)) {
+        s.y = yPI + c;
+        return s;
+    }
+    const double lim = sat_.limit;
+    const double yLim = std::clamp(yPI, -lim, lim);
+    if (windup_active) {
+        if (sat_.windup == Saturation::Windup::BackCalculation) {
+            s.dx = sat_.integral_state ? ki * (e + sat_.k_aw * (yLim - yPI)) : e + sat_.k_aw * (yLim - yPI);
+            if (sat_.hold_integral) {
+                const double I = sat_.integral_state ? x : ki * x;   // the integral part
+                if ((I >= lim && s.dx > 0.0) || (I <= -lim && s.dx < 0.0)) s.dx = 0.0;
+            }
+        }
+        else if (sat_.windup == Saturation::Windup::Conditional) {
+            // stop the integrator only while its input drives the PI part further into the limit
+            if (std::abs(yPI) > lim && e * yPI > 0.0) s.dx = 0.0;
+        }
+    }
+    s.y = c + yLim;
+    return s;
 }

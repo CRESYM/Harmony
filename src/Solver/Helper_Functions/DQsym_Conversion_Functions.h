@@ -18,7 +18,7 @@
 struct ABCResult
 {
     std::vector<double> t;
-    MatrixXd Xabc;
+    Eigen::MatrixXd Xabc;
 };
 
 /**
@@ -27,7 +27,7 @@ struct ABCResult
  * @param b Second operand.
  * @return a + b in the phasor domain.
  */
-extern MatrixXcd dq_add(const MatrixXcd& a, const MatrixXcd& b);
+extern Eigen::MatrixXcd dq_add(const Eigen::MatrixXcd& a, const Eigen::MatrixXcd& b);
 
 /**
  * @brief Element-wise subtraction of two dynamic-phasor coefficient matrices.
@@ -35,7 +35,7 @@ extern MatrixXcd dq_add(const MatrixXcd& a, const MatrixXcd& b);
  * @param b Subtrahend.
  * @return a - b in the phasor domain.
  */
-extern MatrixXcd dq_subtract(const MatrixXcd& a, const MatrixXcd& b);
+extern Eigen::MatrixXcd dq_subtract(const Eigen::MatrixXcd& a, const Eigen::MatrixXcd& b);
 
 /**
  * @brief Integrates a dynamic-phasor signal over one time step.
@@ -46,7 +46,7 @@ extern MatrixXcd dq_subtract(const MatrixXcd& a, const MatrixXcd& b);
  * @param w Angular frequency (rad/s).
  * @return Integrated phasor coefficients.
  */
-extern MatrixXcd dq_integrate(MatrixXcd& Zpnz_old, MatrixXcd& Xpnz_old, const MatrixXcd& Xpnz,
+extern Eigen::MatrixXcd dq_integrate(Eigen::MatrixXcd& Zpnz_old, Eigen::MatrixXcd& Xpnz_old, const Eigen::MatrixXcd& Xpnz,
     double dt, double w);
 
 /**
@@ -55,7 +55,7 @@ extern MatrixXcd dq_integrate(MatrixXcd& Zpnz_old, MatrixXcd& Xpnz_old, const Ma
  * @param y_coef1_in Second operand coefficients.
  * @return Product coefficients.
  */
-extern MatrixXcd dq_multiply(const MatrixXcd& x_coef1_in, const MatrixXcd& y_coef1_in);
+extern Eigen::MatrixXcd dq_multiply(const Eigen::MatrixXcd& x_coef1_in, const Eigen::MatrixXcd& y_coef1_in);
 
 /**
  * @brief Harmonic product written into @p out (resizes if needed; reuses storage).
@@ -66,8 +66,8 @@ extern MatrixXcd dq_multiply(const MatrixXcd& x_coef1_in, const MatrixXcd& y_coe
  * @param nColsToKeep If > 0, keep only the first this many harmonic columns
  *        (same as truncateHarmonics after a full product). If 0, keep 2N+1.
  */
-extern void dq_multiply_into(const MatrixXcd& x_coef1_in, const MatrixXcd& y_coef1_in,
-    MatrixXcd& out, int nColsToKeep = 0);
+extern void dq_multiply_into(const Eigen::MatrixXcd& x_coef1_in, const Eigen::MatrixXcd& y_coef1_in,
+    Eigen::MatrixXcd& out, int nColsToKeep = 0);
 
 /**
  * @brief Converts abc-stacked state-space matrices to phasor/sequence domain.
@@ -80,10 +80,10 @@ extern void dq_multiply_into(const MatrixXcd& x_coef1_in, const MatrixXcd& y_coe
  * @param Cdc Output: phasor-domain output matrix.
  * @param Ddc Output: phasor-domain feed-through matrix.
  */
-extern void convertToPhasor(const MatrixXcd& A, const MatrixXcd& B,
-    const MatrixXcd& C, const MatrixXcd& D,
-    MatrixXcd& Adc, MatrixXcd& Bdc,
-    MatrixXcd& Cdc, MatrixXcd& Ddc);
+extern void convertToPhasor(const Eigen::MatrixXcd& A, const Eigen::MatrixXcd& B,
+    const Eigen::MatrixXcd& C, const Eigen::MatrixXcd& D,
+    Eigen::MatrixXcd& Adc, Eigen::MatrixXcd& Bdc,
+    Eigen::MatrixXcd& Cdc, Eigen::MatrixXcd& Ddc);
 
 /**
  * @brief Truncates harmonic columns beyond nKeep in a coefficient matrix.
@@ -91,7 +91,7 @@ extern void convertToPhasor(const MatrixXcd& A, const MatrixXcd& B,
  * @param nColsToKeep Number of harmonic columns to retain.
  * @return Truncated matrix.
  */
-extern MatrixXcd truncateHarmonics(const MatrixXcd& X, int nColsToKeep);
+extern Eigen::MatrixXcd truncateHarmonics(const Eigen::MatrixXcd& X, int nColsToKeep);
 
 /**
  * @brief Reconstructs abc values for all 3-row output groups at one angle.
@@ -99,7 +99,7 @@ extern MatrixXcd truncateHarmonics(const MatrixXcd& X, int nColsToKeep);
  * @param theta Electrical angle (rad) at which to evaluate.
  * @return One abc vector per output group.
  */
-extern std::vector<Vector3d> dqn2abc_groups_at_time(const MatrixXcd& Y, double theta);
+extern std::vector<Eigen::Vector3d> dqn2abc_groups_at_time(const Eigen::MatrixXcd& Y, double theta);
 
 /**
  * @brief Reconstructs abc values for selected 3-row groups of Y at one angle.
@@ -109,7 +109,7 @@ extern std::vector<Vector3d> dqn2abc_groups_at_time(const MatrixXcd& Y, double t
  * @return One abc vector per requested group, in the same order as @p groups
  *         (or group order 0..n-1 when @p groups is empty).
  */
-extern std::vector<Vector3d> dqn2abc_groups_at_time(const MatrixXcd& Y, double theta,
+extern std::vector<Eigen::Vector3d> dqn2abc_groups_at_time(const Eigen::MatrixXcd& Y, double theta,
     const std::vector<int>& groups);
 
 /**
@@ -119,7 +119,7 @@ extern std::vector<Vector3d> dqn2abc_groups_at_time(const MatrixXcd& Y, double t
  * @param theta Electrical angle (rad).
  * @param out Instantaneous abc vector.
  */
-extern void dqn2abc_group_into(const MatrixXcd& Y, int group, double theta, Vector3d& out);
+extern void dqn2abc_group_into(const Eigen::MatrixXcd& Y, int group, double theta, Eigen::Vector3d& out);
 
 /**
  * @brief Simulates abc waveform reconstruction over a time interval.
@@ -130,7 +130,7 @@ extern void dqn2abc_group_into(const MatrixXcd& Y, int group, double theta, Vect
  * @param Ts Sample period (s).
  * @return Time vector and abc waveform matrix.
  */
-extern ABCResult simulate_dqn2abc(const MatrixXcd& Xdcpnz_c,
+extern ABCResult simulate_dqn2abc(const Eigen::MatrixXcd& Xdcpnz_c,
     double freq_hz, double t0, double t1, double Ts);
 
 #endif // HARMONY_SOLVER_HELPERFUNCTIONS_DQSYM_CONVERSION_FUNCTIONS_H

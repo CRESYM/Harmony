@@ -4,6 +4,10 @@
  */
 #include "AC_source.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 AC_source::AC_source(const std::string& symbol, const std::string& location, int pins, double Vi, DenseMatrix Z)
 	: Source_base(symbol, location, pins)
 {
@@ -34,8 +38,19 @@ AC_source::AC_source(const std::string& symbol, const std::string& location, int
         }
 
 	V.push_back(Vi); V.push_back(Vi); V.push_back(Vi); // Assuming the same voltage for all pins, can be modified for different voltages per pin
-	auto Z_value = substitute_symbol(Z.get(0, 0), omega, 2 * M_PI * 50.0).real(); // Assuming 50 Hz for AC source
-	Zsrc.push_back(Z_value); // Assuming 50 Hz for AC source
+	// The source models (Y of compute_y_parameters, MNA stamp) use the series resistance only. Take Re(Z) per pin
+	// at the network frequency and say so when Z has a reactive or frequency-dependent part (it is dropped).
+	const double w_n = nominalAngularFrequency();
+	for (int i = 0; i < pins; i++) {
+		const RCP<const Basic> Zi = Z.get(0, Z.ncols() == 1 ? 0 : i);
+		const std::complex<double> z1 = substitute_symbol(Zi, omega, w_n);
+		const std::complex<double> z2 = substitute_symbol(Zi, omega, 2.0 * w_n);
+		Zsrc.push_back(z1.real());
+		const double tol = 1e-12 * (1.0 + std::abs(z1));
+		if (std::abs(z1.imag()) > tol || std::abs(z2 - z1) > tol)
+			std::cerr << "[WARN] ac_source " << symbol << ": only the series resistance R = " << z1.real()
+			          << " Ohm of the given impedance is modeled (reactive / frequency-dependent part dropped).\n";
+	}
 }
 
 AC_source::AC_source(const std::string& symbol, const std::string& location, int pins, double Vi, const std::vector<double>& Z)
@@ -66,7 +81,7 @@ AC_source::AC_source(const std::string& symbol, const std::string& location, int
             Y_matrix.set(pins + i, pins + j, Y_matrix.get(i, j));
             Y_matrix.set(i, pins + j, sub(zero, Y_matrix.get(i, j)));
         }
-		Zsrc.push_back(Z[i]);
+		Zsrc.push_back(Z.size() == 1 ? Z[0] : Z[i]);   // one value for all pins: Z[i] read past the end
     }
     V.push_back(Vi); V.push_back(Vi); V.push_back(Vi); // Assuming the same voltage for all pins, can be modified for different voltages per pin
 }
@@ -114,6 +129,8 @@ void AC_source::writeMNAmatrix(SymEngine::DenseMatrix& matrix, std::unordered_ma
     }
 
     std::vector<RCP<const Basic>> symbols;
+    const bool has1 = node1 && (bus_indices.count(node1) != 0);
+    const bool has2 = node2 && (bus_indices.count(node2) != 0);
 
     for (int p = 0; p < input_pins; ++p) {
         int row = location + p;   // branch current row
@@ -121,19 +138,24 @@ void AC_source::writeMNAmatrix(SymEngine::DenseMatrix& matrix, std::unordered_ma
         RCP<const Basic> v_sym = symbol("V_" + getElementSymbol() + std::to_string(p));
 		symbols.push_back(v_sym);
 
-        if (node1 && (bus_indices.count(node1) != 0)) {
+        // Branch equation v1 - v2 - R i = V: the source voltage enters once. A source with only terminal 2 on a
+        // bus (terminal 1 grounded) keeps its voltage at that bus (-v2 = -V); a source between two buses is a
+        // series EMF.
+        if (has1 || has2)
+            matrix.set(row, matrix.ncols() - 1, addSym(matrix.get(row, matrix.ncols() - 1), has1 ? v_sym : mul(minus_one, v_sym)));
+        if (has1) {
             int r = bus_indices[node1]+p;
-			matrix.set(row, matrix.ncols() - 1, addSym(matrix.get(row, matrix.ncols() - 1), v_sym)); // Set voltage symbol in the last column
             matrix.set(row, r, one);
             matrix.set(r, row, one);
         }
-        if (node2 && (bus_indices.count(node2) != 0)) {
+        if (has2) {
             int r = bus_indices[node2]+p;
-			matrix.set(row, matrix.ncols() - 1, addSym(matrix.get(row, matrix.ncols() - 1), mul(minus_one, v_sym))); // Set voltage symbol in the last column
             matrix.set(row, r, mul(integer(-1), one));
             matrix.set(r, row, mul(integer(-1), one));
         }
     }
+    // Internal resistance: the same series R as in the frequency-domain Y (yFromSeriesResistance).
+    stampSeriesResistance(matrix, location);
 	symbol_map[this] = symbols;  // Store the symbols for this element
 }
 
@@ -144,14 +166,13 @@ void AC_source::printElementValues() {
 std::vector<std::vector<complex<double>>> AC_source::compute_y_parameters(double /*frequency*/)
 {
 	auto Y1 = yFromSeriesResistance();
-	if (transformation && input_pins == 3) {
+	if (transformationActive() && input_pins == 3) {
 		auto Y2 = Y1;
 		return apply_transformation(Y1, Y2);
 	}
 	return Y1;
 }
 
-// LIKELY NEED TO MODIFY THIS FUNCTION TO ACCOUNT FOR PHASE SHIFT IN AC SOURCE
 void AC_source::simulateInputStep(
     const std::vector<MatrixXcd>& /*states*/, int nKeep,
     std::vector<MatrixXcd>& out) const
@@ -164,5 +185,5 @@ void AC_source::simulateInputStep(
     else
         Vi.setZero();
     if (nKeep > 1)
-        Vi(0, 1) = std::complex<double>(V[0], 0.0);
+        Vi(0, 1) = std::polar(V[0], angle_);   // positive-sequence phasor of the fundamental
 }

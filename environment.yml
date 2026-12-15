@@ -4,9 +4,29 @@ channels:
 dependencies:
   - cmake
   - eigen
-  - symengine
+  # Lower bounds: without them the solver can fall back to symengine 0.11 with FLINT 2.9, whose longlong.h
+  # defines a byte_swap macro that breaks nlohmann/json (FLINT up to 3.1), and to older SUNDIALS.
+  - symengine>=0.15
+  - libflint>=3.2
   - nlohmann_json
   - doxygen
   - graphviz
   - implot
-  - sundials
+  - sundials>=7.9
+  # BLAS/LAPACK of the solvers, explicit so that the release packaging always finds liblapack.so.3 / liblapack.dll
+  - libblas
+  - liblapack
+  # Open OPF solvers (each optional; Ipopt is the default). Gurobi is the fourth: install it separately,
+  # Harmony loads it at run time.
+  # rust builds Clarabel, which CMake fetches at configure time.
+  - scip
+  - ipopt
+  - rust
+  # Scripting interface and web GUI (bindings/python): installed in editable
+  # mode, so `python -m harmony gui` works right after building Harmony.
+  - python>=3.9
+  - numpy
+  - jsonschema
+  - pip
+  - pip:
+    - -e ./bindings/python

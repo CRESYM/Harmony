@@ -1,0 +1,20 @@
+{
+  "simulation": {
+    "title": "opf_ac",
+    "description": "JSON equivalent of example_OPF_ac (example_OPF_ac.cpp): AC-only OPF on the CSV case SLO9.",
+    "output_directory": "./files"
+  },
+  "buses": [],
+  "components": [],
+  "computations": [
+    {
+      "type": "opf",
+      "case_name": "SLO9",
+      "dc_case_name": "",
+      "vsc_control": false,
+      "write_txt": false,
+      "plot_result": true,
+      "print_info": false
+    }
+  ]
+}

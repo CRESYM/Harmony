@@ -48,6 +48,15 @@ CONV_DC_ORDER = [
 DEFAULT_DCBUS_COLS = [
     "busdc_i", "grid", "Pdc", "Vdc", "basekVdc", "Vdcmax", "Vdcmin", "Cdc",
 ]
+# MatACDC converter order (convdc), for a file without a header; it is not Harmony's CONV_DC_ORDER
+# (MatACDC has islcc, transformer, tm, filter and reactor between, and no grid column).
+DEFAULT_DCCONV_COLS = [
+    "busdc_i", "busac_i", "type_dc", "type_ac", "P_g", "Q_g", "islcc", "Vtar",
+    "rtf", "xtf", "transformer", "tm", "bf", "filter", "rc", "xc", "reactor",
+    "basekVac", "Vmmax", "Vmmin", "Imax", "status",
+    "LossA", "LossB", "LossCrec", "LossCinv",
+    "droop", "Pdcset", "Vdcset", "dVdcset",
+]
 DEFAULT_DCBRANCH_COLS = [
     "fbusdc", "tbusdc", "r", "l", "c", "rateA", "rateB", "rateC", "status",
 ]
@@ -326,28 +335,25 @@ def convert(args) -> int:
         print("  note: no DC data in this file; wrote AC case only")
         return 0
 
-    pol = case["scalars"].get("dcpol", 1.0)
+    # MatACDC names it mpc.pol (dcpol kept for older files)
+    pol = case["scalars"].get("pol", case["scalars"].get("dcpol", 1.0))
     base_mw = case["scalars"].get("baseMVAdc", base_mva)
 
     gb = col_getter(dcbus_names, DEFAULT_DCBUS_COLS)
-    gc = col_getter(dcconv_names, CONV_DC_ORDER)
+    gc = col_getter(dcconv_names, DEFAULT_DCCONV_COLS)
     gr = col_getter(dcbranch_names, DEFAULT_DCBRANCH_COLS)
 
-    # The OPF couples converter i to DC bus i directly (Powerflow_solver.cpp:
-    # "pc_dc(i) + pn_dc(i) + convPloss_dc(i) == 0"), so there must be exactly one
-    # converter per DC bus and the rows must be in DC bus order.
-    if len(dcconv) != len(dcbus):
-        raise CaseParseError(
-            f"{len(dcbus)} DC buses but {len(dcconv)} converters; Harmony's OPF "
-            "requires exactly one converter per DC bus"
-        )
+    # The OPF sums the converters of each DC bus (Powerflow_solver.cpp, pcv_dc), so a
+    # DC bus may have no converter or several; every converter needs an existing DC bus.
     dcconv = sorted(dcconv, key=lambda r: int(gc(r, "busdc_i")))
     dcbus = sorted(dcbus, key=lambda r: int(gb(r, "busdc_i")))
-    for b, c in zip(dcbus, dcconv):
-        if int(gb(b, "busdc_i")) != int(gc(c, "busdc_i")):
+    dc_bus_ids = {int(gb(b, "busdc_i")) for b in dcbus}
+    for c in dcconv:
+        if int(gc(c, "busdc_i")) not in dc_bus_ids:
             raise CaseParseError(
-                "converter DC bus numbers do not match the DC bus list one-to-one"
+                f"converter at DC bus {int(gc(c, 'busdc_i'))}, which is not in the DC bus list"
             )
+    vdc_of = {int(gb(b, "busdc_i")): gb(b, "Vdc", 1.0) for b in dcbus}
 
     # DC buses whose converter controls DC voltage are flagged as slack.
     slack_dc = {int(gc(r, "busdc_i")) for r in dcconv if int(gc(r, "type_dc")) == 2}
@@ -409,7 +415,10 @@ def convert(args) -> int:
             gc(r, "LossA"), gc(r, "LossB"),
             gc(r, "LossCrec"), gc(r, "LossCinv"),
             gc(r, "droop"), gc(r, "Pdcset"),
-            gc(r, "Vdcset"), gc(r, "dVdcset"),
+            # DC voltage target of a DC-slack converter: MatACDC takes it from busdc Vdc
+            # (Vtar above is the AC voltage target)
+            vdc_of[int(gc(r, "busdc_i"))] if int(gc(r, "type_dc", 1.0)) == 2 else gc(r, "Vdcset"),
+            gc(r, "dVdcset"),
         ])
     write_csv(out / f"{prefix}_conv_dc.csv", conv_out, CONV_DC_COLS)
 

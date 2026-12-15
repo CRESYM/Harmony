@@ -1,0 +1,104 @@
+{
+  "simulation": {
+    "title": "pscad_lines_t1",
+    "description": "T1: energisation of the 200 km line O3 (open far end) from an ideal 400 kV source closed at the phase-a peak (angle 90). Wideband line model, 80 sections, front damping 0.1.",
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "SE",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "RE",
+      "location": "AC1",
+      "pins": 3
+    }
+  ],
+  "components": [
+    {
+      "id": "ohl_flat3_200km",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length": 200000.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "flat",
+        "number_bundles": [
+          3,
+          1
+        ],
+        "geometry": [
+          10.0,
+          30.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.0,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 2,
+        "geometry": [
+          0.92,
+          0.0062,
+          10.0,
+          7.5,
+          6.5
+        ],
+        "mu_g": 1.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "SE",
+          "terminal": 1
+        },
+        {
+          "bus_id": "RE",
+          "terminal": 2
+        }
+      ],
+      "enabled": true,
+      "line_model": "wideband",
+      "sections": 80,
+      "front_damping": 0.1
+    },
+    {
+      "id": "SRC",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 326598.6323710904,
+      "values": [
+        1e-06
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "SE",
+          "terminal": 1
+        }
+      ],
+      "angle": 90.0
+    }
+  ],
+  "computations": [
+    {
+      "type": "dqsym",
+      "dt": 1e-06,
+      "t_end": 0.06,
+      "initial_state": "zero",
+      "output_bus_ids": [
+        "RE"
+      ],
+      "csv_file": "t1_harmony.csv",
+      "plot": false,
+      "output_step": 1e-05
+    }
+  ]
+}

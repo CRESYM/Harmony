@@ -1,7 +1,7 @@
 #ifndef HARMONY_JSON_VALIDATOR_H
 #define HARMONY_JSON_VALIDATOR_H
 
-#include <nlohmann/json.hpp>
+#include "core/Json.h"
 #include <set>
 #include <string>
 

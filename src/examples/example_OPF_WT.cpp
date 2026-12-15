@@ -10,6 +10,10 @@
 #include "Solver/OPF/Powerflow.h"
 #include "Solver/Stability_Estimate/Stability_estimate.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_OPF_WT(bool plotting_enabled /*=true*/)
 {
     Network net;
@@ -29,72 +33,54 @@ void example_OPF_WT(bool plotting_enabled /*=true*/)
     net.connectElementToBus(load2, 1, bus6_ac);
 
     /* ---------- 1.3 Add Wind Turbines ---------- */
-    std::vector<double> wt3_parameters = {
-        690.0,
-        50.0,
-        20e6,
-        0.0,
-        0.0,
-        -0.35,
-        0.0026357112818360907,
-        0.0003625396453819264,
-        0.0079498735684056,
-        1.0 / 2.6377,
-        0.0019044,
-        6.183131341933791e-05,
-        0.05325027336821547,
-        0.3550018224547698,
-        0.6624894640338,
-        33.12447320169,
-        0.0,
-        0.19044,
-        9.522,
-        0.0,
-        0.0,
-        0.0003
+    // Same per-unit machine as the 2.14 MVA plant, scaled to the 20 MW OPF rating.
+    const std::vector<double> wt4_plant = {
+        20e6, 0.0, 690.0, 50.0, 0.0, 1200.0,
+        0.0, 1.1342e-5,
+        2.14e-4, 2.14e-5, 2.988837738062426, 458.5633803868, 0.41105672,
+        0.280374, 0.0,
+        152.854, 1.225, 11.0, 4.0, 25.0, 0.0, 28.0, 1.183658834e9, 0.0,
+        0.055832, 0.045068, 5.671e-5, 0.027916, 360.0,
+        1.0, 1440.0, 1.5, 1.15
+    };
+    const std::vector<double> wt4_control = {
+        1, 0, 0.05325027336821547, 0.3550018224547698, 1, 0,
+        1, 0, 2.0, 40.0, 1, 1200.0,
+        1, 0, 0.01, 0.5, 1, 20e6,
+        1, 0, 2.0e4, 5.0e4, 1, 0,
+        1, 0, 1.0e-4, 0.02, 1, 0,
+        1, 0, 20.0, 200.0, 1, 0,
+        1, 0, 0.19044, 9.522, 2, 0, 0,
+        1, 0, 0.19044, 9.522, 2, 0, 0,
+        1, 0, 40.0, 4.0, 1, 0,
+        1
     };
 
-    WTtype3* wt1 = new WTtype3("WT3_01", "AC1", wt3_parameters);
-    net.connectElementToBus(wt1, 1, bus1_ac);
-
-    std::vector<double> wt4_parameters = {
-        690.0,
-        50.0,
-        20e6,
-        0.0,
-        1200.0,
-        0.05325027336821547,
-        0.3550018224547698,
-        0.19044,
-        9.522,
-        1.5 / 2000.0,
-        1.23e6,
-        4.74e-13,
-        0.0,
-        0.00012
-    };
-
-    WTtype4* wt2 = new WTtype4("WT4_01", "AC1", wt4_parameters);
+    // Two identical 690 V turbines as one park behind an ideal unit transformer to the 345 kV bus.
+    WT4plant* wt2 = new WT4plant("WT4_01", "AC1", wt4_plant, wt4_control);
+    wt2->setUnits(2);
+    wt2->setGridVoltage(345e3);
     net.connectElementToBus(wt2, 1, bus1_ac);
 
     /* ---------- 1.4 Add AC Branches ---------- */
-    std::complex<double> ACZ1(5, 140);
+    std::complex<double> ACZ1(1.25, 35);
     Impedance* br1_ac = new Impedance("br1_ac", "AC1", 3, ACZ1);
     net.connectElementToBus(br1_ac, 1, bus1_ac);
     net.connectElementToBus(br1_ac, 2, bus2_ac);
 
-    std::complex<double> ACZ2(5, 140);
+    std::complex<double> ACZ2(1.25, 35);
     Impedance* br2_ac = new Impedance("br2_ac", "AC2", 3, ACZ2);
     net.connectElementToBus(br2_ac, 1, bus5_ac);
     net.connectElementToBus(br2_ac, 2, bus6_ac);
 
     /* ---------- 1.5 Add AC Transformers ---------- */
+    // 1:1 transformer: 30 ohm leakage (0.025 p.u. on 100 MVA), magnetising reactance 314 kohm.
     std::vector<double> tr_values = {
-        0.01,
-        1.0,
-        0.01,
-        1.0,
-        0.999
+        0.125,
+        1000.0,
+        0.125,
+        1000.0,
+        999.9525
     };
 
     Transformer_classic* tr1 = new Transformer_classic("TR1", "AC1", 3, tr_values);
@@ -105,12 +91,26 @@ void example_OPF_WT(bool plotting_enabled /*=true*/)
     net.connectElementToBus(tr2, 1, bus4_ac);
     net.connectElementToBus(tr2, 2, bus5_ac);
 
+    /* ---------- 1.6 Grid equivalents (voltage and frequency reference of each AC area) ---------- */
+    // 345 kV line-to-line RMS = 281.69 kV peak phase, behind 0.025 H. Both take part in the OPF.
+    const double Vgrid = 345e3 * std::sqrt(2.0 / 3.0);
+    std::map<std::string, double> grid_info = {
+        {"Pmax", 250.0}, {"Pmin", -250.0}, {"Qmax", 100.0}, {"Qmin", -100.0},
+        {"c2", 0.11}, {"c1", 5.0}, {"c0", 150.0}, {"Vg", 345.0}, {"Ref", 1}
+    };
+    AC_source* grid1 = new AC_source("GRID1", "AC1", 3, Vgrid, 0.025);
+    net.connectElementToBus(grid1, 1, bus2_ac);
+    grid1->setOPFInfo(grid_info);
+    AC_source* grid2 = new AC_source("GRID2", "AC2", 3, Vgrid, 0.025);
+    net.connectElementToBus(grid2, 1, bus6_ac);
+    grid2->setOPFInfo(grid_info);
+
     /* ---------- 2.1 Create DC Buses ---------- */
     Bus* bus1_dc = new Bus("DCBUS01", "DC1", 2);
     Bus* bus2_dc = new Bus("DCBUS02", "DC1", 2);
 
     /* ---------- 2.2 Create DC Branch ---------- */
-    double DCR1 = 20;
+    double DCR1 = 10;
     Impedance* br1_dc = new Impedance("br1_dc", "DC1", 2, DCR1);
     net.connectElementToBus(br1_dc, 1, bus1_dc);
     net.connectElementToBus(br1_dc, 2, bus2_dc);
@@ -121,9 +121,9 @@ void example_OPF_WT(bool plotting_enabled /*=true*/)
         50.0 * 1e6,
         0,
         0.0,
-        345.0 * 1e3,
+        345e3 * std::sqrt(2.0 / 3.0),   // AC voltage, peak phase
         50 * 1e6,
-        440.0 * 1e3,
+        640.0 * 1e3,
         0.05,
         1.07,
         0.01,
@@ -156,9 +156,9 @@ void example_OPF_WT(bool plotting_enabled /*=true*/)
         -50.0 * 1e6,
         -20e6,
         0.0,
-        345.0 * 1e3,
+        345e3 * std::sqrt(2.0 / 3.0),   // AC voltage, peak phase
         -50 * 1e6,
-        440.0 * 1e3,
+        640.0 * 1e3,
         0.05,
         1.07,
         0.01,
@@ -170,7 +170,7 @@ void example_OPF_WT(bool plotting_enabled /*=true*/)
 
     std::vector<double> controller_params2 = {
         1, 0, 0.001103374, 0.00073, 1, 0,
-        1, 0, 2, 82, 1, 440e3,
+        1, 0, 0.05, 2.0, 1, 640e3,
         0,
         0,
         1, 0, 6.6667e-07, 3.3333e-04, 1, -20e6,
@@ -194,7 +194,7 @@ void example_OPF_WT(bool plotting_enabled /*=true*/)
     global_params["omega"] = omega;
     global_params["baseMVA"] = 100;
     global_params["ACbaseKV"] = 345.0;
-    global_params["DCbaseKV"] = 500.0;
+    global_params["DCbaseKV"] = 640.0;
 
     global_params["ACZbase"] =
         global_params["ACbaseKV"] * global_params["ACbaseKV"]
@@ -207,4 +207,7 @@ void example_OPF_WT(bool plotting_enabled /*=true*/)
     global_params["Z_base"] = global_params["ACZbase"];
 
     pf.make_OPF(&net, global_params, false, false, plotting_enabled, true);
+
+    // Same stability cuts as opf_wt.json
+    runExampleStability(net, { {"WT4_01", "AC"}, {"MMC1", "DC"}, {"", "system", "nyquist"} }, 1.0, 1000.0, 200, plotting_enabled);
 }

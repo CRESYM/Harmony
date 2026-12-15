@@ -9,6 +9,10 @@
 #include "core/Include_components.h"
 #include "Solver/OPF/Powerflow.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 
 void example_OPF_single_area(bool plotting_enabled /*=true*/) {
     ///* ---------- 0 Set Network Object ---------- */
@@ -17,7 +21,6 @@ void example_OPF_single_area(bool plotting_enabled /*=true*/) {
     // Common base for branches and OPF (raise Sbase for GW-scale flows / loss limit)
     const double base_mva = 2500.0;
     const double zbase_ac = 345.0 * 345.0 / base_mva;
-    const double zbase_dc = 500.0 * 500.0 / base_mva;
 
     ///* ---------- 1.1 Create AC Buses ---------- */
     Bus* bus1_ac = new Bus("ACBUS01", "AC1", 3);
@@ -133,26 +136,26 @@ void example_OPF_single_area(bool plotting_enabled /*=true*/) {
     Bus* bus3_dc = new Bus("DCBUS03", "DC1", 2);
     
 
-    ///*  ---------- 2.2 Create DC Branches  ---------- */
-    double DCR1 = 0.052 * zbase_dc;
+    ///*  ---------- 2.2 Create DC Branches (resistances in ohm) ---------- */
+    double DCR1 = 5.2;
     Impedance* br1_dc = new Impedance("br1_dc", "DC1", 2, DCR1);
     net.connectElementToBus(br1_dc, /*terminal=*/1, bus1_dc);
     net.connectElementToBus(br1_dc, /*terminal=*/2, bus2_dc);
 
-    double DCR2 = 0.073 * zbase_dc;
+    double DCR2 = 7.3;
     Impedance* br2_dc = new Impedance("br2_dc", "DC1", 2, DCR2);
     net.connectElementToBus(br2_dc, /*terminal=*/1, bus1_dc);
     net.connectElementToBus(br2_dc, /*terminal=*/2, bus3_dc);
 
-    double DCR3 = 0.052 * zbase_dc;
+    double DCR3 = 5.2;
     Impedance* br3_dc = new Impedance("br3_dc", "DC1", 2, DCR3);
     net.connectElementToBus(br3_dc, /*terminal=*/1, bus2_dc);
     net.connectElementToBus(br3_dc, /*terminal=*/2, bus3_dc);
 
     ///*  ---------- 2.3 Create Converters (2 GW hybrid link) ---------- */
     const double omega_nom = 2 * M_PI * 50;
-    const double v_ac = 345.0 * 1e3;
-    const double v_dc = 500.0 * 1e3;
+    const double v_ac = 345e3 * std::sqrt(2.0 / 3.0);   // peak phase voltage of the 345 kV grid
+    const double v_dc = 800.0 * 1e3;
     const double p_rect = 1200.0 * 1e6;
     const double q_rect = 600.0 * 1e6;
     const double p_inv = 800.0 * 1e6;
@@ -179,23 +182,18 @@ void example_OPF_single_area(bool plotting_enabled /*=true*/) {
     MMC* mmc1 = new MMC("MMC1", "AC1", converter_params1, controller_params1);
     net.connectElementToBus(mmc1, 1, bus2_ac);
     net.connectElementToBus(mmc1, 2, bus1_dc);
-    map<string, double> mmc1_info = {
-        {"type_dc", 1},
-        {"type_ac", 1},
-	};
-    mmc1->setOPFInfo(mmc1_info);
 
-    // MMC2 — DC slack: Vdc control + AC voltage control
+    // MMC2 — DC slack: Vdc control + Q control (reference 0)
     std::vector<double> converter_params2 = {
         omega_nom, 0.0, 0.0, 0.0, v_ac, 0.0, v_dc,
         0.05, 1.07, 0.01, 400, 0.0005, 0.0001, 0.0
     };
     std::vector<double> controller_params2 = {
         1, 0, 0.001103374, 0.00073, 1, 0, // PLL
-        1, 0, 2, 82, 1, v_dc, // dc_voltage
+        1, 0, 0.2, 8, 1, v_dc, // dc_voltage (0.2 A/V: a time-domain run needs a physical DC-voltage loop bandwidth)
         0, // active_power
         0, // ac_voltage
-        1, 0, 6.6667e-07, 3.3333e-04, 1, 0.0, // reactive_power (OPF AC-V via type_ac=2)
+        1, 0, 6.6667e-07, 3.3333e-04, 1, 0.0, // reactive_power (the OPF holds Q at this reference)
         1, 0, 120, 400, 1, 0, // energy
         1, 0, 19.93, 4500, 1, 0.0, // zcc
         1, 0, 117.93, 8.5e4, 2, 0.0, 0, // occ
@@ -205,11 +203,6 @@ void example_OPF_single_area(bool plotting_enabled /*=true*/) {
     MMC* mmc2 = new MMC("MMC2", "AC1", converter_params2, controller_params2);
     net.connectElementToBus(mmc2, 1, bus3_ac);
     net.connectElementToBus(mmc2, 2, bus2_dc);
-    map<string, double> mmc2_info = {
-        {"type_dc", 2},
-        {"type_ac", 2},
-    };
-	mmc2->setOPFInfo(mmc2_info);
 
     // MMC3 — inverter: DC P control + AC Q control
     // MMC machine signs: Pac,Pdc > 0 (AC export / DC import).
@@ -232,27 +225,24 @@ void example_OPF_single_area(bool plotting_enabled /*=true*/) {
     MMC* mmc3 = new MMC("MMC3", "AC1", converter_params3, controller_params3);
     net.connectElementToBus(mmc3, 1, bus5_ac);
     net.connectElementToBus(mmc3, 2, bus3_dc);
-    map<string, double> mmc3_info = {
-        {"type_dc", 1},
-        {"type_ac", 1},
-    };
-    mmc3->setOPFInfo(mmc3_info);
 
 
 	///*----- 3 OPF Implementatiopn ----- */
 	PowerFlow pf;
 
-	//const auto& data = net.getNetData();
 	std::map<std::string, double> global_dict;
 	double omega = 2 * M_PI * 50;
 	global_dict["omega"] = omega;
 	global_dict["baseMVA"] = base_mva;
 	global_dict["ACbaseKV"] = 345.0; // Base voltage in kV, can be adjusted as needed
-	global_dict["DCbaseKV"] = 500.0; // Base voltage for DC, can be adjusted as needed
+	global_dict["DCbaseKV"] = 800.0; // Base voltage for DC, can be adjusted as needed
     global_dict["ACZbase"] =
         global_dict["ACbaseKV"] * global_dict["ACbaseKV"] / global_dict["baseMVA"];
     global_dict["DCZbase"] =
         global_dict["DCbaseKV"] * global_dict["DCbaseKV"] / global_dict["baseMVA"];
     
 	pf.make_OPF(&net, global_dict, true, false, plotting_enabled, true);
+
+    // Same stability cuts as opf_single_area.json
+    runExampleStability(net, { {"MMC1", "device"}, {"", "system", "nyquist"} }, 1.0, 1000.0, 200, plotting_enabled);
 }

@@ -1,0 +1,458 @@
+{
+  "simulation": {
+    "title": "pscad_unbalanced_grid_elements",
+    "description": "Elements of the Case D / E grid seen from the valve side, one y_matrix each: T1 (Yg/delta and Y/delta with the star neutral floating; 400/220 kV, 800 MVA, 0.006 + j0.18 pu, magnetising current 1 %, no-load loss 0: R_m = 1e5 pu), the 250 km line untransposed and transposed, the series capacitors of Case E (k_s 0.3-0.6, data/e1_*/setup.json; phase c bypassed by SC_BYP, 1e-6 ohm, in parallel), the source resistance (0.01 ohm). compare_scans.py connects them.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 1000,
+      "points": 10
+    }
+  },
+  "buses": [
+    {
+      "id": "tyn_g",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "tyn_v",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "tyf_g",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "tyf_v",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ou_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ou_r",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ot_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ot_r",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "sc0p3_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "sc0p3_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "sc0p4_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "sc0p4_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "sc0p5_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "sc0p5_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "sc0p6_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "sc0p6_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "byp_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "byp_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "rs_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "rs_2",
+      "location": "AC1",
+      "pins": 3
+    }
+  ],
+  "components": [
+    {
+      "id": "T1_YNd",
+      "location": "AC1",
+      "type": "transformer_ydelta_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.5999999999999999,
+        "L_primary": 0.05729577951308232,
+        "R_secondary": 0.1815,
+        "L_secondary": 0.0173319733027074,
+        "turns_ratio": 1.8181818181818181,
+        "phase_shift": 0.0,
+        "R_magnetizing": 20000000.0,
+        "L_magnetizing": 63.60468145724505
+      },
+      "connected_buses": [
+        {
+          "bus_id": "tyn_g",
+          "terminal": 1
+        },
+        {
+          "bus_id": "tyn_v",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "T1_Yd",
+      "location": "AC1",
+      "type": "transformer_ydelta_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.5999999999999999,
+        "L_primary": 0.05729577951308232,
+        "R_secondary": 0.1815,
+        "L_secondary": 0.0173319733027074,
+        "turns_ratio": 1.8181818181818181,
+        "phase_shift": 0.0,
+        "R_magnetizing": 20000000.0,
+        "L_magnetizing": 63.60468145724505
+      },
+      "connected_buses": [
+        {
+          "bus_id": "tyf_g",
+          "terminal": 1
+        },
+        {
+          "bus_id": "tyf_v",
+          "terminal": 2
+        }
+      ],
+      "enabled": true,
+      "neutral_primary": "floating"
+    },
+    {
+      "id": "OHL250",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length_km": 250.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "concentric",
+        "number_bundles": [
+          3,
+          2
+        ],
+        "geometry": [
+          4.0,
+          12.0,
+          9.0,
+          4.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.4572,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 2,
+        "geometry": [
+          0.92,
+          0.0062,
+          10.0,
+          35.0,
+          8.0
+        ],
+        "mu_g": 1.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ou_s",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ou_r",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "OHL250T",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length_km": 250.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "concentric",
+        "number_bundles": [
+          3,
+          2
+        ],
+        "geometry": [
+          4.0,
+          12.0,
+          9.0,
+          4.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.4572,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 2,
+        "geometry": [
+          0.92,
+          0.0062,
+          10.0,
+          35.0,
+          8.0
+        ],
+        "mu_g": 1.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ot_s",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ot_r",
+          "terminal": 2
+        }
+      ],
+      "enabled": true,
+      "transposed": true
+    },
+    {
+      "id": "SC_0p3",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        0.0001326,
+        0.0001326,
+        0.0001326
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "sc0p3_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "sc0p3_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SC_0p4",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        9.949999999999999e-05,
+        9.949999999999999e-05,
+        9.949999999999999e-05
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "sc0p4_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "sc0p4_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SC_0p5",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        7.96e-05,
+        7.96e-05,
+        7.96e-05
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "sc0p5_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "sc0p5_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SC_0p6",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        6.63e-05,
+        6.63e-05,
+        6.63e-05
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "sc0p6_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "sc0p6_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SC_BYP",
+      "location": "AC1",
+      "type": "resistor",
+      "pins": 3,
+      "values": [
+        1000000000000.0,
+        1000000000000.0,
+        1e-06
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "byp_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "byp_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "RS",
+      "location": "AC1",
+      "type": "resistor",
+      "pins": 3,
+      "values": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "rs_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "rs_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "T1_YNd",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "T1_Yd",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "OHL250",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "OHL250T",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "SC_0p3",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "SC_0p4",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "SC_0p5",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "SC_0p6",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "SC_BYP",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "RS",
+      "plot": false
+    }
+  ]
+}

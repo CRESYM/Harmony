@@ -8,6 +8,10 @@
 #include <cmath>
 #include <iostream>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 namespace {
 
 OperatingRegionSample evaluatePoint(
@@ -22,7 +26,7 @@ OperatingRegionSample evaluatePoint(
 	s.P = P;
 	s.Q = Q;
 	try {
-		mmc.update_MMC(Vm, 0.0, P, Q, Vdc, P);
+		mmc.update_operating_point(Vm, 0.0, P, Q, Vdc, P);
 		mmc.solveEquilibrium();
 		mmc.computeABCD();
 		const CertificateSweep sw = sweepDeviceCertificate(mmc, spec);
@@ -80,9 +84,9 @@ OperatingRegionResult certifyOperatingRegion(
 		auto s_opf = evaluatePoint(mmc, opf_PQ->first, opf_PQ->second, grid.Vm, grid.Vdc, spec);
 		s_opf.note = "opf_setpoint";
 		out.opf_point_certified = s_opf.certified;
-		out.samples.push_back(std::move(s_opf));
-		if (s_opf.certified)
+		if (out.opf_point_certified)
 			++out.n_certified;
+		out.samples.push_back(std::move(s_opf));
 	}
 	return out;
 }

@@ -4,8 +4,12 @@
  */
 #include "Transmissionline.h"
 
-TransmissionLine::TransmissionLine(const std::string& symbol, const std::string& location, int pins, const std::vector<double>& values)
-    : Element(symbol, location, pins, pins){
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
+void TransmissionLine::readValues(const std::vector<double>& values)
+{
     if (values.size() == 5) {
         R_tl = values[0]; // Resistance per unit length (ohms/m)
         L_tl = values[1]; // Inductance per unit length (H/m)
@@ -16,6 +20,18 @@ TransmissionLine::TransmissionLine(const std::string& symbol, const std::string&
     else {
         throw std::invalid_argument("Invalid number of values, must be 5 (resistance, inductance, conductance, capacitance and length)!");
     }
+}
+
+TransmissionLine::TransmissionLine(const std::string& symbol, const std::string& location, int pins, const std::vector<double>& values, DataOnly)
+    : Element(symbol, location, pins, pins) {
+    m_pins = pins;
+    readValues(values);
+}
+
+TransmissionLine::TransmissionLine(const std::string& symbol, const std::string& location, int pins, const std::vector<double>& values)
+    : Element(symbol, location, pins, pins){
+    m_pins = pins;   // a two-pin DC line is the bipolar loop in the OPF (reduceDcY), as cables and OHLs
+    readValues(values);
 
     RCP<const Basic> R_val = real_double(R_tl);
     RCP<const Basic> L_val = real_double(L_tl);
@@ -51,6 +67,42 @@ TransmissionLine::TransmissionLine(const std::string& symbol, const std::string&
     
 }
 
+std::vector<std::vector<complex<double>>> TransmissionLine::compute_y_parameters(double frequency)
+{
+    // As Element::compute_y_parameters, but every evaluation at a finite omega (finiteOmega, as cables and
+    // OHLs): with G' = 0 the closed form Z0 = sqrt((R' + jwL')/(G' + jwC')) is 0/0 at w = 0 (a DC scan
+    // point, or f = f0 in a dq subnetwork where w - w0 = 0) and returned NaN.
+    const double angular_frequency = 2.0 * M_PI * frequency;
+    const double omega_0 = nominal_omega_;
+    if (transformationActive() && isAcLocation() && !isMmcLocation()) {
+        auto Y1 = evaluateYMatrix(finiteOmega(angular_frequency - omega_0));
+        auto Y2 = evaluateYMatrix(finiteOmega(angular_frequency + omega_0));
+        return apply_transformation(Y1, Y2);
+    }
+    auto Y = evaluateYMatrix(finiteOmega(angular_frequency));
+    if (transformationActive() && isDcLocation())
+        return reduceDcY(Y);
+    return Y;
+}
+
+void TransmissionLine::perUnitLength(Eigen::MatrixXd& Rp, Eigen::MatrixXd& Lp, Eigen::MatrixXd& Gp, Eigen::MatrixXd& Cp) const
+{
+    const int n = input_pins;
+    Rp = R_tl * Eigen::MatrixXd::Identity(n, n);
+    Lp = L_tl * Eigen::MatrixXd::Identity(n, n);
+    Gp = G_tl * Eigen::MatrixXd::Identity(n, n);
+    Cp = C_tl * Eigen::MatrixXd::Identity(n, n);
+}
+
+bool TransmissionLine::portStateSpace(Eigen::MatrixXd& A, Eigen::MatrixXd& B, Eigen::MatrixXd& C, Eigen::MatrixXd& D) const
+{
+    Eigen::MatrixXd Rp, Lp, Gp, Cp;
+    perUnitLength(Rp, Lp, Gp, Cp);
+    // constant R', L': the wideband model would add nothing, the plain ladder is used
+    const int N = ladder_sections_ > 0 ? ladder_sections_ : autoSections(Lp, Cp, length);
+    return ladderStateSpace(Rp, Lp, Gp, Cp, length, N, A, B, C, D);
+}
+
 void TransmissionLine::computePowerFlow(std::map<std::string, double>& branchData,
     std::map<std::string, double>& globalParams) const
 {
@@ -59,47 +111,17 @@ void TransmissionLine::computePowerFlow(std::map<std::string, double>& branchDat
     string area = element_location.substr(0, 2); // Extract area code from element_location
 
     if ((area[0] == 'A' || area[0] == 'a') && (area[1] == 'c' || area[1] == 'C')) {
-        const double omega_num = globalParams.at("omega");
-        const double Zbase = globalParams.at("ACZbase");
-
-        cd Y11 = substitute_symbol(Y_matrix.get(0, 0), omega, globalParams.at("omega"));
-        cd Y12 = substitute_symbol(Y_matrix.get(0, m_pins), omega, globalParams.at("omega"));
-
-        cd Zs = -cd(1.0) / Y12 / globalParams.at("ACZbase");
-        cd Yend = (Y11 + Y12);
-
-        branchData["transformer"] = 0;
-        branchData["tap"] = 1.0;
-        branchData["shift"] = 0.0;
-        branchData["c_rating_a"] = 1.0;
-
-        branchData["r"] = std::real(Zs);
-        branchData["x"] = std::imag(Zs);
-
-        branchData["g_fr"] = std::real(Yend);
-        branchData["b_fr"] = std::imag(Yend);
-
-        branchData["g_to"] = std::real(Yend);
-        branchData["b_to"] = std::imag(Yend);
-
-        branchData["grid"] = (int)element_location[2] - '0'; // Example of setting grid based on element_location
-
-        for (auto& [key, value] : element_OPF_info)
-            branchData[key] = value;
+        // Same positive-sequence pi-branch (r, x, b in per unit) as cables and OHLs.
+        const auto Y = const_cast<TransmissionLine*>(this)->evaluateYMatrix(globalParams.at("omega"));
+        fillOpfBranchFromY(branchData, globalParams, Y);
     }
     else if ((area[0] == 'D' || area[0] == 'd') && (area[1] == 'c' || area[1] == 'C')) {
-        cd Y12 = substitute_symbol(Y_matrix.get(0, m_pins), omega, 0.0);
-
-        cd Zs = -cd(1.0) / Y12 / globalParams.at("ACZbase");
-
-        branchData["r"] = std::real(Zs);
-        branchData["x"] = 0.0;
-        branchData["b"] = 0.0;
-
-        branchData["grid"] = (int)element_location[2] - '0'; // Example of setting grid based on element_location
-
-        for (auto& [key, value] : element_OPF_info)
-            branchData[key] = value;
+        // Series R of the loop (two pins: both poles, Element::reduceDcY), at 1 Hz as for cables so that the
+        // shunt C does not dominate; DC impedance base.
+        auto Y = const_cast<TransmissionLine*>(this)->evaluateYMatrix(2.0 * M_PI * 1.0);
+        if (m_pins == 2)
+            Y = reduceDcY(Y);
+        fillOpfBranchFromY(branchData, globalParams, Y);
     }
     else {
         throw std::invalid_argument("Invalid area code in element_location, must start with 'AC' or 'DC'!");

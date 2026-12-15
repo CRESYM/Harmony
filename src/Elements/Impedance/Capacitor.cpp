@@ -4,11 +4,23 @@
  */
 #include "Capacitor.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 
 // Frequency-domain constructor Supports both single-phase and multi-phase
 Capacitor::Capacitor(const std::string& symbol, const std::string& location, int pins, const std::vector<double>& capacitance)
-    : Element(symbol, location, pins, pins), C(capacitance)
+    : Impedance_base(symbol, location, pins, pins), C(capacitance)
 {
+    if (pins <= 0)
+        throw std::invalid_argument("[" + symbol + "] invalid number of pins, must be greater than 0.");
+    if (C.size() != 1 && C.size() != static_cast<size_t>(pins))
+        throw std::invalid_argument("[" + symbol + "] capacitor needs 1 or " + std::to_string(pins) + " values, got "
+            + std::to_string(C.size()) + ".");
+    for (double c : C)
+        if (!(c > 0.0) || !std::isfinite(c))
+            throw std::invalid_argument("Capacitance must be positive.");
     // Single-phase case: 2x2 admittance matrix
     if (pins == 1) {
         RCP<const Basic> sC = mul(real_double(C[0]), s);  // s * C
@@ -69,13 +81,13 @@ void Capacitor::writeMNAmatrix(SymEngine::DenseMatrix& matrix, std::unordered_ma
         matrix.set(row, matrix.ncols()-1, vc_sym);
         if (node1 && (bus_indices.count(node1) != 0)) { 
             int r = bus_indices[node1]+p;  
-            RCP<const Basic> Csym = real_double(C[p]);
+            RCP<const Basic> Csym = real_double(C[p] + stampExtra_ + lineExtra_);
             matrix.set(row, r, one);  
             matrix.set(r, row, Csym);  
         }
         if (node2 && (bus_indices.count(node2) != 0)) { 
             int r = bus_indices[node2]+p;  
-            RCP<const Basic> Csym = real_double(C[p]);
+            RCP<const Basic> Csym = real_double(C[p] + stampExtra_ + lineExtra_);
             matrix.set(row, r, minus_one);
             matrix.set(r, row, mul(minus_one, Csym));
         }

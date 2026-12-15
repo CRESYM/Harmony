@@ -49,6 +49,13 @@ struct CertificateSweep {
 	double phase_limit_deg = 90.0;
 	double shift_delta = 0.0;
 	double gain_limit = 1.0;
+	/// Worst values above include the points of the adaptive refinement between grid points
+	/// (device sweep), so they can be below/above every entry of the per-point vectors.
+	int n_refined = 0;               ///< extra evaluations of the refinement
+	int n_nonfinite = 0;             ///< grid/refinement points with a non-finite matrix (counted as failing)
+	int open_loop_rhp_poles = -1;    ///< RHP eigenvalues of the device state matrix (-1: no state matrix)
+	double max_gain_seen = 0.0;      ///< max σ_max over the sweep, scale for the relative tolerances
+	std::string note;                ///< why a check failed beyond the metrics (non-finite, RHP poles)
 };
 
 /** @brief One sample of a (P,Q) operating-region certificate. */
@@ -79,16 +86,42 @@ double maxEigenPhaseDeg(const Eigen::MatrixXcd& Y);
 /** @brief True if all enabled @p spec gates pass on a completed sweep. */
 bool sweepPassesSpec(const CertificateSweep& sweep, const CertificateSpec& spec);
 
-/** @brief Extract AC dq 2×2 block from 2×2 or 3×3 Y. */
+/** @brief Extract the AC dq 2×2 block from a converter's 3×3 [dc, d, q] Y (a 2×2 Y is returned as is). */
 Eigen::MatrixXcd extractAcDqBlock(const Eigen::MatrixXcd& Y);
 
-/** @brief Numeric Y of an element at f (Hz), optionally AC dq block. */
+/**
+ * @brief Y of an element at f (Hz) in load convention (current into the device per terminal voltage).
+ *
+ * compute_y_parameters gives the AC rows of a Converter in generator convention ([dc, d, q]: the DC row
+ * is load convention) and the whole Y of a plant/generator (RES_base) in generator convention; those
+ * rows are negated here. Passive elements are returned unchanged. Same rule as the stability study
+ * (Stability_estimate.cpp, device stamps). Passivity, phase, NR and sector tests need this convention.
+ */
+Eigen::MatrixXcd loadConventionAdmittance(Element& elem, double freq_Hz);
+
+/**
+ * @brief RHP eigenvalues of a state-space device's A (Re λ > 1e-9·max(1, max|λ|)); -1 if the element
+ * has no (or an empty) state matrix.
+ */
+int deviceOpenLoopRhpPoles(Element& elem);
+
+/**
+ * @brief Load-convention Y of an element at f (Hz) (@ref loadConventionAdmittance); with
+ * @p ac_dq_block the 2×2 AC dq block of a converter. Other elements are always used whole.
+ */
 Eigen::MatrixXcd elementAdmittance(
 	Element& elem,
 	double freq_Hz,
 	bool ac_dq_block = true);
 
-/** @brief Sweep device Y and evaluate certificates per @p spec. */
+/**
+ * @brief Sweep the load-convention device Y and evaluate certificates per @p spec.
+ *
+ * Between grid points each sampled local extremum of a metric (ν, shifted ν, eigenphase, NR phase,
+ * NR zero margin, σ_max) is refined by a golden-section search in log f; the worst values include
+ * those points. A device with RHP open-loop poles, or a non-finite Y at any point, fails.
+ * The certificate covers [f_min_Hz, f_max_Hz] only.
+ */
 CertificateSweep sweepDeviceCertificate(
 	Element& elem,
 	const CertificateSpec& spec);
@@ -104,6 +137,9 @@ CertificateSweep sweepDeviceCertificate(
 
 /**
  * @brief Sweep H = Y Z_eq and report Her(I+H) passivity-style margins.
+ *
+ * passivity_index / nr_* / shifted are of I+H; small_gain and max_phase_deg (and their worst values)
+ * are of H. Grid points only (no refinement); open-loop RHP poles of H are not counted here.
  */
 CertificateSweep sweepReturnRatioCertificate(
 	StabilityEstimate& stability,

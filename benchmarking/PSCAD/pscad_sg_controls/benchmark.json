@@ -1,0 +1,382 @@
+{
+  "title": "Synchronous machine with exciter, governor and PSS: Harmony vs PSCAD (DLIA)",
+  "description": "Machine of pscad_sg_motor with controls (PSCAD 5.1 master:excst ST1A, master:excac AC1A, TGOV1 and PSS1A built from CSMF blocks), 20 us, compared up to 300 Hz (PSCAD's time step limits the scan above, see pscad_sg_motor). Largest errors (5-12 %, <= 1 dB) at the lightly damped 1.6 Hz swing mode.",
+  "runs": {
+    "st1a": {
+      "json": "harmony/st1a.json",
+      "frequencies_from": "st1a",
+      "dense_points": 400
+    },
+    "st1a_tm02": {
+      "json": "harmony/st1a_tm02.json",
+      "frequencies_from": "st1a_tm02",
+      "dense_points": 400
+    },
+    "st1a_tm08": {
+      "json": "harmony/st1a_tm08.json",
+      "frequencies_from": "st1a_tm08",
+      "dense_points": 400
+    },
+    "gen_tgov1": {
+      "json": "harmony/gen_tgov1.json",
+      "frequencies_from": "gen_tgov1",
+      "dense_points": 400
+    },
+    "gen_pss": {
+      "json": "harmony/gen_pss.json",
+      "frequencies_from": "gen_pss",
+      "dense_points": 400
+    },
+    "ac1a": {
+      "json": "harmony/ac1a.json",
+      "frequencies_from": "ac1a",
+      "dense_points": 400
+    }
+  },
+  "references": {
+    "st1a": {
+      "file": "data/st1a_Y.csv",
+      "label": "PSCAD (DLIA, 20 $\\mu$s)"
+    },
+    "st1a_tm02": {
+      "file": "data/st1a_tm02_Y.csv",
+      "label": "PSCAD (DLIA, 20 $\\mu$s)"
+    },
+    "st1a_tm08": {
+      "file": "data/st1a_tm08_Y.csv",
+      "label": "PSCAD (DLIA, 20 $\\mu$s)"
+    },
+    "gen_tgov1": {
+      "file": "data/gen_tgov1_Y.csv",
+      "label": "PSCAD (DLIA, 20 $\\mu$s)"
+    },
+    "gen_pss": {
+      "file": "data/gen_pss_Y.csv",
+      "label": "PSCAD (DLIA, 20 $\\mu$s)"
+    },
+    "ac1a": {
+      "file": "data/ac1a_Y.csv",
+      "label": "PSCAD (DLIA, 20 $\\mu$s)"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "st1a",
+      "title": "Motor + ST1A: Harmony vs PSCAD",
+      "model": {
+        "run": "st1a",
+        "file": "G1.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "st1a"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_st1a",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        300
+      ],
+      "bands": [
+        [
+          0.5,
+          1.4
+        ],
+        [
+          1.4,
+          2.1
+        ],
+        [
+          2.1,
+          10
+        ],
+        [
+          10,
+          70
+        ],
+        [
+          70,
+          301
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      }
+    },
+    {
+      "name": "st1a_tm02",
+      "title": "Motor + ST1A, Tm = -0.2 pu: Harmony vs PSCAD",
+      "model": {
+        "run": "st1a_tm02",
+        "file": "G1.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "st1a_tm02"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_st1a_tm02",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        300
+      ],
+      "bands": [
+        [
+          0.5,
+          1.4
+        ],
+        [
+          1.4,
+          2.1
+        ],
+        [
+          2.1,
+          10
+        ],
+        [
+          10,
+          70
+        ],
+        [
+          70,
+          301
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      }
+    },
+    {
+      "name": "st1a_tm08",
+      "title": "Motor + ST1A, Tm = -0.8 pu: Harmony vs PSCAD",
+      "model": {
+        "run": "st1a_tm08",
+        "file": "G1.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "st1a_tm08"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_st1a_tm08",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        300
+      ],
+      "bands": [
+        [
+          0.5,
+          1.4
+        ],
+        [
+          1.4,
+          2.1
+        ],
+        [
+          2.1,
+          10
+        ],
+        [
+          10,
+          70
+        ],
+        [
+          70,
+          301
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      }
+    },
+    {
+      "name": "gen_tgov1",
+      "title": "Generator + ST1A + TGOV1: Harmony vs PSCAD",
+      "model": {
+        "run": "gen_tgov1",
+        "file": "G1.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "gen_tgov1"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_gen_tgov1",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        300
+      ],
+      "bands": [
+        [
+          0.5,
+          1.4
+        ],
+        [
+          1.4,
+          2.1
+        ],
+        [
+          2.1,
+          10
+        ],
+        [
+          10,
+          70
+        ],
+        [
+          70,
+          301
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      }
+    },
+    {
+      "name": "gen_pss",
+      "title": "Generator + ST1A + TGOV1 + PSS1A: Harmony vs PSCAD",
+      "model": {
+        "run": "gen_pss",
+        "file": "G1.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "gen_pss"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_gen_pss",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        300
+      ],
+      "bands": [
+        [
+          0.5,
+          1.4
+        ],
+        [
+          1.4,
+          2.1
+        ],
+        [
+          2.1,
+          10
+        ],
+        [
+          10,
+          70
+        ],
+        [
+          70,
+          301
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      }
+    },
+    {
+      "name": "ac1a",
+      "title": "Motor + AC1A: Harmony vs PSCAD",
+      "model": {
+        "run": "ac1a",
+        "file": "G1.csv",
+        "label": "Harmony",
+        "transform": "dlia"
+      },
+      "reference": {
+        "ref": "ac1a"
+      },
+      "names": [
+        "dd",
+        "dq",
+        "qd",
+        "qq"
+      ],
+      "symbol": "Y",
+      "plot": "overlay_ac1a",
+      "reference_style": "markers",
+      "phase": "unwrapped",
+      "frequency_range": [
+        0.5,
+        300
+      ],
+      "bands": [
+        [
+          0.5,
+          1.4
+        ],
+        [
+          1.4,
+          2.1
+        ],
+        [
+          2.1,
+          10
+        ],
+        [
+          10,
+          70
+        ],
+        [
+          70,
+          301
+        ]
+      ],
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.2
+      }
+    }
+  ]
+}

@@ -6,8 +6,11 @@
 #include "harmony_banner.h"
 
 #include "examples/example_registry.h"
+#include "json/json_overrides.h"
+#include "core/Output_paths.h"
 #include "json/json_validator.h"
 #include "json/simulation_builder.h"
+#include "Solver/OPF/Opf_model.h"
 #include "Visualization.h"
 
 #include <algorithm>
@@ -17,42 +20,15 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <sstream>
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 namespace {
 
 constexpr const char* kHarmonyJsonPathEnv = "HARMONY_JSON_PATH";
-
-std::filesystem::path g_executableDir;
-
-bool isHarmonyRepoRoot(const std::filesystem::path& dir) {
-	return std::filesystem::exists(dir / "CMakeLists.txt")
-		&& std::filesystem::exists(dir / "src/examples/example.json");
-}
-
-std::optional<std::filesystem::path> findRepoRootFrom(std::filesystem::path start) {
-	if (start.empty()) {
-		return std::nullopt;
-	}
-
-	try {
-		start = std::filesystem::absolute(start);
-	}
-	catch (const std::filesystem::filesystem_error&) {
-		return std::nullopt;
-	}
-
-	for (int depth = 0; depth < 10; ++depth) {
-		if (isHarmonyRepoRoot(start)) {
-			return start;
-		}
-		const auto parent = start.parent_path();
-		if (parent == start) {
-			break;
-		}
-		start = parent;
-	}
-	return std::nullopt;
-}
 
 void appendUniquePaths(
 	std::vector<std::filesystem::path>& dst,
@@ -69,7 +45,12 @@ std::vector<std::filesystem::path> parsePathList(const std::string& value) {
 	std::vector<std::filesystem::path> paths;
 	std::string token;
 	for (const char c : value) {
-		if (c == ';' || c == ':') {
+#ifdef _WIN32
+		const bool separator = c == ';';   // ':' is part of a drive letter (D:\cases)
+#else
+		const bool separator = c == ';' || c == ':';
+#endif
+		if (separator) {
 			if (!token.empty()) {
 				paths.emplace_back(token);
 				token.clear();
@@ -86,32 +67,6 @@ std::vector<std::filesystem::path> parsePathList(const std::string& value) {
 }
 
 } // namespace
-
-
-void initCliPaths(const char* argv0) {
-	if (argv0 == nullptr || argv0[0] == '\0') {
-		return;
-	}
-	try {
-		g_executableDir = std::filesystem::absolute(std::filesystem::path(argv0)).parent_path();
-	}
-	catch (const std::filesystem::filesystem_error&) {
-		g_executableDir.clear();
-	}
-}
-
-
-std::optional<std::filesystem::path> harmonyRepoRoot() {
-	if (auto root = findRepoRootFrom(std::filesystem::current_path())) {
-		return root;
-	}
-	if (!g_executableDir.empty()) {
-		if (auto root = findRepoRootFrom(g_executableDir)) {
-			return root;
-		}
-	}
-	return std::nullopt;
-}
 
 
 namespace {
@@ -202,6 +157,7 @@ CliOptions parseCli(int argc, char* argv[]) {
 
 		if (arg == "--help" || arg == "-h") {
 			opts.mode = CliOptions::Mode::Help;
+			opts.target = "--help";   // asked for: exit code 0 (main.cpp); help after a bad argument exits 1
 			return opts;
 		}
 		if (arg == "--list-cpp") {
@@ -240,6 +196,59 @@ CliOptions parseCli(int argc, char* argv[]) {
 			opts.target = argv[++i];
 			continue;
 		}
+		if (arg == "--state-names" && i + 1 < argc) {
+			opts.mode = CliOptions::Mode::StateNames;
+			opts.target = argv[++i];
+			continue;
+		}
+		if (arg == "--validate" && i + 1 < argc) {
+			opts.mode = CliOptions::Mode::Validate;
+			opts.target = argv[++i];
+			continue;
+		}
+		if (arg == "--set" && i + 1 < argc) {
+			opts.overrides.emplace_back(argv[++i]);
+			continue;
+		}
+		if (arg == "--output-dir" && i + 1 < argc) {
+			// Same as --set /simulation/output_directory="<dir>".
+			// The --cpp examples write through harmony_output::file as well: set the folder for them too.
+			harmony_output::setDirectory(argv[i + 1]);
+			opts.overrides.emplace_back("/simulation/output_directory=" + nlohmann::json(argv[++i]).dump());
+			continue;
+		}
+
+		if (arg == "--opf-solver" && i + 1 < argc) {
+			// Default OPF solver of this run (JSON and --cpp); "solver" of a computation and simulation.opf_solver win.
+			try {
+				opf::setDefaultSolver(argv[++i]);
+			}
+			catch (const std::exception& e) {
+				std::cerr << e.what() << "\n";
+				opts.mode = CliOptions::Mode::Help;
+				opts.target = "invalid";
+				return opts;
+			}
+			continue;
+		}
+		if (arg == "--list-solvers") {
+			const auto names = opf::availableSolvers();
+			std::cout << "OPF solvers in this build:";
+			for (const auto& n : names) std::cout << ' ' << n;
+			if (names.empty()) std::cout << " none";
+			std::cout << "\n";
+			// Gurobi is loaded at run time: say where it was found, or why not
+			std::string where;
+			if (opf::gurobiLibraryFound(&where)) std::cout << "Gurobi library: " << where << "\n";
+			else std::cout << "Gurobi: " << where << "\n";
+			std::cout << "Default (automatic choice): ipopt, then gurobi, clarabel, scip (mixed-integer: gurobi, clarabel, scip)\n";
+			std::exit(EXIT_SUCCESS);
+		}
+		if (arg == "--csv-precision" && i + 1 < argc) {
+			// Significant digits in result CSVs for this run (JSON and --cpp); simulation.csv_precision wins.
+			harmony_output::setCsvPrecision(std::atoi(argv[++i]));
+			continue;
+		}
 
 		std::cerr << "Unknown or incomplete argument: " << arg << "\n";
 		opts.mode = CliOptions::Mode::Help;
@@ -263,8 +272,16 @@ void printCliHelp() {
 		"  Run HarmonyUI from your build output (developer CLI below is unchanged).\n\n"
 		"Usage:\n"
 		"  Harmony --cpp <example>     Run a C++ example program\n"
-		"  Harmony --json <file>       Run a JSON simulation file\n\n"
+		"  Harmony --json <file>       Run a JSON simulation file\n"
+		"  Harmony --validate <file>   Check a JSON file without running it (exit code 0 = valid)\n"
+		"  Harmony --state-names <file> Print the plant state names (x0, x1, ...) of a JSON case as JSON\n\n"
 		"Options:\n"
+		"  --set NAME=VALUE            Override root parameter NAME (repeatable)\n"
+		"  --set /json/pointer=VALUE   Override any field, e.g. /simulation/frequency_range/points=400\n"
+		"  --output-dir <dir>          Write result files to <dir> (default: simulation.output_directory, ./files)\n"
+		"  --csv-precision <n>         Significant digits in result CSVs (1-17, default 6)\n"
+		"  --opf-solver <name>         OPF solver: gurobi, clarabel, scip, ipopt or auto (default auto)\n"
+		"  --list-solvers              List the OPF solvers of this build\n"
 		"  --json-path <dir>           Replace default JSON search dirs (repeatable)\n"
 		"  --search-path <dir>         Append JSON search directory (repeatable)\n"
 		"  --list-cpp                  List available C++ examples\n"
@@ -281,7 +298,9 @@ void printCliHelp() {
 		"  Harmony --cpp stability_check\n"
 		"  Harmony --json example.json\n"
 		"  Harmony --json-path D:\\cases --json my_case.json\n"
-		"  Harmony --json src/examples/example.json --verbose\n";
+		"  Harmony --json src/examples/example.json --verbose\n"
+		"  Harmony --json passives_rlc.json --set R_ohm=12 --no-plot\n"
+		"  Harmony --validate my_case.json\n";
 }
 
 
@@ -316,7 +335,8 @@ std::vector<std::filesystem::path> discoverJsonFiles(
 			continue;
 		}
 		for (const auto& entry : std::filesystem::directory_iterator(dir)) {
-			if (!entry.is_regular_file() || entry.path().extension() != ".json") {
+			if (!entry.is_regular_file() || entry.path().extension() != ".json"
+				|| entry.path().stem().extension() == ".layout") {   // web-GUI diagram layouts
 				continue;
 			}
 			const auto absolute = std::filesystem::absolute(entry.path());
@@ -331,6 +351,15 @@ std::vector<std::filesystem::path> discoverJsonFiles(
 
 
 bool validateJsonFile(const std::filesystem::path& jsonPath, std::string& errorOut) {
+	return validateJsonFile(jsonPath, {}, errorOut);
+}
+
+
+bool validateJsonFile(
+	const std::filesystem::path& jsonPath,
+	const std::vector<std::string>& overrides,
+	std::string& errorOut)
+{
 	errorOut.clear();
 	if (!std::filesystem::exists(jsonPath)) {
 		errorOut = "File not found: " + jsonPath.generic_string();
@@ -353,6 +382,7 @@ bool validateJsonFile(const std::filesystem::path& jsonPath, std::string& errorO
 	}
 
 	try {
+		harmony_json::applyOverrides(config, overrides);
 		JsonValidator::validateRoot(config);
 	}
 	catch (const std::exception& ex) {
@@ -381,7 +411,7 @@ void listJsonFiles(const std::vector<std::filesystem::path>& searchPaths) {
 			if (!entry.is_regular_file()) {
 				continue;
 			}
-			if (entry.path().extension() == ".json") {
+			if (entry.path().extension() == ".json" && entry.path().stem().extension() != ".layout") {
 				std::cout << "  " << entry.path().generic_string() << "\n";
 				found = true;
 			}
@@ -506,11 +536,40 @@ int runCppExample(
 }
 
 
+int printStateNames(const std::filesystem::path& jsonPath, const std::vector<std::string>& overrides)
+{
+	std::ifstream stream(jsonPath);
+	if (!stream) { std::cerr << "Unable to open: " << jsonPath << "\n"; return EXIT_FAILURE; }
+	JSON config;
+	try {
+		config = JSON::parse(stream);
+		harmony_json::applyOverrides(config, overrides);
+	}
+	catch (const std::exception& e) { std::cerr << e.what() << "\n"; return EXIT_FAILURE; }
+	Network network;
+	SimulationBuilder builder;
+	std::streambuf* old = std::cout.rdbuf();
+	std::ostringstream sink;
+	std::cout.rdbuf(sink.rdbuf());   // the builder's progress lines would break the JSON
+	try { builder.buildFromJSON(config, network); }
+	catch (const std::exception& e) { std::cout.rdbuf(old); std::cerr << e.what() << "\n"; return EXIT_FAILURE; }
+	std::cout.rdbuf(old);
+	nlohmann::json out = nlohmann::json::object();
+	for (const auto& [name, elem] : network.getElements()) {
+		if (!elem) continue;
+		const auto names = elem->dqStateNames();
+		if (!names.empty()) out[name] = names;
+	}
+	std::cout << out.dump() << "\n";
+	return EXIT_SUCCESS;
+}
+
 int runJsonSimulation(
 	const std::filesystem::path& jsonPath,
 	const bool verbose,
 	const bool plot,
-	const bool waitForPlotClose)
+	const bool waitForPlotClose,
+	const std::vector<std::string>& overrides)
 {
 	if (!std::filesystem::exists(jsonPath)) {
 		std::cerr << "Input file not found: " << jsonPath << "\n";
@@ -535,6 +594,17 @@ int runJsonSimulation(
 	catch (const JSON::parse_error& ex) {
 		std::cerr << "JSON parse error at byte " << ex.byte << ": " << ex.what() << "\n";
 		return EXIT_FAILURE;
+	}
+
+	try {
+		harmony_json::applyOverrides(config, overrides);
+	}
+	catch (const std::exception& e) {
+		std::cerr << e.what() << "\n";
+		return EXIT_FAILURE;
+	}
+	if (verbose && !overrides.empty()) {
+		std::cout << "Applied " << overrides.size() << " --set override(s).\n";
 	}
 
 	static std::unique_ptr<Network> retained;

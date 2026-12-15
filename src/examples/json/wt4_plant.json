@@ -1,0 +1,86 @@
+{
+  "simulation": {
+    "title": "wt4_plant",
+    "description": "PSCAD type-4 plant, 2.14 MVA, 690 V, 50 Hz, 11 m/s, 1200 V DC.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 1000,
+      "points": 500
+    }
+  },
+  "buses": [
+    {
+      "id": "bus1",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "WT4",
+      "location": "AC1",
+      "type": "wt4_plant",
+      "plant": {
+        "Pref": 2140000.0,
+        "Qref": 0.0,
+        "Vll_rms": 690.0,
+        "f_Hz": 50.0,
+        "theta": 0.0,
+        "Vdc": 1200.0,
+        "Rf": 0.0,
+        "Lf": 0.000106,
+        "Rs": 0.002,
+        "Ls": 0.0002,
+        "psi": 2.988837738062426,
+        "pole_pairs": 150.0,
+        "omega_m": 1.2566370614359172,
+        "Cdc": 0.03,
+        "k_ff": 0.0,
+        "radius": 50.0,
+        "rho": 1.225,
+        "v_wind": 11.0,
+        "v_cutin": 4.0,
+        "v_cutout": 25.0,
+        "pitch_min_deg": 0.0,
+        "pitch_max_deg": 28.0,
+        "J": 13551710.0,
+        "B": 0.0,
+        "Cf": 0.005974,
+        "Rdamp": 0.4212,
+        "Ldamp": 0.00053,
+        "Cdamp": 0.002987,
+        "f_meas": 360.0,
+        "R_chop": 1.0,
+        "V_chop": 1440.0,
+        "i_max_pu": 1.5,
+        "m_max_pu": 1.15
+      },
+      "controllers": {
+        "pll": { "kp": 0.05325027336821547, "ki": 0.3550018224547698, "ref": 0 },
+        "dc_voltage": { "kp": 2.0, "ki": 40.0, "ref": 1200.0 },
+        "active_power": { "kp": 0.01, "ki": 0.5, "ref": 2140000.0 },
+        "ac_voltage": { "kp": 20000.0, "ki": 50000.0, "ref": 0 },
+        "reactive_power": { "kp": 0.0001, "ki": 0.02, "ref": 0 },
+        "machine_voltage": { "kp": 20.0, "ki": 200.0, "ref": 0 },
+        "occ": { "kp": 0.19044, "ki": 9.522, "ref": [0, 0] },
+        "msc": { "kp": 0.19044, "ki": 9.522, "ref": [0, 0] },
+        "pitch": { "kp": 40.0, "ki": 4.0, "ref": 0 },
+        "decoupling": true
+      },
+      "connected_bus": {
+        "bus_id": "bus1",
+        "terminal": 1
+      },
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "WT4",
+      "plot": true
+    }
+  ]
+}

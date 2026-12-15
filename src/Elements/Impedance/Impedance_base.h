@@ -22,7 +22,7 @@ public:
      * @param pins1 Number of input pins.
      * @param pins2 Number of output pins.
      */
-    Impedance_base(const string& symbol, const std::string& location, int pins1, int pins2) : Element(symbol, location, pins1, pins2) {}
+    Impedance_base(const std::string& symbol, const std::string& location, int pins1, int pins2) : Element(symbol, location, pins1, pins2) {}
     ~Impedance_base() {}
 
     // Power flow calculations (AC and DC)

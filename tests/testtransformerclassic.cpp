@@ -1,6 +1,10 @@
 #include <gtest/gtest.h>
 #include "Elements/Transformer/Transformer_classic.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 class TestTransformerClassic : public testing::Test {};
 
 // Test constructor 

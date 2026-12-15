@@ -1,6 +1,7 @@
 #ifndef HARMONY_UI_CLI_H
 #define HARMONY_UI_CLI_H
 
+#include "core/Repo_paths.h"
 #include <filesystem>
 #include <functional>
 #include <optional>
@@ -18,13 +19,17 @@ struct CliOptions {
 		ListCpp,
 		ListJson,
 		Cpp,
-		Json
+		Json,
+		Validate,
+		StateNames
 	};
 
 	Mode mode = Mode::Help;
 	std::string target;
 	bool plot = true;
 	bool verbose = false;
+	/** @brief From `--set NAME=VALUE` / `--set /json/pointer=VALUE` (applied in order). */
+	std::vector<std::string> overrides;
 	/** @brief From `--json-path` (replaces defaults when non-empty). */
 	std::vector<std::filesystem::path> jsonPathOverrides;
 	/** @brief From `--search-path` (appended after defaults). */
@@ -35,11 +40,7 @@ struct CliOptions {
 
 using ExampleFn = std::function<void(bool plotting_enabled)>;
 
-/** @brief Resolve executable location for repo-root detection (call once from main). */
-void initCliPaths(const char* argv0);
 
-/** @brief Detected Harmony repository root, if any. */
-std::optional<std::filesystem::path> harmonyRepoRoot();
 
 /** @brief Parse argc/argv into @ref CliOptions. */
 CliOptions parseCli(int argc, char* argv[]);
@@ -63,6 +64,15 @@ std::vector<std::filesystem::path> discoverJsonFiles(
 /** @brief Parse and schema-validate a JSON simulation file. */
 bool validateJsonFile(const std::filesystem::path& jsonPath, std::string& errorOut);
 
+/**
+ * @brief Parse, apply `--set` overrides, and schema-validate a JSON simulation file.
+ * @param overrides Expressions from `--set` (see json/json_overrides.h).
+ */
+bool validateJsonFile(
+	const std::filesystem::path& jsonPath,
+	const std::vector<std::string>& overrides,
+	std::string& errorOut);
+
 /** @brief Run a named C++ example. @return 0 on success, non-zero on failure.
  *  @param waitForPlotClose When true (CLI default), block until the plot window closes.
  */
@@ -76,11 +86,16 @@ int runCppExample(
  * @brief Run a JSON simulation file. @return 0 on success, non-zero on failure.
  * @param waitForPlotClose When true (CLI default), block until the plot window closes.
  */
+/** @brief Build the network of a JSON file and print the DQsym plant state names as JSON
+ * ({"<id>": ["x0 name", ...]}); used by the web GUI's state-event editor. @return 0 on success. */
+int printStateNames(const std::filesystem::path& jsonPath, const std::vector<std::string>& overrides = {});
+
 int runJsonSimulation(
 	const std::filesystem::path& jsonPath,
 	bool verbose,
 	bool plot = true,
-	bool waitForPlotClose = true);
+	bool waitForPlotClose = true,
+	const std::vector<std::string>& overrides = {});
 
 /** @brief Built-in JSON search directories (used when env/CLI overrides are unset). */
 std::vector<std::filesystem::path> builtinJsonSearchPaths();

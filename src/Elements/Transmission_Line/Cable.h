@@ -7,6 +7,7 @@
  */
 
 #include "Elements/Element.h"
+#include "Line_ladder.h"
 
 class Element; // Forward declaration of Element class
 
@@ -15,8 +16,19 @@ class Element; // Forward declaration of Element class
  * @brief Multi-layer cable model with conductor and insulator sections.
  * @ingroup transmission
  */
-class Cable : public Element {
+class Cable : public Element, public LadderLine {
 public:
+	// ---- Network state-space model: lumped T-section ladder (see Line_ladder.h) ----
+	bool portStateSpace(Eigen::MatrixXd& A, Eigen::MatrixXd& B,
+		Eigen::MatrixXd& C, Eigen::MatrixXd& D) const override;
+	bool usesPortStateSpace() const override { return true; }
+	bool hasDistributedModel() const override { return true; }
+	int getNumberOfPlantStates() const override { return portStateCount(); }
+	void writeMNAmatrix(SymEngine::DenseMatrix& m, std::unordered_map<Bus*, int>& idx, int loc,
+		std::map<Element*, std::vector<RCP<const Basic>>>& syms) override { stampPortStateSpace(m, idx, loc, syms); }
+	/// Per-unit-length R', L', G', C' at the fit frequency.
+	void perUnitLength(Eigen::MatrixXd& Rp, Eigen::MatrixXd& Lp, Eigen::MatrixXd& Gp, Eigen::MatrixXd& Cp) const;
+
 
 	/**
 	 * @class Conductor
@@ -91,9 +103,9 @@ public:
 	 * @param positions_constructor (x, y) positions of each cable in the layout.
 	 * @param eliminate_constructor If true, Kron-reduce grounded sheath/armor layers to the core.
 	 */
-	Cable(const string& symbol, const std::string& location, int pins, const string& type_constructor,
+	Cable(const std::string& symbol, const std::string& location, int pins, const std::string& type_constructor,
 		double length_constructor, std::tuple<double, double, double> earth,
-		std::map<string, Conductor*> conductors_constructor, std::map<string, Insulator*> insulators_constructor,
+		std::map<std::string, Conductor*> conductors_constructor, std::map<std::string, Insulator*> insulators_constructor,
 		std::vector<std::pair<double, double>> positions_constructor, bool eliminate_constructor = true);
 
 	void setLength(double newLength) { length = newLength; }
@@ -116,6 +128,15 @@ public:
 	const std::string& getConfiguration() const { return configuration; }
 	const std::string& getType() const { return type; }
 	bool getEliminate() const { return eliminate; }
+
+	/// Cores only when the sheath/armour layers are kept as terminals (core of cable i = i * layers).
+	std::vector<int> opfPhaseConductors(int p) const override {
+		const int n = static_cast<int>(positions.size());
+		if (eliminate || n <= 0 || p % n != 0 || p == n) return Element::opfPhaseConductors(p);
+		std::vector<int> cores;
+		for (int i = 0; i < n; ++i) cores.push_back(i * (p / n));
+		return cores;
+	}
 
 	Conductor* getConductor(const std::string& key) {
 		auto it = conductors.find(key);
@@ -162,7 +183,7 @@ public:
 
 
 	// Function to compute Y parameters
-	virtual std::vector<std::vector<complex<double>>> compute_y_parameters(double frequency) override;
+	virtual std::vector<std::vector<std::complex<double>>> compute_y_parameters(double frequency) override;
 	void computePowerFlow(std::map<std::string, double>& branchData,
 		std::map<std::string, double>& globalParams) const override;
 
@@ -184,9 +205,9 @@ private:
 
 	DenseMatrix Z;
 	DenseMatrix Y;
-	MatrixXd P; //DenseMatrix P;
+	Eigen::MatrixXd P; //DenseMatrix P;
 
-	std::vector<std::vector<complex<double>>> compute_y_at_omega(double omega_rad);
+	std::vector<std::vector<std::complex<double>>> compute_y_at_omega(double omega_rad);
 };
 
 #endif // HARMONY_ELEMENTS_TRANSMISSIONLINE_CABLE_H

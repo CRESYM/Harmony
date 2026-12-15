@@ -8,6 +8,10 @@
 #include "network/Bus.h"
 #include "core/Include_components.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 /**
  * @brief Example function to demonstrate the calculation of admittance parameters for a PI section.
  *

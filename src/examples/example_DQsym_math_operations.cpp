@@ -7,6 +7,10 @@
 #include "Solver/DQsym/DQsym.h"
 #include "Solver/Helper_Functions/Helper_Functions.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_DQsym_math_operations(bool plotting_enabled /*=true*/)
 {
 
@@ -115,10 +119,6 @@ void example_DQsym_math_operations(bool plotting_enabled /*=true*/)
 		cout << endl;
 	}
 	
-	//cout << "\n==========================================\n";
-	//cout << "dqn2abc test\n";
-	//cout << "==========================================\n";
-
 	try {
 		const double freq_hz = 50.0;
 		const double t0 = 0.0;

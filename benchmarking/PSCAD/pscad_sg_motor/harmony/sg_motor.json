@@ -1,0 +1,67 @@
+{
+  "simulation": {
+    "title": "pscad_sg_motor",
+    "description": "PSCAD example sync_motor (120 MVA, 13.8 kV, 60 Hz hydro machine, one q-axis damper) as motor at Tm = -0.5 pu, constant field voltage (Ef = 1.11244 pu), no governor. Ri = 1e5 pu (no iron loss). Ra = X2/(w Ta) = 0.003059 pu from the PSCAD armature time constant Ta = 0.278 s (X2 = 2 Xd'' Xq''/(Xd''+Xq'')). Operating point at the DLIA scan block (FrameDeg = -90).",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 1000,
+      "points": 40
+    }
+  },
+  "buses": [
+    {
+      "id": "bus1",
+      "location": "AC1",
+      "pins": 3
+    }
+  ],
+  "components": [
+    {
+      "id": "G1",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 13800.0,
+      "machine": {
+        "S_MVA": 120,
+        "V_kV": 13.8,
+        "f_Hz": 60,
+        "Ra": 0.003059,
+        "Xl": 0.163,
+        "Xd": 1.014,
+        "Xd_p": 0.314,
+        "Xd_pp": 0.28,
+        "Xq": 0.77,
+        "Xq_pp": 0.375,
+        "Td0_p": 6.55,
+        "Td0_pp": 0.039,
+        "Tq0_pp": 0.071,
+        "H": 3.117,
+        "D": 0
+      },
+      "exciter": {
+        "type": "none"
+      },
+      "governor": {
+        "type": "none"
+      },
+      "operating_point": {
+        "P_MW": -60.119,
+        "Q_MVAr": 0.4827,
+        "V_pu": 0.996833,
+        "angle_deg": -0.00146
+      },
+      "connected_bus": {
+        "bus_id": "bus1",
+        "terminal": 1
+      }
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "G1"
+    }
+  ]
+}

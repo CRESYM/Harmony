@@ -4,6 +4,10 @@
  */
 #include "harmony_launcher.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 int main(int argc, char* argv[]) {
 	return runHarmonyLauncher(argc, argv);
 }

@@ -69,6 +69,7 @@ struct InputGroup {
     int rawStartCol;      ///< Start column in raw B
     int dqsymStartCol;    ///< Start column in B_dqsym
     bool isVirtual;
+    std::string name;     ///< element symbol, cached (avoids a string copy per time step)
 };
 
 /**
@@ -190,6 +191,12 @@ public:
      * @param out Output buses whose voltages form the C/D outputs.
      * @param mode Column layout mode (Standard or DQsym).
      */
+    /**
+     * @brief Stops with a message naming the enabled elements without a time-domain model (Element::hasTimeDomainModel),
+     * instead of a network model that silently leaves them out. @p who names the computation in the message.
+     */
+    static void requireTimeDomainModels(Network* net, const std::string& who);
+
     void formState(Network* net, const std::vector<Bus*>& out,
         SSMMode mode = SSMMode::Standard);
 
@@ -259,15 +266,30 @@ public:
      * @param elementStates Map from element name to its input coefficient matrices.
      * @return Complex input matrix (nu × nKeep).
      */
-    MatrixXcd buildInputVector(int nKeep,
-        const std::map<std::string, std::vector<MatrixXcd>>& elementStates) const;
+    Eigen::MatrixXcd buildInputVector(int nKeep,
+        const std::map<std::string, std::vector<Eigen::MatrixXcd>>& elementStates) const;
 
     /**
      * @brief Fills a caller-owned input matrix (reuses @p u when the shape matches).
      */
     void buildInputVector(int nKeep,
-        const std::map<std::string, std::vector<MatrixXcd>>& elementStates,
-        MatrixXcd& u) const;
+        const std::map<std::string, std::vector<Eigen::MatrixXcd>>& elementStates,
+        Eigen::MatrixXcd& u) const;
+
+    /**
+     * @brief Voltage of @p bus as Cb x + Db u (rows = bus pins). In DQsym mode the input
+     *        columns of Db follow the expanded (groups of 3) layout of B_dqsym.
+     * @return false if the bus is ground or unknown.
+     */
+    bool busVoltageRows(Bus* bus, Eigen::MatrixXd& Cb, Eigen::MatrixXd& Db) const;
+    /// Per state (DQsym mode: expanded states), the largest coefficient with which it enters any node voltage.
+    Eigen::VectorXd busVoltageStateScale() const;
+
+    /**
+     * @brief Write A, B, C, D as CSV files <prefix>_A.csv ... <prefix>_D.csv in the output folder
+     *        (full precision, comma separated, no header).
+     */
+    void writeCSV(const std::string& prefix) const;
 
     /** @brief Prints input, state, and output index mappings to stdout. */
     void printMapping() const;
@@ -280,6 +302,8 @@ private:
 
     Eigen::MatrixXd A, B, C, D;
     Eigen::MatrixXd B_dqsym, D_dqsym;   ///< Expanded B/D with all columns in groups of 3
+    Eigen::MatrixXd Zx_, Zu_;           ///< all MNA unknowns as Zx_ x + Zu_ u (raw input columns)
+    Eigen::MatrixXd expandInputColumns(const Eigen::MatrixXd& raw) const;
 
     SSMMode mode_ = SSMMode::Standard;
 
@@ -304,13 +328,34 @@ private:
 
    
     std::vector<InputGroup> input_groups;
-    mutable std::vector<MatrixXcd> input_step_scratch_;
+    mutable std::vector<Eigen::MatrixXcd> input_step_scratch_;
 
 
     void finalizeCounts(Network*);
     void substituteParameters(SymEngine::DenseMatrix& matrix);
     void buildMappings();
     void expandBForDQsym();   ///< Post-process: raw B → B_dqsym (all groups of 3)
+
+    // DQsym with DC / single-phase elements. The phasor transform works on
+    // groups of three states; each state of an element whose terminals are not
+    // three-phase (DC, single-phase) is represented by three identical copies, so it
+    // lives in the zero sequence only (exact: equal copies stay equal).
+    void expandScalarStatesForDQsym();
+    Eigen::MatrixXd state_P_;            ///< raw states = P · expanded states (empty: no expansion)
+    std::vector<int> state_row_;         ///< expanded row of each raw state (first copy)
+public:
+    /** @return Number of states that were expanded into three copies for DQsym (0 if none). */
+    int numberOfScalarStates() const { return n_scalar_states_; }
+    /** Decay rate alpha [1/s] of a violated current constraint K x = 0 at nodes with only inductive branches
+     *  (K dx/dt = -alpha K x). K x is zero for a consistent state, so alpha has no effect on it; a start that
+     *  violates Kirchhoff's current law at such a node returns to it at this rate. Default 1e3 (1 ms). */
+    void setConstraintDecay(double alpha) { constraint_decay_ = alpha; }
+    /** @return First expanded row of each raw state (DQsym; empty without expansion). A raw state of a
+     *  DC / single-phase element has three equal rows, the others one. */
+    const std::vector<int>& expandedRowOfRawState() const { return state_row_; }
+private:
+    int n_scalar_states_ = 0;
+    double constraint_decay_ = 1e3;
 };
 
 #endif // HARMONY_SOLVER_STATESPACEMODEL_STATE_SPACE_MODEL_H

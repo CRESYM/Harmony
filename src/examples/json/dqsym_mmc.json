@@ -1,84 +1,134 @@
 {
-    "simulation": {
-        "title": "dqsym_mmc",
-        "description": "JSON equivalent of example_DQsym_Simple_MMC.cpp — MMC with AC/DC sources and DQsym time-domain run (Vdc=400 V, Vac=200 V).",
-        "output_directory": "./files"
+  "simulation": {
+    "title": "dqsym_mmc",
+    "description": "JSON equivalent of example_DQsym_Simple_MMC.cpp: MMC with AC/DC sources, DQsym run to 4 s, waveforms (DQsym_MMC_SigmaDelta.csv) and the MMC linearised at t = 4 s.",
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "gnd",
+      "location": "GND",
+      "pins": 1,
+      "enabled": true
     },
-    "buses": [
-        { "id": "gnd", "location": "GND", "pins": 1, "enabled": true },
-        { "id": "AC1", "location": "AC1", "pins": 3, "enabled": true },
-        { "id": "DC1", "location": "DC1", "pins": 2, "enabled": true }
-    ],
-    "components": [
+    {
+      "id": "AC1",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "DC1",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "MMC1",
+      "location": "AC1_DC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.1592653589793,
+        "P_nom": 0.0,
+        "Q_nom": 0.0,
+        "theta_nom": 0.0,
+        "V_ac": 200.0,
+        "P_dc": 0.0,
+        "V_dc": 550.0,
+        "L_arm": 0.0529,
+        "R_arm": 0.1663,
+        "C_arm": 0.0017568,
+        "N_sm": 36.0,
+        "L_reactor": 0.01,
+        "R_reactor": 10.0,
+        "t_delay": 0.0
+      },
+      "controllers": {
+        "active_power": { "kp": 0.000257, "ki": 0.0032, "ref": 1000.0 },
+        "occ": { "kp": 48.0, "ki": 480.0, "ref": [0.0, 0.0] }
+      },
+      "connected_buses": [
         {
-            "id": "MMC1",
-            "location": "AC1_DC1",
-            "type": "mmc",
-            "converter_params": [
-                314.1592653589793, 0.0, 0.0, 0.0, 200.0, 0.0, 400.0,
-                0.0529, 0.1663, 0.0017568, 36.0, 0.01, 10.0, 0.0
-            ],
-            "controller_params": [
-                0,
-                0,
-                1, 0, 0.000257, 0.0032, 1, 1000.0,
-                0,
-                0,
-                0,
-                0,
-                1, 0, 48.0, 480.0, 2, 0.0, 0.0,
-                0,
-                0
-            ],
-            "connected_buses": [
-                { "bus_id": "AC1", "terminal": 1 },
-                { "bus_id": "DC1", "terminal": 2 }
-            ],
-            "enabled": true
+          "bus_id": "AC1",
+          "terminal": 1
         },
         {
-            "id": "Vs_dc",
-            "location": "DC1",
-            "type": "dc_source",
-            "pins": 2,
-            "voltage": [200.0, -200.0],
-            "resistance": 0.0,
-            "connected_buses": [
-                { "bus_id": "DC1", "terminal": 1 },
-                { "bus_id": "gnd", "terminal": 2 }
-            ],
-            "enabled": true
+          "bus_id": "DC1",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Vs_dc",
+      "location": "DC1",
+      "type": "dc_source",
+      "pins": 2,
+      "voltage": [
+        275.0,
+        -275.0
+      ],
+      "resistance": 0.0,
+      "connected_buses": [
+        {
+          "bus_id": "DC1",
+          "terminal": 1
         },
         {
-            "id": "Vs_ac",
-            "location": "AC1",
-            "type": "ac_source",
-            "pins": 3,
-            "voltage": 200.0,
-            "values": [0.0],
-            "connected_buses": [
-                { "bus_id": "AC1", "terminal": 1 },
-                { "bus_id": "gnd", "terminal": 2 }
-            ],
-            "enabled": true
+          "bus_id": "gnd",
+          "terminal": 2
         }
-    ],
-    "computations": [
-        { "type": "print_connections" },
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Vs_ac",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 200.0,
+      "values": [
+        0.0
+      ],
+      "connected_buses": [
         {
-            "type": "dqsym",
-            "dt": 2.0e-5,
-            "t_start": 0.0,
-            "t_end": 0.02,
-            "frequency": 50.0,
-            "n_keep": 5,
-            "switch_count": 1,
-            "switch_on_resistance": [0.01],
-            "switch_off_resistance": [1000000.0],
-            "switch_types": [0],
-            "output_bus_ids": ["AC1"],
-            "snapshot_time": 0.02,
-            "plot": true
+          "bus_id": "AC1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
         }
-    ]
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "dqsym",
+      "dt": 2e-05,
+      "t_start": 0.0,
+      "t_end": 4.0,
+      "frequency": 50.0,
+      "n_keep": 5,
+      "switch_count": 1,
+      "switch_on_resistance": [
+        0.01
+      ],
+      "switch_off_resistance": [
+        1000000.0
+      ],
+      "switch_types": [
+        0
+      ],
+      "output_bus_ids": [
+        "AC1"
+      ],
+      "csv_file": "DQsym_MMC_SigmaDelta.csv",
+      "snapshot_time": 4.0,
+      "plot": true
+    }
+  ]
 }

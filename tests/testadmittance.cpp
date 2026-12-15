@@ -1,6 +1,10 @@
 #include <gtest/gtest.h>
 #include "Elements/Impedance/Admittance.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 class TestAdmittance : public testing::Test {};
 
 // Test constructor 
@@ -28,7 +32,19 @@ TEST_F(TestAdmittance, TestYMatrix) {
     y1expected(1, 1) = std::complex<double>(0, 1000 * 2 * M_PI);
     EXPECT_TRUE(y1.isApprox(y1expected, 1e-9));
 
-    
+    // Full n x n matrix, row-major: values[i * n + j] = Y_ij (audit P6: values[i + j] was read)
+    std::vector<RCP<const Basic>> v;
+    for (int k = 1; k <= 9; ++k) v.push_back(real_double(static_cast<double>(k)));
+    Admittance y9("y9", "AC1", 3, DenseMatrix(1, 9, v));
+    MatrixXcd y9m = vectorToMatrix(y9.compute_y_parameters(50));
+    for (int r = 0; r < 3; ++r)
+        for (int c = 0; c < 3; ++c) {
+            EXPECT_NEAR(y9m(r, c).real(), 3.0 * r + c + 1.0, 1e-12) << r << c;
+            EXPECT_NEAR(y9m(r, 3 + c).real(), -(3.0 * r + c + 1.0), 1e-12) << r << c;
+            EXPECT_NEAR(y9m(3 + r, 3 + c).real(), 3.0 * r + c + 1.0, 1e-12) << r << c;
+        }
+
+
     // Stop GTest capturing Harmony's output to std::cerr
     testing::internal::GetCapturedStderr();
 }

@@ -1,0 +1,140 @@
+{
+ "exit_code": 0,
+ "exactness": {
+  "angle_closure_deg": 0.5432277913,
+  "max_p_mismatch_mw": 6.679117666,
+  "max_p_mismatch_grid": 1.0,
+  "max_p_mismatch_bus": 6.0,
+  "max_q_mismatch_mvar": 5.481052464,
+  "max_q_mismatch_grid": 1.0,
+  "max_q_mismatch_bus": 3.0,
+  "max_cone_gap": 0.002685763417,
+  "buses_without_angle": 0.0,
+  "converter_loss_residual_mw": 0.0004613338602,
+  "exact": 0.0,
+  "relaxation_cost": 5357.770699,
+  "ac_power_flow_run": 0.0,
+  "ac_power_flow_converged": 0.0,
+  "ac_power_flow_applied": 0.0,
+  "ac_power_flow_cost": 0.0,
+  "ac_power_flow_max_dv_pu": 0.0,
+  "ac_power_flow_max_dtheta_deg": 0.0,
+  "ac_power_flow_limit_violations": 0.0,
+  "ac_power_flow_voltage_violations": 0.0,
+  "ac_power_flow_q_limit_buses": 0.0,
+  "exact_ac_run": 0.0,
+  "exact_ac_applied": 0.0,
+  "exact_ac_cost": 0.0,
+  "exact_ac_gap_percent": 0.0,
+  "exact_ac_max_p_mismatch_mw": 0.0,
+  "exact_ac_max_q_mismatch_mvar": 0.0,
+  "thermal_limits": 9.0,
+  "thermal_limits_binding": 0.0,
+  "thermal_limits_exceeded": 0.0,
+  "angle_limits_binding": 0.0
+ },
+ "gen": [
+  {
+   "bus": "2",
+   "grid": "1",
+   "pg_mw": 136.1686548,
+   "qg_mvar": -1.331876299
+  },
+  {
+   "bus": "1",
+   "grid": "1",
+   "pg_mw": 89.28747466,
+   "qg_mvar": -0.327991903
+  },
+  {
+   "bus": "3",
+   "grid": "1",
+   "pg_mw": 95.38478855,
+   "qg_mvar": -13.81553187
+  }
+ ],
+ "load_mw": 315.0,
+ "converter": [
+  {
+   "id": 1,
+   "p_ac_mw": -27.02938186,
+   "q_ac_mvar": 7.20875591
+  },
+  {
+   "id": 2,
+   "p_ac_mw": 59.32969364,
+   "q_ac_mvar": -0.02914762811
+  },
+  {
+   "id": 3,
+   "p_ac_mw": -28.75906269,
+   "q_ac_mvar": -1.303381475
+  }
+ ],
+ "busdc_vm_pu": [
+  {
+   "id": 1,
+   "vm": 1.099476914
+  },
+  {
+   "id": 2,
+   "vm": 1.099999962
+  },
+  {
+   "id": 3,
+   "vm": 1.099466395
+  }
+ ],
+ "messages": [],
+ "exact_ac": {
+  "applied": true,
+  "cost": 5357.847093,
+  "max_p_mismatch_mw": 1.057799567e-13,
+  "max_q_mismatch_mvar": 1.465326801e-12,
+  "gen": [
+   {
+    "bus": "2",
+    "grid": "1",
+    "pg_mw": 136.1575923,
+    "qg_mvar": -5.524609012
+   },
+   {
+    "bus": "1",
+    "grid": "1",
+    "pg_mw": 89.28152081,
+    "qg_mvar": -4.573908535
+   },
+   {
+    "bus": "3",
+    "grid": "1",
+    "pg_mw": 95.40499469,
+    "qg_mvar": -24.69171794
+   }
+  ],
+  "converter": [
+   {
+    "id": 1,
+    "p_ac_mw": -26.73075143,
+    "q_ac_mvar": 6.875339079
+   },
+   {
+    "id": 2,
+    "p_ac_mw": 59.23242276,
+    "q_ac_mvar": -0.02610699287
+   },
+   {
+    "id": 3,
+    "p_ac_mw": -28.96058038,
+    "q_ac_mvar": -1.290637097
+   }
+  ]
+ },
+ "ac_power_flow": {
+  "converged": true,
+  "applied": true,
+  "cost": 5357.628671,
+  "thermal_limits_exceeded": 0.0,
+  "limit_violations": 0.0,
+  "voltage_violations": 2.0
+ }
+}

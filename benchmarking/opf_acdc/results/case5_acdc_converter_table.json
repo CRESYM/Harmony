@@ -1,0 +1,50 @@
+[
+ {
+  "dc_bus": 1,
+  "ac_bus": 6,
+  "r": 0.010808,
+  "x": 0.01,
+  "basekVac": 345.0,
+  "LossA": 1.103,
+  "LossB": 0.887,
+  "Vmmax": 1.1,
+  "Vmmin": 0.9,
+  "Imax": 1.1,
+  "Pacmax": 100.0,
+  "Pacmin": -100.0,
+  "Qacmax": 50.0,
+  "Qacmin": -50.0
+ },
+ {
+  "dc_bus": 2,
+  "ac_bus": 7,
+  "r": 0.010808,
+  "x": 0.01,
+  "basekVac": 345.0,
+  "LossA": 1.103,
+  "LossB": 0.887,
+  "Vmmax": 1.1,
+  "Vmmin": 0.9,
+  "Imax": 1.1,
+  "Pacmax": 100.0,
+  "Pacmin": -100.0,
+  "Qacmax": 50.0,
+  "Qacmin": -50.0
+ },
+ {
+  "dc_bus": 3,
+  "ac_bus": 8,
+  "r": 0.010808,
+  "x": 0.01,
+  "basekVac": 345.0,
+  "LossA": 1.103,
+  "LossB": 0.887,
+  "Vmmax": 1.1,
+  "Vmmin": 0.9,
+  "Imax": 1.1,
+  "Pacmax": 100.0,
+  "Pacmin": -100.0,
+  "Qacmax": 50.0,
+  "Qacmin": -50.0
+ }
+]

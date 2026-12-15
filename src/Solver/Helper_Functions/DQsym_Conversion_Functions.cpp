@@ -5,6 +5,10 @@
 #include "DQsym_Conversion_Functions.h"
 #include "Standard_functions.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 /**
  * @brief Adds two complex matrices element-wise, handling different sizes.
  *
@@ -133,8 +137,8 @@ void dq_multiply_into(const MatrixXcd& x_coef1_in, const MatrixXcd& y_coef1_in,
 
     w.Xp.resize(3, L);
     w.Yp.resize(3, L);
-    w.Xp.noalias() = Ssa * w.xpad;
-    w.Yp.noalias() = Ssa * w.ypad;
+    w.Xp.noalias() = Ssa.lazyProduct(w.xpad);   // 3x3 * 3xL: coefficient-based, no GEMM setup
+    w.Yp.noalias() = Ssa.lazyProduct(w.ypad);
 
     ensureR(w.Cs, 3, keepCols);
     ensureR(w.Cc, 3, keepCols);
@@ -208,7 +212,7 @@ void dq_multiply_into(const MatrixXcd& x_coef1_in, const MatrixXcd& y_coef1_in,
 
     if (out.rows() != 3 || out.cols() != keepCols)
         out.resize(3, keepCols);
-    out.noalias() = Sas * w.xy;
+    out.noalias() = Sas.lazyProduct(w.xy);
 }
 
 MatrixXcd dq_multiply(const MatrixXcd& x_coef1_in, const MatrixXcd& y_coef1_in)
@@ -251,7 +255,9 @@ MatrixXcd dq_integrate(MatrixXcd& Zpnz_old, MatrixXcd& Xpnz_old, const MatrixXcd
         double A = 2.0 * dt2 / (1.0 + wndt2 * wndt2);
         double B = (1.0 - wndt2 * wndt2) / (1.0 + wndt2 * wndt2);
 
-        const VectorXcd Xin = Xpnz.col(i);
+        // trapezoidal rule on z' = x - j wn z: z_new (1 + j wn dt/2) = z_old (1 - j wn dt/2) + dt/2 (x_new + x_old),
+        // as for harmonic 0 (second order; x_new alone, counted twice, was first order)
+        const VectorXcd Xin = 0.5 * (Xpnz.col(i) + Xpnz_old.col(i));
         const VectorXcd Zin_old = Zpnz_old.col(i);
 
 
@@ -266,6 +272,7 @@ MatrixXcd dq_integrate(MatrixXcd& Zpnz_old, MatrixXcd& Xpnz_old, const MatrixXcd
         Zpnz.col(i) = zr_new.cast<std::complex<double>>()
             + std::complex<double>(0, 1) * zi_new.cast<std::complex<double>>();
 
+        Xpnz_old.col(i) = Xpnz.col(i);
         Zpnz_old.col(i) = Zpnz.col(i);
     }
 
@@ -281,10 +288,10 @@ void convertToPhasor(const MatrixXcd& A, const MatrixXcd& B,
     MatrixXcd& Adc, MatrixXcd& Bdc,
     MatrixXcd& Cdc, MatrixXcd& Ddc)
 {
-    // Match the historical 0.866 (not sqrt(3)/2) so existing DSSS fixtures stay bitwise-close.
+    // Exact a = e^{j 2 pi / 3} (the historical 0.866 left a relative error of 3e-6 in unbalanced networks).
     static const Matrix3cd Sas = [] {
-        const std::complex<double> a(-0.5, 0.866);
-        const std::complex<double> a2(-0.5, -0.866);
+        const std::complex<double> a(-0.5, std::sqrt(3.0) / 2.0);
+        const std::complex<double> a2(-0.5, -std::sqrt(3.0) / 2.0);
         Matrix3cd S;
         S << 1.0, a, a2,
             1.0, a2, a,
@@ -350,72 +357,38 @@ static Vector3d dqn2abc_at_time(const MatrixXcd& X, int row0, double theta)
         throw std::runtime_error("dqn2abc: group is outside Y.");
     }
 
-    static bool transform_initialized = false;
-    static Matrix3cd Sas;
-    static Matrix3cd Ssa;
-
-    if (!transform_initialized) {
+    // Thread-safe one-time init of the sequence transform.
+    static const Matrix3cd Ssa = [] {
         const std::complex<double> a(-0.5, std::sqrt(3.0) / 2.0);
         const std::complex<double> a2(-0.5, -std::sqrt(3.0) / 2.0);
-
+        Matrix3cd Sas;
         Sas <<
             std::complex<double>(1.0, 0.0), a, a2,
             std::complex<double>(1.0, 0.0), a2, a,
             std::complex<double>(1.0, 0.0), std::complex<double>(1.0, 0.0), std::complex<double>(1.0, 0.0);
-
         Sas /= 3.0;
-        Ssa = Sas.inverse();
-        transform_initialized = true;
-    }
+        return Matrix3cd(Sas.inverse());
+    }();
+    // |X| sin(h*theta + arg X + phi) = Im(X e^{j h theta} e^{j phi}): no abs/arg/sin per term.
+    static const std::complex<double> rot_m = std::polar(1.0, -2.0 * M_PI / 3.0);
+    static const std::complex<double> rot_p = std::polar(1.0, 2.0 * M_PI / 3.0);
 
     Vector3d Xabc = Vector3d::Zero();
     const int ncols = static_cast<int>(X.cols());
-
-    for (int i = 0; i < ncols; ++i) {
-        if (i == 0) {
-            Vector3cd col0;
-            col0 << X(row0, 0), X(row0 + 1, 0), X(row0 + 2, 0);
-            Xabc += (Ssa * col0).real();
-        }
-        else {
-            const int h = i;
-            const double th = h * theta;
-
-            const std::complex<double> Xp = X(row0, i);
-            const std::complex<double> Xn = X(row0 + 1, i);
-            const std::complex<double> Xz = X(row0 + 2, i);
-
-            const double mag_p = std::abs(Xp);
-            const double ang_p = std::arg(Xp);
-
-            const double mag_n = std::abs(Xn);
-            const double ang_n = std::arg(Xn);
-
-            const double mag_z = std::abs(Xz);
-            const double ang_z = std::arg(Xz);
-
-            Vector3d abc3p;
-            abc3p <<
-                mag_p * std::sin(th + ang_p),
-                mag_p * std::sin(th + ang_p - 2.0 * M_PI / 3.0),
-                mag_p * std::sin(th + ang_p + 2.0 * M_PI / 3.0);
-
-            Vector3d abc3n;
-            abc3n <<
-                mag_n * std::sin(th + ang_n),
-                mag_n * std::sin(th + ang_n + 2.0 * M_PI / 3.0),
-                mag_n * std::sin(th + ang_n - 2.0 * M_PI / 3.0);
-
-            Vector3d abc3z;
-            abc3z <<
-                mag_z * std::sin(th + ang_z),
-                mag_z * std::sin(th + ang_z),
-                mag_z * std::sin(th + ang_z);
-
-            Xabc += abc3p + abc3n + abc3z;
-        }
+    if (ncols > 0) {
+        Vector3cd col0;
+        col0 << X(row0, 0), X(row0 + 1, 0), X(row0 + 2, 0);
+        Xabc += (Ssa * col0).real();
     }
-
+    for (int h = 1; h < ncols; ++h) {
+        const std::complex<double> e = std::polar(1.0, h * theta);
+        const std::complex<double> p = X(row0, h) * e;
+        const std::complex<double> n = X(row0 + 1, h) * e;
+        const double z = (X(row0 + 2, h) * e).imag();
+        Xabc(0) += p.imag() + n.imag() + z;
+        Xabc(1) += (p * rot_m).imag() + (n * rot_p).imag() + z;
+        Xabc(2) += (p * rot_p).imag() + (n * rot_m).imag() + z;
+    }
     return Xabc;
 }
 

@@ -9,10 +9,22 @@ runs:
       with:
         activate-environment: harmony
         auto-activate-base: false
+        # Miniforge: conda-forge only, no Anaconda "defaults" channel (its Terms of Service and rate limits).
+        miniforge-version: latest
+        conda-remove-defaults: "true"
 
     - name: Install Doxygen and Graphviz
       shell: bash -l {0}
-      run: conda env update -n harmony -f environment.yml
+      # conda.anaconda.org sometimes answers 403 (Cloudflare) to GitHub runners: retry, then use the
+      # prefix.dev mirror of conda-forge (same packages, channel_alias only changes the host).
+      run: |
+        for i in 1 2 3; do
+          conda env update -n harmony -f environment.yml && break
+          echo "conda env update failed (attempt $i)"
+          if [ "$i" = 3 ]; then exit 1; fi
+          if [ "$i" = 2 ]; then conda config --set channel_alias https://repo.prefix.dev; conda clean -i -y; fi
+          sleep 20
+        done
 
     - name: Verify Graphviz (class diagrams)
       shell: bash -l {0}

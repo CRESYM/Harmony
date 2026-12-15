@@ -1,0 +1,232 @@
+{
+  "title": "Type-4 wind turbine (MHI Type4_Ave_Nov_2018): Harmony vs PSCAD (DLIA)",
+  "comparisons": {
+    "w1": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.020564764447280063,
+      "max_rel_error": 0.03635902085661192,
+      "max_error_frequency_Hz": 55.0,
+      "median_rel_error": 0.022098539123361162,
+      "band_mean_rel_error": {
+        "0.5-3 Hz": 0.0011945413536207782,
+        "3-20 Hz": 0.015850815577811102,
+        "20-100 Hz": 0.034149849869281476,
+        "100-700 Hz": 0.02074559558158253,
+        "700-2001 Hz": 0.006615284247176674
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_w1.svg",
+        "results/overlay_w1.pdf"
+      ]
+    },
+    "w5": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.026709414602324743,
+      "max_rel_error": 0.04628516533680202,
+      "max_error_frequency_Hz": 220.0,
+      "median_rel_error": 0.02917557733219619,
+      "band_mean_rel_error": {
+        "0.5-3 Hz": 0.0011716629371963008,
+        "3-20 Hz": 0.013582236058383424,
+        "20-100 Hz": 0.027677422959591767,
+        "100-700 Hz": 0.042570498144005035,
+        "700-2001 Hz": 0.02416424266914946
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_w5.svg",
+        "results/overlay_w5.pdf"
+      ]
+    },
+    "w1e": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.01969091036688939,
+      "max_rel_error": 0.03294930694316744,
+      "max_error_frequency_Hz": 58.0,
+      "median_rel_error": 0.02199700161118237,
+      "band_mean_rel_error": {
+        "0.5-3 Hz": 0.001198933435711369,
+        "3-20 Hz": 0.015936497335745703,
+        "20-100 Hz": 0.031705267565478645,
+        "100-700 Hz": 0.02039723556559422,
+        "700-2001 Hz": 0.0066277846606434924
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_w1e.svg",
+        "results/overlay_w1e.pdf"
+      ]
+    },
+    "w3": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.04053674249541487,
+      "max_rel_error": 0.21013438553115682,
+      "max_error_frequency_Hz": 5.0,
+      "median_rel_error": 0.03456232186327742,
+      "band_mean_rel_error": {
+        "0.5-3 Hz": 0.0012068848733721566,
+        "3-20 Hz": 0.0835652712422038,
+        "20-100 Hz": 0.03383369258562811,
+        "100-700 Hz": 0.04465566528874625,
+        "700-2001 Hz": 0.023738523267932
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.25
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_w3.svg",
+        "results/overlay_w3.pdf"
+      ]
+    },
+    "w4": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.030928566932217034,
+      "max_rel_error": 0.046463644416235926,
+      "max_error_frequency_Hz": 220.0,
+      "median_rel_error": 0.03587546924674341,
+      "band_mean_rel_error": {
+        "0.5-3 Hz": 0.001355625727736602,
+        "3-20 Hz": 0.017968844710817295,
+        "20-100 Hz": 0.03822963043255968,
+        "100-700 Hz": 0.0429658263854531,
+        "700-2001 Hz": 0.023971433091689268
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_w4.svg",
+        "results/overlay_w4.pdf"
+      ]
+    },
+    "w1d": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.019683315578006216,
+      "max_rel_error": 0.032004143500900716,
+      "max_error_frequency_Hz": 70.0,
+      "median_rel_error": 0.02277352621903323,
+      "band_mean_rel_error": {
+        "0.5-3 Hz": 0.0013762698181856957,
+        "3-20 Hz": 0.02068428369039816,
+        "20-100 Hz": 0.029374075991166253,
+        "100-700 Hz": 0.020268761855720022,
+        "700-2001 Hz": 0.0066182345996255365
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_w1d.svg",
+        "results/overlay_w1d.pdf"
+      ]
+    },
+    "w1c": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.018526606854975366,
+      "max_rel_error": 0.038023593150672004,
+      "max_error_frequency_Hz": 70.0,
+      "median_rel_error": 0.02075992173913718,
+      "band_mean_rel_error": {
+        "0.5-3 Hz": 0.0015180785215799927,
+        "3-20 Hz": 0.015194016938571994,
+        "20-100 Hz": 0.029160692613993743,
+        "100-700 Hz": 0.019543776949555117,
+        "700-2001 Hz": 0.006574893390175811
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_w1c.svg",
+        "results/overlay_w1c.pdf"
+      ]
+    },
+    "w1b": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.01867986265110173,
+      "max_rel_error": 0.03692506983519178,
+      "max_error_frequency_Hz": 70.0,
+      "median_rel_error": 0.021336188722792058,
+      "band_mean_rel_error": {
+        "0.5-3 Hz": 0.0007033598558194761,
+        "3-20 Hz": 0.011936588779278645,
+        "20-100 Hz": 0.0313741132893265,
+        "100-700 Hz": 0.01974134746378401,
+        "700-2001 Hz": 0.006467364663245222
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.1
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_w1b.svg",
+        "results/overlay_w1b.pdf"
+      ]
+    }
+  },
+  "harmony_seconds": {
+    "w1": 13.177,
+    "w5": 17.122,
+    "w1e": 14.679,
+    "w3": 14.577,
+    "w4": 12.387,
+    "w1d": 17.88,
+    "w1c": 3.947,
+    "w1b": 0.797
+  },
+  "wall_seconds": 265.54
+}

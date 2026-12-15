@@ -1,2 +1,5 @@
 # Clang-tidy configurations
-Checks: 'portability-*,bugprone-*,-bugprone-easily-swappable-parameters,clang-analyzer-*,cppcoreguidelines-*'
+# Off: cppcoreguidelines-avoid-magic-numbers (the physical constants and per-unit factors of the component models)
+# and cppcoreguidelines-pro-bounds-avoid-unchecked-container-access (Eigen and std::vector indexing in the
+# numerical code, where the indices are checked by construction).
+Checks: 'portability-*,bugprone-*,-bugprone-easily-swappable-parameters,clang-analyzer-*,cppcoreguidelines-*,-cppcoreguidelines-avoid-magic-numbers,-cppcoreguidelines-pro-bounds-avoid-unchecked-container-access'

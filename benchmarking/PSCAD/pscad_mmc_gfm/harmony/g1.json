@@ -1,0 +1,94 @@
+{
+  "simulation": {
+    "title": "pscad_mmc_g1",
+    "description": "CIGRE B4 MMC station (averaged arms), grid forming (droop), P = 0.8 pu (inverter), droop 2 % / 5 %, virtual impedance 0.01 + j0.10 pu. Values from the PSCAD model and its steady state; nothing fitted.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 0.5,
+      "end": 2000,
+      "points": 300
+    }
+  },
+  "buses": [
+    {
+      "id": "ac",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "dc",
+      "location": "DC1",
+      "pins": 2
+    }
+  ],
+  "components": [
+    {
+      "id": "MMC1",
+      "location": "AC1_DC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.1592653589793,
+        "P_nom": 640046682.41,
+        "Q_nom": 13628322.49,
+        "theta_nom": 0.0,
+        "V_ac": 173755.52345676802,
+        "P_dc": 640046682.41,
+        "V_dc": 400000.0,
+        "L_arm": 0.029,
+        "R_arm": 0.2722,
+        "C_arm": 0.01,
+        "N_sm": 200,
+        "L_reactor": 0.0,
+        "R_reactor": 0.0,
+        "t_delay": 1e-05
+      },
+      "controllers": {
+        "gfm": {
+          "kp": -7.853981633974483e-09,
+          "ki": -1.1226827987756233e-05,
+          "ref": [
+            0.02,
+            0.02,
+            0.605,
+            0.019257748114119334
+          ]
+        },
+        "ccc": {
+          "kp": 76.21,
+          "ki": 9526.0,
+          "ref": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "filters": {
+        "dc_voltage": {
+          "zeta": 0.7,
+          "omega_n": 12566.4
+        }
+      },
+      "control_options": {
+        "ccc_decoupling": false,
+        "third_harmonic": 0.15
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ac",
+          "terminal": 1
+        },
+        {
+          "bus_id": "dc",
+          "terminal": 2
+        }
+      ]
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "MMC1",
+      "plot": false
+    }
+  ]
+}

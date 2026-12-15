@@ -1,0 +1,61 @@
+[
+ {
+  "case": "link",
+  "eig": {
+   "checks": {
+    "AC1_Yeq": 1.0834642418650994e-05,
+    "AC2_Yeq": 1.0834642418650994e-05,
+    "DC1_Yeq": 6.009530675340776e-06
+   },
+   "frame_sign": -1,
+   "rhp": 2,
+   "re": 8.95335432555549,
+   "f_hz": 381.54937423544675,
+   "states": 43
+  },
+  "count": {
+   "P": 0,
+   "N": -2,
+   "Z": 2,
+   "verdict": "unstable",
+   "critical_mode_hz": 381.549375,
+   "critical_mode_real_part": 8.953355,
+   "critical_mode_basis": "least damped unstable mode of the loci (Z > 0)"
+  },
+  "dqsym": {
+   "sigma": 7.320790212337539,
+   "frequency_hz": 381.3559322030084,
+   "t0": 0.28375000000000655,
+   "t1": 0.7291500000000066
+  }
+ },
+ {
+  "case": "load",
+  "eig": {
+   "checks": {
+    "AC2_Yeq": 1.0834642418650994e-05,
+    "DC1_Yeq": 1.5047136495897818e-05
+   },
+   "frame_sign": -1,
+   "rhp": 2,
+   "re": 17.683962221884855,
+   "f_hz": 242.0249206476822,
+   "states": 21
+  },
+  "count": {
+   "P": 0,
+   "N": -2,
+   "Z": 2,
+   "verdict": "unstable",
+   "critical_mode_hz": 242.024923,
+   "critical_mode_real_part": 17.683962,
+   "critical_mode_basis": "least damped unstable mode of the loci (Z > 0)"
+  },
+  "dqsym": {
+   "sigma": 17.368928189520034,
+   "frequency_hz": 241.1575562698553,
+   "t0": 0.2956100000000103,
+   "t1": 0.48155000000001036
+  }
+ }
+]

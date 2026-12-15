@@ -3,90 +3,65 @@
 
 #include "Control_block.h"
 
+#include <Eigen/Dense>
+#include <string>
+#include <vector>
+
 /**
  * @file Filter.h
- * @brief First- and second-order filter control block.
+ * @brief Measurement filter with unity DC gain, used by every converter and plant.
  * @ingroup control
  */
 
 /**
- * @brief LTI filter with configurable time constant, damping, and bandwidth.
+ * @brief Measurement filter with unity DC gain, one or more channels.
  *
- * Supports first- and second-order dynamics for vector or scalar signals.
+ * Shapes:
+ * - 0 low-pass: f > 0 second order w^2/(s^2 + 2 zeta w s + w^2) (w = 2 pi f), f = 0 first order 1/(1 + s T);
+ * - 1 high-reject (w s + w^2)/(s^2 + 2 zeta w s + w^2);
+ * - 2 moving average over T (48 all-pass Padé sections);
+ * - 3 lead-lag (1 + zeta s)/(1 + T s) (the zeta slot holds the lead time constant);
+ * - 4 third-order Butterworth at f, w/(s + w) * w^2/(s^2 + w s + w^2).
+ *
+ * The host owns the state vector: the states of channel ch sit at base + ch * statesPerChannel(). A low-pass
+ * keeps the output as its first state (second order: the output and its time derivative).
  */
 class Filter : public ControlBlock {
 public:
-	/**
-	 * @brief Construct a filter from symbolic metadata and parameter values.
-	 * @param symbol Element symbol/name.
-	 * @param type Filter type identifier (e.g. `"LP"`).
-	 * @param order Filter order (1 or 2).
-	 * @param values Parameter vector: time constant, damping ratio, bandwidth (Hz).
-	 * @param number_of_connections Number of parallel filter channels (pins).
-	 */
-    Filter(const std::string& symbol, const std::string& type, int order, vector<double> values, int number_of_connections)
-		: ControlBlock(), filter_symbol(symbol), filter_size(number_of_connections), filter_type(type), filter_order(order) {
-        if (values.size() != 3) {
-            throw std::invalid_argument("Filter values must contain time constant, damping ratio, and bandwidth.");
-        }
-        timeConstant = values[0]; // Time constant (T)
-        zeta = values[1];         // Damping ratio (ζ)
-		bandwidth = values[2];    // Bandwidth
+    bool on = false;
+    int shape = 0;
+    double T = 0.0, zeta = 0.0, f = 0.0;
+    int channels = 0;
+    int base = -1;
+
+    Filter() = default;
+    /**
+     * @brief Low-pass on @p channels channels: first order 1/(1 + s T) when @p omega_n is 0, otherwise second order
+     * with natural frequency @p omega_n [rad/s] and damping @p damping.
+     */
+    static Filter lowPass(int channels, double T, double damping, double omega_n);
+
+    int statesPerChannel() const;
+    /// States of all channels.
+    int stateCount() const { return on ? channels * statesPerChannel() : 0; }
+    bool secondOrder() const { return (shape == 0 && f > 0.0) || shape == 1; }
+    /// Read 1, T, zeta, f, shape (or 0 = off) at fp[i]; returns the next index. @p name is for messages.
+    size_t read(const std::vector<double>& fp, size_t i, const std::string& name, const std::vector<int>& shapes);
+    void deriv(int ch, const Eigen::VectorXd& x, double u, Eigen::VectorXd& F) const;
+    /// Output (depends on the states only, except the lead-lag and the moving average, which need the input).
+    double out(int ch, const Eigen::VectorXd& x, double u) const;
+    /// Time derivative of the output (low-pass and high-reject), from the state derivatives.
+    double rate(int ch, const Eigen::VectorXd& F) const;
+    /// States of channel @p ch in steady state at the input @p u.
+    void init(int ch, double u, Eigen::VectorXd& x) const;
+    /// deriv + out; the input passes through when the filter is off.
+    double apply(int ch, const Eigen::VectorXd& x, double u, Eigen::VectorXd& F) const {
+        if (!on) return u;
+        deriv(ch, x, u, F);
+        return out(ch, x, u);
     }
 
-    /** @brief Print filter time constant, damping ratio, and bandwidth. */
-    virtual void printValues() override {
-        std::cout << "Filter Parameters:"
-            << "  Time Constant (T): " << timeConstant << "\n"
-            << "  Damping Ratio (zeta): " << zeta << "\n"
-            << "  Bandwidth: " << bandwidth << " Hz\n";
-    }
-
-	/**
-	 * @brief Replace filter time constant, damping ratio, and bandwidth.
-	 * @param newTimeConstant New time constant.
-	 * @param newZeta New damping ratio.
-	 * @param newBandwidth New bandwidth (Hz).
-	 */
-    void updateParameters(double newTimeConstant, double newZeta, double newBandwidth);
-
-	/**
-	 * @brief State derivatives for a vector-valued filter.
-	 * @param x Filter state vector.
-	 * @param u Input vector.
-	 * @return Concatenated state derivatives and filter outputs.
-	 */
-    VectorXd define_differential_equations(const VectorXd& x, const VectorXd& u);
-
-	/**
-	 * @brief State derivatives for a scalar filter with vector state.
-	 * @param x Filter state vector.
-	 * @param u Scalar input.
-	 * @return Concatenated state derivatives and filter outputs.
-	 */
-    VectorXd define_differential_equations(const VectorXd& x, const double u);
-
-	/**
-	 * @brief State derivatives for a scalar filter.
-	 * @param x Scalar filter state.
-	 * @param u Scalar input.
-	 * @return Concatenated state derivative and filter output.
-	 */
-    VectorXd define_differential_equations(const double x, const double u);
-
-	/** @brief Total number of filter states (`filter_size * filter_order`). */
-    int getFilterSize() const {
-        return filter_size*filter_order;
-	}
-
-private:
-	string filter_symbol; // Symbol for the filter
-	string filter_type = "LP";   // Type of filter (e.g., LPF, HPF, BPF)
-	int filter_order;   // Filter order, for now can be only the 1st and the 2nd
-	int filter_size;      // Number of pins for the filter
-    double timeConstant; // Time constant
-    double zeta;         // Damping ratio
-    double bandwidth;    // Bandwidth
+    void printValues() override;
 };
 
 #endif // HARMONY_CONTROL_FILTER_H

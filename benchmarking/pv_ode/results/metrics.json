@@ -1,0 +1,43 @@
+{
+  "title": "PV plant: two loop packs, state-space vs block reduction",
+  "comparisons": {
+    "block_vs_state_space": {
+      "points": 120,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 1000.0,
+      "mean_rel_error": 1.786569960632934e-07,
+      "max_rel_error": 3.1252190944291097e-07,
+      "max_error_frequency_Hz": 4.26827213116382,
+      "median_rel_error": 1.9076380681543484e-07,
+      "model": "PSCAD loops, block reduction",
+      "reference": "PSCAD loops, state space",
+      "acceptance": {
+        "max": 1e-05
+      },
+      "passed": true,
+      "figures": [
+        "results/block_vs_state_space.svg",
+        "results/block_vs_state_space.pdf"
+      ]
+    },
+    "zhao_vs_pscad_loops": {
+      "points": 120,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 1000.0,
+      "mean_rel_error": 0.13049581498307752,
+      "max_rel_error": 0.2073002728535664,
+      "max_error_frequency_Hz": 351.737350096939,
+      "median_rel_error": 0.12741805017046298,
+      "model": "Zhao loops",
+      "reference": "PSCAD loops",
+      "figures": [
+        "results/overlay_Y.svg",
+        "results/overlay_Y.pdf"
+      ]
+    }
+  },
+  "harmony_seconds": {
+    "pv": 0.42
+  },
+  "wall_seconds": 42.12
+}

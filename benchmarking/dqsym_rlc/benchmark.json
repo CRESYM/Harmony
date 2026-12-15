@@ -1,0 +1,38 @@
+{
+  "title": "DQsym RLC: Harmony C++ vs Python/NumPy vs Julia",
+  "description": "Same discretised RLC matrices, inputs, $\\Delta t=20\\thinspace\\mu\\mathrm{s}$, 50 Hz and 25 001 steps as `example_DQsym_RLC`. Times are the stepping loop only (median of 5 runs for Python/Julia, one run for Harmony); process start-up and Julia compilation are excluded.",
+  "runs": {
+    "harmony": {
+      "cpp": "dqsym_rlc"
+    }
+  },
+  "timings": {
+    "title": "DQsym RLC, 25 001 steps",
+    "plot": "timings",
+    "log": true,
+    "runs": [],
+    "harmony_regex": {
+      "harmony": "time_s=([0-9.eE+-]+)"
+    },
+    "labels": {
+      "harmony": "Harmony (C++/Eigen)"
+    },
+    "commands": {
+      "Python/NumPy": {
+        "cmd": [
+          "{python}",
+          "dqsym_rlc_python.py"
+        ],
+        "regex": "median_time_s=([0-9.eE+-]+)"
+      },
+      "Julia": {
+        "cmd": [
+          "julia",
+          "dqsym_rlc_julia.jl"
+        ],
+        "regex": "median_time_s=([0-9.eE+-]+)",
+        "timeout": 1800
+      }
+    }
+  }
+}

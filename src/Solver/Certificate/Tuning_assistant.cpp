@@ -8,6 +8,11 @@
 #include <cmath>
 #include <iostream>
 #include <limits>
+#include <stdexcept>
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 GfmTuningResult tuneGfmDroops(
 	MMC& mmc,
@@ -78,9 +83,15 @@ GfmTuningResult tuneGfmDroops(
 					out.after = sw;
 				}
 			}
+			catch (const std::exception& ex) {
+				sample.certified = false;
+				sample.worst_passivity = -1.0;
+				std::cerr << "[WARN] GfmTuning: droops (" << Kp << ", " << Kq << ") skipped: " << ex.what() << "\n";
+			}
 			catch (...) {
 				sample.certified = false;
 				sample.worst_passivity = -1.0;
+				std::cerr << "[WARN] GfmTuning: droops (" << Kp << ", " << Kq << ") skipped: unknown error\n";
 			}
 			out.samples.push_back(sample);
 		}

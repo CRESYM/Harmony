@@ -1,6 +1,10 @@
 #include <gtest/gtest.h>
 #include "Elements/Load/Load.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 
 class TestLoad : public testing::Test {};
 
@@ -21,21 +25,19 @@ TEST_F(TestLoad, TestConstructor) {
     // Test excepction for invalid number of pins
     // Pins must be > 0
     EXPECT_THROW(Load("l", "AC1", 0, { 1, 2, 3 }), std::invalid_argument);
-    //EXPECT_THROW(Load("1", -5, { 1, 2, 3 }), std::invalid_argument);
+
+    // Invalid R, L, C: an error, not a silent zero Y-matrix (audit finding 10)
+    EXPECT_THROW(Load("l", "AC1", 1, { 0, 0, 0 }), std::invalid_argument);
+    EXPECT_THROW(Load("l", "AC1", 1, { -1, 0, 0 }), std::invalid_argument);
 
     // Test exception for invalid number of values
     // size(values) = num pins, or size(values) = 3 * num pins
     EXPECT_THROW(Load("l", "AC1", 1, { 1, 2, 3, 4 }), std::invalid_argument);
     EXPECT_THROW(Load("l", "AC1", 1, {}), std::invalid_argument);
     EXPECT_NO_THROW(Load("l", "AC1", 2, { 1, 2, 3, 4, 5, 6 }));
-    
-    // Test cerr log msgs for initializing load parameters
-    Load l1("l", "AC1", 1, { 0, 0, 0 });
-    std::string expected2 = "Load parameters not initialized correctly for phase 1";
-    // Stop GTest capturing Harmony's output to std::cerr; save output to str
-    std::string cerroutput = testing::internal::GetCapturedStderr();
-    // Check cerroutput contains the expected msgs
-    EXPECT_FALSE(cerroutput.find(expected2) == std::string::npos);
+
+    // R = L = C = 0 used to print a message and leave a zero Y-matrix; it is now the exception checked above.
+    testing::internal::GetCapturedStderr();
 }
 
 // Test cases for YMatrix

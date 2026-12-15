@@ -4,10 +4,22 @@
  */
 #include "Inductor.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 // Frequency-domain constructor (symbolic Y = 1 / (sL))
 Inductor::Inductor(const std::string& symbol, const std::string& location, int pins, const std::vector<double>& inductance)
-	: Element(symbol, location, pins, pins), L(inductance)
+	: Impedance_base(symbol, location, pins, pins), L(inductance)
 {
+    if (pins <= 0)
+        throw std::invalid_argument("[" + symbol + "] invalid number of pins, must be greater than 0.");
+    if (L.size() != 1 && L.size() != static_cast<size_t>(pins))
+        throw std::invalid_argument("[" + symbol + "] inductor needs 1 or " + std::to_string(pins) + " values, got "
+            + std::to_string(L.size()) + ".");
+    for (double l : L)
+        if (!(l > 0.0) || !std::isfinite(l))
+            throw std::invalid_argument("[" + symbol + "] inductance must be finite and positive.");
     if (pins == 1) {
         RCP<const Basic> sL = mul(s, real_double(L[0]));
         RCP<const Basic> Yval = div(one, sL);

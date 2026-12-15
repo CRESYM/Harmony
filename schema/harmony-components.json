@@ -1,0 +1,1742 @@
+{
+  "version": 1,
+  "generated_by": "tools/generate_component_catalog.py",
+  "component_types": {
+    "load": {
+      "label": "Load (RLC)",
+      "category": "Loads & sources",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "bus"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {
+        "values": [
+          "R",
+          "L",
+          "C"
+        ]
+      },
+      "notes": "Per-phase R, L, C values.",
+      "template": {
+        "id": "",
+        "type": "load",
+        "location": "AC1",
+        "pins": 3,
+        "values": [
+          3859.46,
+          2.047,
+          0.0
+        ]
+      }
+    },
+    "load_pq": {
+      "label": "Load (PQ)",
+      "category": "Loads & sources",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "bus"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {
+        "values": [
+          "P",
+          "Q"
+        ]
+      },
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "load_pq",
+        "location": "AC1",
+        "pins": 3,
+        "values": [
+          10000000.0,
+          2000000.0
+        ]
+      }
+    },
+    "ac_source": {
+      "label": "AC source",
+      "category": "Loads & sources",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "bus"
+        },
+        {
+          "index": 2,
+          "name": "return (optional)"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {
+        "values": [
+          "R_internal"
+        ]
+      },
+      "notes": "Optional angle (degrees, DQsym only: phase a = V sin(wt + angle); 90 starts at the phase-a peak) and opf_info for built-network OPF.",
+      "template": {
+        "id": "",
+        "type": "ac_source",
+        "location": "AC1",
+        "pins": 3,
+        "voltage": 345000.0,
+        "values": [
+          0.1
+        ]
+      }
+    },
+    "generator": {
+      "label": "Synchronous generator",
+      "category": "Loads & sources",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "bus"
+        }
+      ],
+      "pins": "fixed",
+      "vectors": {},
+      "notes": "dq machine (field, d damper, 1-2 q dampers, standard data as in PSCAD) with optional exciter (st1a, sexs, ac1a), governor (tgov1, hygov) and pss (pss1a, pss2b); voltage = LL RMS set-point (OPF Vg); operating_point P_MW, Q_MVAr, V_pu, angle_deg (opf_info has no Pg, Qg, mBase).",
+      "template": {
+        "id": "G1",
+        "location": "AC1",
+        "type": "generator",
+        "pins": 3,
+        "voltage": 13800.0,
+        "machine": {
+          "S_MVA": 100,
+          "V_kV": 13.8,
+          "f_Hz": 50,
+          "Ra": 0.002,
+          "Xl": 0.163,
+          "Xd": 1.014,
+          "Xd_p": 0.314,
+          "Xd_pp": 0.28,
+          "Xq": 0.77,
+          "Xq_pp": 0.375,
+          "Td0_p": 6.55,
+          "Td0_pp": 0.039,
+          "Tq0_pp": 0.071,
+          "H": 3.117,
+          "D": 0
+        },
+        "exciter": {
+          "type": "st1a",
+          "TR": 0.02,
+          "KA": 200,
+          "TA": 0.02,
+          "TC": 1,
+          "TB": 10,
+          "Efd_max": 6,
+          "Efd_min": -5
+        },
+        "governor": {
+          "type": "tgov1",
+          "R": 0.05,
+          "T1": 0.5,
+          "T2": 3,
+          "T3": 10,
+          "Vmax": 1.1,
+          "Vmin": 0,
+          "Dt": 0
+        },
+        "operating_point": {
+          "P_MW": 80,
+          "Q_MVAr": 10,
+          "V_pu": 1.0,
+          "angle_deg": 0
+        }
+      }
+    },
+    "dc_source": {
+      "label": "DC source",
+      "category": "Loads & sources",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "+"
+        },
+        {
+          "index": 2,
+          "name": "\u2212"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "Pole-to-pole source between terminal 1 and 2.",
+      "template": {
+        "id": "",
+        "type": "dc_source",
+        "location": "DC1",
+        "pins": 2,
+        "voltage": 400000.0,
+        "resistance": 0.1
+      }
+    },
+    "resistor": {
+      "label": "Resistor",
+      "category": "Passives",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {
+        "values": [
+          "R_a",
+          "R_b",
+          "R_c"
+        ]
+      },
+      "notes": "Numbers or parameter names, e.g. [\"R_ohm\"] with parameters.R_ohm.",
+      "template": {
+        "id": "",
+        "type": "resistor",
+        "location": "AC1",
+        "pins": 3,
+        "values": [
+          10.0,
+          10.0,
+          10.0
+        ]
+      }
+    },
+    "inductor": {
+      "label": "Inductor",
+      "category": "Passives",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {
+        "values": [
+          "L_a",
+          "L_b",
+          "L_c"
+        ]
+      },
+      "notes": "Numbers or parameter names (H).",
+      "template": {
+        "id": "",
+        "type": "inductor",
+        "location": "AC1",
+        "pins": 3,
+        "values": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      }
+    },
+    "capacitor": {
+      "label": "Capacitor",
+      "category": "Passives",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {
+        "values": [
+          "C_a",
+          "C_b",
+          "C_c"
+        ]
+      },
+      "notes": "Numbers or parameter names (F).",
+      "template": {
+        "id": "",
+        "type": "capacitor",
+        "location": "AC1",
+        "pins": 3,
+        "values": [
+          1e-06,
+          1e-06,
+          1e-06
+        ]
+      }
+    },
+    "impedance": {
+      "label": "Impedance",
+      "category": "Passives",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {
+        "complex": [
+          "R",
+          "X"
+        ]
+      },
+      "notes": "Use values (real, per phase) or complex [R, X]: R + jX at the network frequency, R in series with L = X/omega_0 (or C if X < 0) in every study.",
+      "template": {
+        "id": "",
+        "type": "impedance",
+        "location": "AC1",
+        "pins": 3,
+        "complex": [
+          1.0,
+          40.0
+        ]
+      }
+    },
+    "admittance": {
+      "label": "Admittance",
+      "category": "Passives",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "Real admittance per phase (S).",
+      "template": {
+        "id": "",
+        "type": "admittance",
+        "location": "AC1",
+        "pins": 3,
+        "values": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      }
+    },
+    "switch": {
+      "label": "Switch",
+      "category": "Passives",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "switch",
+        "location": "AC1",
+        "pins": 3,
+        "closed": true
+      }
+    },
+    "transmission_line": {
+      "label": "Transmission line (RLGC)",
+      "category": "Lines & cables",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {
+        "values": [
+          "R",
+          "L",
+          "G",
+          "C",
+          "length"
+        ]
+      },
+      "notes": "DQsym: lumped T-section ladder; optional 'sections' (default automatic) and 'fit_frequency' (Hz, default 50). Cables and overhead lines: 'line_model': 'wideband' fits the frequency-dependent series impedance ('wideband_max_frequency', default 10 kHz; 'wideband_poles'; 'front_damping' 0.2 for switching transients).",
+      "template": {
+        "id": "",
+        "type": "transmission_line",
+        "location": "AC1",
+        "pins": 3,
+        "values": [
+          0.03,
+          0.001,
+          0.0,
+          1.2e-08,
+          100.0
+        ]
+      }
+    },
+    "pi_line": {
+      "label": "Pi line (lumped RLGC)",
+      "category": "Lines & cables",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {
+        "values": [
+          "R",
+          "L",
+          "G",
+          "C",
+          "length"
+        ]
+      },
+      "notes": "One nominal pi section of a transmission_line (same data, per unit length): series (R + sL) length, (G + sC) length / 2 at each end, in the OPF (r, x, b), the frequency-domain studies and DQsym alike. A branch from per-unit data r, x, b: [r Zbase, x Zbase / omega_0, 0, b / (omega_0 Zbase), 1].",
+      "template": {
+        "id": "",
+        "type": "pi_line",
+        "location": "AC1",
+        "pins": 3,
+        "values": [
+          0.03,
+          0.001,
+          0.0,
+          1.2e-08,
+          100.0
+        ]
+      }
+    },
+    "cable": {
+      "label": "Cable",
+      "category": "Lines & cables",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "optional",
+      "vectors": {},
+      "notes": "Geometry-based cable model (conductors, insulators, positions). DQsym: lumped T-section ladder; optional 'sections' (default automatic) and 'fit_frequency' (Hz, default 50). Cables and overhead lines: 'line_model': 'wideband' fits the frequency-dependent series impedance ('wideband_max_frequency', default 10 kHz; 'wideband_poles'; 'front_damping' 0.2 for switching transients).",
+      "template": {
+        "id": "cable",
+        "location": "DC1",
+        "type": "cable",
+        "cable_type": "aerial",
+        "length": 100000.0,
+        "earth": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "conductors": [
+          {
+            "id": "C1",
+            "ri": 0.0,
+            "ro": 0.02425,
+            "resistivity": 1.72e-08
+          },
+          {
+            "id": "C2",
+            "ri": 0.04175,
+            "ro": 0.04625,
+            "resistivity": 2.2e-07
+          },
+          {
+            "id": "C3",
+            "ri": 0.04975,
+            "ro": 0.06055,
+            "resistivity": 1.8e-07,
+            "permeability": 10.0
+          }
+        ],
+        "insulators": [
+          {
+            "id": "I1",
+            "ri": 0.02425,
+            "ro": 0.04175,
+            "permittivity": 2.3
+          },
+          {
+            "id": "I2",
+            "ri": 0.04625,
+            "ro": 0.04975,
+            "permittivity": 2.3
+          },
+          {
+            "id": "I3",
+            "ri": 0.06055,
+            "ro": 0.06575,
+            "permittivity": 2.3
+          }
+        ],
+        "positions": [
+          [
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    "overhead_line": {
+      "label": "Overhead line",
+      "category": "Lines & cables",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "fixed",
+      "vectors": {},
+      "notes": "Geometry-based OHL. length (m) or length_km. conductor.gc: shunt conductance (S/m, default 1e-11; PSCAD uses 1e-38). 'transposed': true = ideal transposition (equal self and mutual per-length terms). DQsym: lumped T-section ladder; optional 'sections' (default automatic) and 'fit_frequency' (Hz, default 50). Cables and overhead lines: 'line_model': 'wideband' fits the frequency-dependent series impedance ('wideband_max_frequency', default 10 kHz; 'wideband_poles'; 'front_damping' 0.2 for switching transients).",
+      "template": {
+        "id": "ohl",
+        "location": "AC1",
+        "type": "overhead_line",
+        "length_km": 227.0,
+        "earth": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "conductor": {
+          "organization": "flat",
+          "number_bundles": [
+            2,
+            2
+          ],
+          "geometry": [
+            11.8,
+            27.5
+          ],
+          "rc": 0.01436,
+          "Rdc": 0.06266,
+          "dsag": 10.0,
+          "dsb": 0.4572
+        },
+        "groundwire": {
+          "count": 2,
+          "geometry": [
+            0.9196,
+            0.0062,
+            10.0,
+            7.5,
+            6.5
+          ],
+          "mu_g": 1.0
+        }
+      }
+    },
+    "transformer_real": {
+      "label": "Transformer real",
+      "category": "Transformers",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "transformer_real",
+        "location": "AC1",
+        "pins": 3,
+        "values": {
+          "R_primary": 1.0,
+          "L_primary": 0.04,
+          "R_secondary": 1.0,
+          "L_secondary": 0.04,
+          "turns_ratio": 1.0,
+          "phase_shift": 0.0
+        }
+      }
+    },
+    "transformer_yy_real": {
+      "label": "Transformer yy (real)",
+      "category": "Transformers",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "transformer_yy_real",
+        "location": "AC1",
+        "pins": 3,
+        "values": {
+          "R_primary": 1.0,
+          "L_primary": 0.04,
+          "R_secondary": 1.0,
+          "L_secondary": 0.04,
+          "turns_ratio": 1.0,
+          "phase_shift": 0.0
+        }
+      }
+    },
+    "transformer_deltay_real": {
+      "label": "Transformer deltay (real)",
+      "category": "Transformers",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "transformer_deltay_real",
+        "location": "AC1",
+        "pins": 3,
+        "values": {
+          "R_primary": 1.0,
+          "L_primary": 0.04,
+          "R_secondary": 1.0,
+          "L_secondary": 0.04,
+          "turns_ratio": 1.0,
+          "phase_shift": 0.0
+        }
+      }
+    },
+    "transformer_ydelta_real": {
+      "label": "Transformer ydelta (real)",
+      "category": "Transformers",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "transformer_ydelta_real",
+        "location": "AC1",
+        "pins": 3,
+        "values": {
+          "R_primary": 1.0,
+          "L_primary": 0.04,
+          "R_secondary": 1.0,
+          "L_secondary": 0.04,
+          "turns_ratio": 1.0,
+          "phase_shift": 0.0
+        }
+      }
+    },
+    "transformer_deltadelta_real": {
+      "label": "Transformer deltadelta (real)",
+      "category": "Transformers",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "transformer_deltadelta_real",
+        "location": "AC1",
+        "pins": 3,
+        "values": {
+          "R_primary": 1.0,
+          "L_primary": 0.04,
+          "R_secondary": 1.0,
+          "L_secondary": 0.04,
+          "turns_ratio": 1.0,
+          "phase_shift": 0.0
+        }
+      }
+    },
+    "transformer_classic": {
+      "label": "Transformer classic",
+      "category": "Transformers",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "transformer_classic",
+        "location": "AC1",
+        "pins": 3,
+        "values": {
+          "R_primary": 1.0,
+          "L_primary": 0.04,
+          "R_secondary": 1.0,
+          "L_secondary": 0.04,
+          "M": 0.039
+        }
+      }
+    },
+    "transformer_yy": {
+      "label": "Transformer yy",
+      "category": "Transformers",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "transformer_yy",
+        "location": "AC1",
+        "pins": 3,
+        "values": {
+          "R_primary": 1.0,
+          "L_primary": 0.04,
+          "R_secondary": 1.0,
+          "L_secondary": 0.04,
+          "M": 0.039
+        }
+      }
+    },
+    "transformer_deltay": {
+      "label": "Transformer deltay",
+      "category": "Transformers",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "transformer_deltay",
+        "location": "AC1",
+        "pins": 3,
+        "values": {
+          "R_primary": 1.0,
+          "L_primary": 0.04,
+          "R_secondary": 1.0,
+          "L_secondary": 0.04,
+          "M": 0.039
+        }
+      }
+    },
+    "transformer_ydelta": {
+      "label": "Transformer ydelta",
+      "category": "Transformers",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "transformer_ydelta",
+        "location": "AC1",
+        "pins": 3,
+        "values": {
+          "R_primary": 1.0,
+          "L_primary": 0.04,
+          "R_secondary": 1.0,
+          "L_secondary": 0.04,
+          "M": 0.039
+        }
+      }
+    },
+    "transformer_deltadelta": {
+      "label": "Transformer deltadelta",
+      "category": "Transformers",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "from"
+        },
+        {
+          "index": 2,
+          "name": "to"
+        }
+      ],
+      "pins": "bus",
+      "vectors": {},
+      "notes": "",
+      "template": {
+        "id": "",
+        "type": "transformer_deltadelta",
+        "location": "AC1",
+        "pins": 3,
+        "values": {
+          "R_primary": 1.0,
+          "L_primary": 0.04,
+          "R_secondary": 1.0,
+          "L_secondary": 0.04,
+          "M": 0.039
+        }
+      }
+    },
+    "mmc": {
+      "label": "MMC",
+      "category": "Converters & RES",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "AC"
+        },
+        {
+          "index": 2,
+          "name": "DC"
+        }
+      ],
+      "pins": "fixed",
+      "vectors": {},
+      "notes": "AC side on terminal 1, DC side on terminal 2. Location e.g. AC1_DC1. Blocks: converter (named values), controllers (loop: {kp, ki, ref}; absent = off), filters ({T, zeta, omega_n}: second order with omega_n in rad/s, or 1/(1 + sT) when omega_n is 0). Optional control_options (JSON editor): decoupling, current limits, and the CIGRE B4 additions outer_voltage_base_V (P/Q loops divided by |V|), measurement_filter_Hz/_zeta, modulation_gain, third_harmonic.",
+      "template": {
+        "id": "MMC1",
+        "location": "AC1_DC1",
+        "type": "mmc",
+        "converter": {
+          "omega_0": 314.1592653589793,
+          "P_nom": 100000000.0,
+          "Q_nom": 0.0,
+          "theta_nom": 0.0,
+          "V_ac": 100000.0,
+          "P_dc": 100000000.0,
+          "V_dc": 240000.0,
+          "L_arm": 0.05,
+          "R_arm": 1.07,
+          "C_arm": 0.01,
+          "N_sm": 400.0,
+          "L_reactor": 0.06,
+          "R_reactor": 0.535,
+          "t_delay": 0.00015
+        },
+        "controllers": {
+          "active_power": {
+            "kp": 6.6667e-07,
+            "ki": 0.00033333,
+            "ref": 100000000.0
+          },
+          "energy": {
+            "kp": 120.0,
+            "ki": 400.0,
+            "ref": 0.0
+          },
+          "zcc": {
+            "kp": 19.93,
+            "ki": 4500.0,
+            "ref": 166.67
+          },
+          "occ": {
+            "kp": 117.93,
+            "ki": 85000.0,
+            "ref": [
+              666.67,
+              0.0
+            ]
+          },
+          "ccc": {
+            "kp": 19.93,
+            "ki": 4500.0,
+            "ref": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "blocks": {
+        "controllers": {
+          "pll": 1,
+          "dc_voltage": 1,
+          "active_power": 1,
+          "ac_voltage": 1,
+          "reactive_power": 1,
+          "energy": 1,
+          "zcc": 1,
+          "occ": 2,
+          "ccc": 2,
+          "droop": 1,
+          "gfm": 4
+        },
+        "filters": [
+          "ac_voltage_dq",
+          "ac_voltage",
+          "active_power",
+          "reactive_power",
+          "dc_voltage"
+        ],
+        "filter_style": "mmc"
+      }
+    },
+    "2lc": {
+      "label": "Two-level VSC (2LC)",
+      "category": "Converters & RES",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "AC"
+        },
+        {
+          "index": 2,
+          "name": "DC"
+        }
+      ],
+      "pins": "fixed",
+      "vectors": {},
+      "notes": "AC side on terminal 1, DC side on terminal 2. Same controller blocks as the MMC (no energy, circulating-current or DC-droop loops). Optional extras: converter C_f, L_f2, R_f2 (LCL filter) and R_damp, L_damp, C_damp (damping branch at the terminal); controllers frequency_droop ({type: P, kp: W per rad/s, ref: rad/s}), cf_compensation (true/false) and voltage_droop ({type: P, kp: V per var, ref: Q in var}: Q-V droop inside the ac_voltage loop); gfm ({kp: P-f droop in rad/s per W, ki: Q-V droop in V per var, ref: [type 1 droop | 2 VSM | 3 dVOC, T_r, tau_f, damping, k2, tau_v]}: voltage-source grid forming, with ac_voltage as the PI of the d and q voltage loops and occ; no power loops); filters pll_voltage, ff_voltage, power_meter, voltage_meter ({shape: low_pass | butterworth3, T, zeta, f}).",
+      "template": {
+        "id": "c2lc",
+        "location": "AC1_DC1",
+        "type": "2lc",
+        "converter": {
+          "omega_0": 314.1592653589793,
+          "P_nom": -70000000.0,
+          "Q_nom": -20000000.0,
+          "theta_nom": 0.0,
+          "V_ac": 179629.24780409972,
+          "P_dc": -70000000.0,
+          "V_dc": 640000.0,
+          "L_reactor": 0.12324958793036374,
+          "R_reactor": 0.38720000000000004,
+          "t_delay": 0.0002,
+          "pade_order": 3.0,
+          "C_f": 0.0,
+          "L_f2": 0.0,
+          "R_f2": 0.0,
+          "R_damp": 0.0,
+          "L_damp": 0.0,
+          "C_damp": 0.0
+        },
+        "controllers": {
+          "pll": {
+            "kp": 0.0006958777678361295,
+            "ki": 0.013917555356722603,
+            "ref": 0
+          },
+          "active_power": {
+            "kp": 1.4845392380504108e-07,
+            "ki": 0.0001484539238050411,
+            "ref": -70000000.0
+          },
+          "reactive_power": {
+            "kp": 1.4845392380504108e-07,
+            "ki": 0.0001484539238050411,
+            "ref": -20000000.0
+          },
+          "occ": {
+            "kp": 123.24958793036396,
+            "ki": 387.20000000000005,
+            "ref": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "blocks": {
+        "controllers": {
+          "pll": 1,
+          "dc_voltage": 1,
+          "active_power": 1,
+          "ac_voltage": 1,
+          "reactive_power": 1,
+          "occ": 2,
+          "gfm": 6,
+          "frequency_droop": 1,
+          "cf_compensation": 0,
+          "voltage_droop": 1
+        },
+        "filters": [
+          "pll_voltage",
+          "ff_voltage",
+          "power_meter",
+          "voltage_meter"
+        ],
+        "filter_style": "wt4"
+      }
+    },
+    "pv_plant": {
+      "label": "PV plant",
+      "category": "Converters & RES",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "bus"
+        }
+      ],
+      "pins": "fixed",
+      "vectors": {},
+      "notes": "PSCAD-aligned averaged plant. Blocks: plant (named values; then either Rsr/Rsh or the module data modules_series ... Tcell_C [, G [, diode_ideality]]; diode_ideality = ideality factor per cell, e.g. 1.4 as in the PSCAD array, Rs and Rsh are then fitted for it; absent or 0 = searched together with Rs and Rsh), controllers (loop: {kp, ki, ref}; absent = off; decoupling: true/false). units = number of identical units in parallel (park); the plant block describes one unit. ideal_transformer.grid_voltage = nominal line-to-line RMS voltage (V) of the bus when it differs from the unit terminal voltage (ideal unit transformer); 0 = the unit sits directly on the bus.",
+      "template": {
+        "id": "PV1",
+        "location": "AC1",
+        "type": "pv_plant",
+        "plant": {
+          "Pref": 1009603.68,
+          "Qref": 0.0,
+          "Ns": 0,
+          "Np": 0,
+          "n": 0,
+          "Isc": 0,
+          "Io": 0,
+          "Cpv": 0.0072,
+          "Vdc": 800.0,
+          "Lboost": 0.00025,
+          "Cdc": 0.032,
+          "L1": 6.3e-05,
+          "R1": 0.0,
+          "Cf": 0.0015,
+          "Rc": 0.051,
+          "L2": 0.0,
+          "Vll_rms": 315.0,
+          "f_Hz": 50.0,
+          "theta": 0.0,
+          "tau_boost": 0.0,
+          "Dmax": 0.95,
+          "k_ff": 0.0,
+          "modules_series": 18,
+          "modules_parallel": 300,
+          "cells": 54,
+          "module_Voc": 32.9,
+          "module_Isc": 8.21,
+          "module_Vmpp": 26.3,
+          "module_Impp": 7.61,
+          "ct_isc_pct": 0.05,
+          "ct_voc_pct": -0.29,
+          "Tnoct_C": 45,
+          "Gnoct": 800,
+          "Vocnoct": 30.7,
+          "Tcell_C": 25,
+          "G": 1000
+        },
+        "controllers": {
+          "pll": {
+            "kp": 0.732885617235351,
+            "ki": 4.88590411490234,
+            "ref": 0
+          },
+          "dc_voltage": {
+            "kp": 16.20032898666123,
+            "ki": 324.0065797332246,
+            "ref": 800.0
+          },
+          "boost_voltage": {
+            "kp": 0.002,
+            "ki": 0.04,
+            "ref": 0
+          },
+          "occ": {
+            "kp": 0.099225,
+            "ki": 4.96125,
+            "ref": [
+              0,
+              0
+            ]
+          }
+        },
+        "units": 1,
+        "ideal_transformer": {
+          "grid_voltage": 0
+        }
+      },
+      "blocks": {
+        "controllers": {
+          "pll": 1,
+          "dc_voltage": 1,
+          "boost_power": 1,
+          "boost_voltage": 1,
+          "reactive_power": 1,
+          "occ": 2,
+          "decoupling": 0
+        },
+        "optional": {
+          "plant": {
+            "G": {
+              "default": 1000.0,
+              "with": [],
+              "note": "irradiance (W/m2) of the module-data form"
+            },
+            "diode_ideality": {
+              "default": 1.4,
+              "with": [
+                "G"
+              ],
+              "note": "ideality factor per cell (PSCAD array 1.4); Rs and Rsh are then fitted for it; 0 = searched together with Rs and Rsh"
+            }
+          }
+        }
+      }
+    },
+    "wt4_plant": {
+      "label": "Wind turbine type 4",
+      "category": "Converters & RES",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "bus"
+        }
+      ],
+      "pins": "fixed",
+      "vectors": {},
+      "notes": "PSCAD-aligned averaged plant. Blocks: plant (named values; the last nine are optional), controllers (loop: {kp, ki, ref}; absent = off; decoupling: true/false), filters (name: {shape, T, zeta, f}; none = the f_meas filters). units = number of identical units in parallel (park); the plant block describes one unit. ideal_transformer.grid_voltage = nominal line-to-line RMS voltage (V) of the bus when it differs from the unit terminal voltage (ideal unit transformer); 0 = the unit sits directly on the bus.",
+      "template": {
+        "id": "WT4",
+        "location": "AC1",
+        "type": "wt4_plant",
+        "plant": {
+          "Pref": 2140000.0,
+          "Qref": 0.0,
+          "Vll_rms": 690.0,
+          "f_Hz": 50.0,
+          "theta": 0.0,
+          "Vdc": 1200.0,
+          "Rf": 0.0,
+          "Lf": 0.000106,
+          "Rs": 0.002,
+          "Ls": 0.0002,
+          "psi": 2.988837738062426,
+          "pole_pairs": 150.0,
+          "omega_m": 1.2566370614359172,
+          "Cdc": 0.03,
+          "k_ff": 0.0,
+          "radius": 50.0,
+          "rho": 1.225,
+          "v_wind": 11.0,
+          "v_cutin": 4.0,
+          "v_cutout": 25.0,
+          "pitch_min_deg": 0.0,
+          "pitch_max_deg": 28.0,
+          "J": 13551710.0,
+          "B": 0.0,
+          "Cf": 0.005974,
+          "Rdamp": 0.4212,
+          "Ldamp": 0.00053,
+          "Cdamp": 0.002987,
+          "f_meas": 360.0,
+          "R_chop": 1.0,
+          "V_chop": 1440.0,
+          "i_max_pu": 1.5,
+          "m_max_pu": 1.15,
+          "Lq": 0.0,
+          "L_mr": 0.0,
+          "V_msc_max": 0.0,
+          "i_feedback": 0.0,
+          "L_ls": 0.0,
+          "R_kd": 0.0,
+          "L_kd": 0.0,
+          "R_kq": 0.0,
+          "L_kq": 0.0,
+          "T_dc_source": 0.0,
+          "msc_mode": 0.0,
+          "Cf_m": 0.0,
+          "Rdamp_m": 0.0,
+          "Ldamp_m": 0.0,
+          "Cdamp_m": 0.0,
+          "L_dec_m": 0.0,
+          "pitch_speed_gain": 0.0,
+          "P_aero_max_pu": 0.0,
+          "pitch_rate_deg_s": 0.0,
+          "R_mr": 0.0,
+          "S_rated_VA": 0.0
+        },
+        "controllers": {
+          "pll": {
+            "kp": 0.05325027336821547,
+            "ki": 0.3550018224547698,
+            "ref": 0
+          },
+          "dc_voltage": {
+            "kp": 2.0,
+            "ki": 40.0,
+            "ref": 1200.0
+          },
+          "active_power": {
+            "kp": 0.01,
+            "ki": 0.5,
+            "ref": 2140000.0
+          },
+          "ac_voltage": {
+            "kp": 20000.0,
+            "ki": 50000.0,
+            "ref": 0
+          },
+          "reactive_power": {
+            "kp": 0.0001,
+            "ki": 0.02,
+            "ref": 0
+          },
+          "machine_voltage": {
+            "kp": 20.0,
+            "ki": 200.0,
+            "ref": 0
+          },
+          "occ": {
+            "kp": 0.19044,
+            "ki": 9.522,
+            "ref": [
+              0,
+              0
+            ]
+          },
+          "msc": {
+            "kp": 0.19044,
+            "ki": 9.522,
+            "ref": [
+              0,
+              0
+            ]
+          },
+          "pitch": {
+            "kp": 40.0,
+            "ki": 4.0,
+            "ref": 0
+          },
+          "decoupling": true
+        },
+        "filters": {},
+        "units": 1,
+        "ideal_transformer": {
+          "grid_voltage": 0
+        }
+      },
+      "blocks": {
+        "controllers": {
+          "pll": 1,
+          "dc_voltage": 1,
+          "active_power": 1,
+          "ac_voltage": 1,
+          "reactive_power": 1,
+          "machine_voltage": 1,
+          "occ": 2,
+          "msc": 2,
+          "pitch": 1,
+          "decoupling": 0,
+          "pll_machine": 1,
+          "msc_q": 1
+        },
+        "optional": {
+          "plant": {
+            "pitch_speed_gain": {
+              "default": 1.0,
+              "with": [],
+              "note": "weight of the speed error in the pitch loop (PSCAD example 0.5)"
+            },
+            "P_aero_max_pu": {
+              "default": 0.0,
+              "with": [],
+              "note": "limit of the aerodynamic power, pu of the rated power (0 = none; PSCAD example 1.1)"
+            },
+            "pitch_rate_deg_s": {
+              "default": 0.0,
+              "with": [],
+              "note": "pitch rate limit in deg/s (0 = none; PSCAD example 5)"
+            }
+          }
+        },
+        "filters": [
+          "pll_voltage",
+          "ff_voltage_d",
+          "ff_voltage_q",
+          "grid_current",
+          "power_meter",
+          "voltage_meter",
+          "dc_voltage",
+          "modulation_dc",
+          "machine_voltage",
+          "machine_current",
+          "machine_voltage_q",
+          "machine_voltage_meter"
+        ],
+        "filter_style": "wt4"
+      }
+    },
+    "wt3_plant": {
+      "label": "Wind turbine type 3",
+      "category": "Converters & RES",
+      "terminals": [
+        {
+          "index": 1,
+          "name": "bus"
+        }
+      ],
+      "pins": "fixed",
+      "vectors": {},
+      "notes": "PSCAD-aligned averaged plant. Blocks: plant (named values; Rconv_ohm, Imag_pu, NLL_pu optional, all three or none; then Sconv_VA (converter rating, 0 = slip_max Smachine) and control_mode (1 = the controls of the MHI example Type3_Ave_Nov_2018), then Rbrk_ohm (stator breaker on-resistance, ohm; absent = 0) and Ptorque_base_W (per-unit base of the aerodynamic torque, absent = Smachine) and Prated_W (per-unit base of the rotor-side P and Q loops, absent = Pref), gsc_only (1 = grid-side converter alone) and gsc_delay_s (delay of the grid-side modulation, absent = 0)), controllers (loop: {kp, ki, ref}; absent = off; decoupling: true/false), filters ({shape, T, zeta, f}; none given = the built-in filters: gsc_voltage and gsc_current 600 Hz, rotor_current 500 Hz, gsc_reactive_power 0.02 s, dc_voltage 5 ms; rsc_power and rsc_voltage only when given). Both converters use the shared converter core. units = number of identical units in parallel (park); the plant block describes one unit. ideal_transformer.grid_voltage = nominal line-to-line RMS voltage (V) of the bus when it differs from the unit terminal voltage (ideal unit transformer); 0 = the unit sits directly on the bus.",
+      "template": {
+        "id": "WT3",
+        "location": "AC1",
+        "type": "wt3_plant",
+        "plant": {
+          "Pref": 2000000.0,
+          "Qref": 0.0,
+          "Vll_rms": 33000.0,
+          "f_Hz": 60.0,
+          "theta": 0.0,
+          "Vdc": 1450.0,
+          "Smachine": 2500000.0,
+          "Vstator": 900.0,
+          "Vgsc": 690.0,
+          "Rs_pu": 0.0054,
+          "Rr_pu": 0.00607,
+          "Rc_pu": 0.298,
+          "Xm_pu": 4.5,
+          "Xls_pu": 0.1,
+          "Xlr_pu": 0.11,
+          "Xlc_pu": 0.05,
+          "Xrc_pu": 0.02,
+          "turns": 0.391,
+          "J": 6.0,
+          "D": 0.0001,
+          "speed_pu": 1.2,
+          "slip_max": 0.3,
+          "Cdc": 0.0072,
+          "Lgsc": 0.000192,
+          "Lrsc": 0.000631,
+          "f_cut": 300.0,
+          "radius": 46.0,
+          "rho": 1.225,
+          "v_wind": 11.0,
+          "v_cutin": 3.0,
+          "v_cutout": 25.0,
+          "pitch_min_deg": 0.0,
+          "pitch_max_deg": 25.0,
+          "rpm_nom": 12.0,
+          "Xl12": 0.025,
+          "Xl13": 0.013,
+          "Xl23": 0.013,
+          "CuL": 0.005,
+          "i_max_pu": 1.2,
+          "m_max_pu": 1.15
+        },
+        "controllers": {
+          "pll_gsc": {
+            "kp": 500.0,
+            "ki": 2000.0,
+            "ref": 0
+          },
+          "pll_rsc": {
+            "kp": 200.0,
+            "ki": 2000.0,
+            "ref": 0
+          },
+          "dc_voltage": {
+            "kp": 2.0,
+            "ki": 200.0,
+            "ref": 1
+          },
+          "gsc_q": {
+            "kp": 1.0,
+            "ki": 10.0,
+            "ref": 0
+          },
+          "gsc": {
+            "kp": 2.0,
+            "ki": 200.0,
+            "ref": [
+              0,
+              0
+            ]
+          },
+          "active_power": {
+            "kp": 2.0,
+            "ki": 100.0,
+            "ref": 1
+          },
+          "reactive_power": {
+            "kp": 2.0,
+            "ki": 40.0,
+            "ref": 0
+          },
+          "rsc_d": {
+            "kp": 2.0,
+            "ki": 80.0,
+            "ref": 0
+          },
+          "rsc_q": {
+            "kp": 2.0,
+            "ki": 200.0,
+            "ref": 0
+          },
+          "pitch": {
+            "kp": 400.0,
+            "ki": 400000.0,
+            "ref": 0
+          },
+          "decoupling": true
+        },
+        "units": 1,
+        "ideal_transformer": {
+          "grid_voltage": 0
+        }
+      },
+      "blocks": {
+        "controllers": {
+          "pll_gsc": 1,
+          "pll_rsc": 1,
+          "dc_voltage": 1,
+          "gsc_q": 1,
+          "gsc": 2,
+          "active_power": 1,
+          "reactive_power": 1,
+          "ac_voltage": 1,
+          "rsc_d": 1,
+          "rsc_q": 1,
+          "pitch": 1,
+          "decoupling": 0
+        },
+        "optional": {
+          "plant": {
+            "Rconv_ohm": {
+              "default": 0.0005,
+              "with": [
+                "Rconv_ohm",
+                "Imag_pu",
+                "NLL_pu"
+              ],
+              "note": "converter series resistance (ohm)"
+            },
+            "Imag_pu": {
+              "default": 0.02,
+              "with": [
+                "Rconv_ohm",
+                "Imag_pu",
+                "NLL_pu"
+              ],
+              "note": "transformer magnetising current (pu)"
+            },
+            "NLL_pu": {
+              "default": 0.002,
+              "with": [
+                "Rconv_ohm",
+                "Imag_pu",
+                "NLL_pu"
+              ],
+              "note": "transformer no-load losses (pu)"
+            },
+            "Sconv_VA": {
+              "default": 0.0,
+              "with": [
+                "Rconv_ohm",
+                "Imag_pu",
+                "NLL_pu"
+              ],
+              "note": "converter rating (VA), 0 = slip_max Smachine"
+            },
+            "control_mode": {
+              "default": 0,
+              "with": [
+                "Rconv_ohm",
+                "Imag_pu",
+                "NLL_pu"
+              ],
+              "note": "1 = the controls of the MHI example Type3_Ave_Nov_2018"
+            },
+            "Rbrk_ohm": {
+              "default": 0.0,
+              "with": [
+                "Rconv_ohm",
+                "Imag_pu",
+                "NLL_pu"
+              ],
+              "note": "stator breaker on-resistance (ohm)"
+            },
+            "Ptorque_base_W": {
+              "default": 0.0,
+              "with": [
+                "Rconv_ohm",
+                "Imag_pu",
+                "NLL_pu",
+                "Sconv_VA",
+                "control_mode",
+                "Rbrk_ohm"
+              ],
+              "note": "per-unit base of the aerodynamic torque (W), 0 = Smachine"
+            },
+            "Prated_W": {
+              "default": 0.0,
+              "with": [
+                "Rconv_ohm",
+                "Imag_pu",
+                "NLL_pu",
+                "Sconv_VA",
+                "control_mode",
+                "Rbrk_ohm",
+                "Ptorque_base_W"
+              ],
+              "note": "per-unit base of the rotor-side P and Q loops (W), 0 = Pref"
+            },
+            "gsc_only": {
+              "default": 0,
+              "with": [
+                "Rconv_ohm",
+                "Imag_pu",
+                "NLL_pu",
+                "Sconv_VA",
+                "control_mode",
+                "Rbrk_ohm",
+                "Ptorque_base_W",
+                "Prated_W"
+              ],
+              "note": "1 = grid-side converter alone (stator open, rotor-side converter blocked)"
+            },
+            "gsc_delay_s": {
+              "default": 0.0,
+              "with": [
+                "Rconv_ohm",
+                "Imag_pu",
+                "NLL_pu",
+                "Sconv_VA",
+                "control_mode",
+                "Rbrk_ohm",
+                "Ptorque_base_W",
+                "Prated_W",
+                "gsc_only"
+              ],
+              "note": "delay of the grid-side modulation (s), Pade order 2; PSCAD comparison: its time step"
+            }
+          }
+        },
+        "filters": [
+          "gsc_voltage",
+          "gsc_current",
+          "rotor_current",
+          "gsc_reactive_power",
+          "dc_voltage",
+          "modulation_dc",
+          "rsc_power",
+          "rsc_voltage"
+        ],
+        "filter_style": "wt4"
+      }
+    }
+  },
+  "computation_types": {
+    "y_matrix": {
+      "label": "Y-matrix sweep",
+      "fields": [
+        "component_id",
+        "frequency_range",
+        "plot"
+      ],
+      "outputs": "files/<component_id>.csv"
+    },
+    "stability_assessment": {
+      "label": "Stability assessment",
+      "fields": [
+        "converter_id",
+        "location",
+        "cuts",
+        "name",
+        "frequency_range",
+        "quantity",
+        "yeff",
+        "park_per_component",
+        "periodic_linearisation",
+        "periodic_operating_point",
+        "hss_order",
+        "skip_opf",
+        "operating_point",
+        "plot",
+        "plot_type"
+      ],
+      "outputs": "files/<converter_id>_<location>*.csv (one port), <name>*.csv (cuts, system)"
+    },
+    "opf": {
+      "label": "Optimal power flow",
+      "fields": [
+        "case_name",
+        "dc_case_name",
+        "vsc_control",
+        "include_dc",
+        "misocp",
+        "solver",
+        "write_txt",
+        "print_info",
+        "plot_result"
+      ]
+    },
+    "time_domain": {
+      "label": "Time domain (DQsym)",
+      "fields": [
+        "dt",
+        "t_start",
+        "t_end",
+        "frequency",
+        "n_keep",
+        "output_bus_ids",
+        "snapshot_time",
+        "frequency_range",
+        "csv_file",
+        "plot",
+        "initial_state",
+        "res_operating_point",
+        "measurement_filter_hz",
+        "mmc_start_ramp",
+        "mmc_pll_release",
+        "mmc_precharge_voltage_V",
+        "coupling_order",
+        "output_step",
+        "setpoint_events",
+        "switch_events",
+        "signals_file",
+        "signal_bus_ids",
+        "signal_element_ids",
+        "store_history"
+      ]
+    },
+    "equivalent_impedance": {
+      "label": "Equivalent impedance (area)",
+      "fields": [
+        "location",
+        "frequency_range",
+        "park_per_component",
+        "yeff"
+      ],
+      "outputs": "files/<area>_Yeq.csv, files/<area>_Zeq.csv"
+    },
+    "state_space": {
+      "label": "Network state-space model",
+      "fields": [
+        "output_bus_ids",
+        "file_prefix"
+      ],
+      "outputs": "files/state_space_A.csv ... _D.csv"
+    },
+    "eigen_analysis": {
+      "label": "Eigenvalues & participation",
+      "fields": [
+        "component_id",
+        "operating_point"
+      ],
+      "outputs": "files/<id>_eig.csv, files/<id>_participation.csv"
+    },
+    "certificate": {
+      "label": "Device certificates",
+      "fields": [
+        "component_id",
+        "location",
+        "frequency_range",
+        "system_check",
+        "phase_limit_deg",
+        "passivity_eps",
+        "require_passivity",
+        "require_phase",
+        "require_nr_phase",
+        "require_small_gain",
+        "gain_limit",
+        "operating_point"
+      ],
+      "outputs": "files/certificates.json, files/<id>_certificate.csv"
+    },
+    "network_summary": {
+      "label": "Network summary",
+      "fields": []
+    },
+    "print_connections": {
+      "label": "Print connections",
+      "fields": []
+    }
+  }
+}

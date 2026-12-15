@@ -1,0 +1,140 @@
+{
+  "simulation": {
+    "title": "dqsym_transformer_load",
+    "description": "DQsym time-domain run of AC source -> line inductor -> Y-Y real transformer (a = 2) -> series R-L load. The steady-state currents match the phasor solution (line 9.29 A, load 18.59 A peak).",
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "gnd",
+      "location": "GND",
+      "pins": 1,
+      "enabled": true
+    },
+    {
+      "id": "B1",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "B2",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "B3",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "Vs",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 200.0,
+      "values": [
+        0.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "B1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Lline",
+      "location": "AC1",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        0.002
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "B1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "B2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "T1",
+      "location": "AC1",
+      "type": "transformer_yy_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.1,
+        "L_primary": 0.001,
+        "R_secondary": 0.02,
+        "L_secondary": 0.0002,
+        "turns_ratio": 2.0,
+        "phase_shift": 0.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "B2",
+          "terminal": 1
+        },
+        {
+          "bus_id": "B3",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Ld",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        5.0,
+        0.005,
+        0.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "B3",
+          "terminal": 1
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "dqsym",
+      "dt": 2e-05,
+      "t_start": 0.0,
+      "t_end": 0.1,
+      "frequency": 50.0,
+      "n_keep": 3,
+      "switch_count": 0,
+      "switch_on_resistance": [],
+      "switch_off_resistance": [],
+      "switch_types": [],
+      "output_bus_ids": [
+        "B2",
+        "B3"
+      ],
+      "plot": true,
+      "csv_file": "dqsym_transformer_load.csv",
+      "initial_state": "steady_state"
+    }
+  ]
+}

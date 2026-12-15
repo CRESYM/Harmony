@@ -2,6 +2,10 @@
 
 #include <ostream>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 namespace {
 
 constexpr const char kBanner[] = R"( ,ggg,        gg            ,ggg, ,ggggggggggg,   ,ggg, ,ggg,_,ggg,    _,gggggg,_      ,ggg, ,ggggggg,  ,ggg,         gg 

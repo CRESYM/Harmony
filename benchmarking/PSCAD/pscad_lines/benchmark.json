@@ -1,0 +1,594 @@
+{
+  "title": "Overhead lines and cables: Harmony vs PSCAD (harmonic impedance solution)",
+  "description": "Five overhead lines (O1-O5) and four cables (C1-C4) of the line set, built in PSCAD 5.1 and solved with the harmonic impedance solution (1 Hz to 5 kHz in 1 Hz steps, no curve fit; 20 Nov 2026). Stored references: 209 log-spaced frequencies of that grid. T1: time-domain energisation of O3.",
+  "runs": {
+    "lines": {
+      "json": "harmony/lines.json",
+      "frequencies_from": "O1_multiport",
+      "csv_precision": 17
+    },
+    "t1": {
+      "json": "harmony/t1.json",
+      "timeout": 1800
+    }
+  },
+  "references": {
+    "O1_multiport": {
+      "file": "data/O1/pscad_Z_multiport.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "O2_multiport": {
+      "file": "data/O2/pscad_Z_multiport.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "O3_multiport": {
+      "file": "data/O3/pscad_Z_multiport.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "O4_open": {
+      "file": "data/O4/pscad_Z_open.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "O4_short": {
+      "file": "data/O4/pscad_Z_short.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "O5_open": {
+      "file": "data/O5/pscad_Z_open.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "O5_short": {
+      "file": "data/O5/pscad_Z_short.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "C1_open": {
+      "file": "data/C1/pscad_Z_open.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "C1_short": {
+      "file": "data/C1/pscad_Z_short.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "C2_multiport": {
+      "file": "data/C2/pscad_Z_multiport.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "C3_multiport": {
+      "file": "data/C3/pscad_Z_multiport.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "C4_open": {
+      "file": "data/C4/pscad_Z_open.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "C4_short": {
+      "file": "data/C4/pscad_Z_short.csv",
+      "label": "PSCAD (harmonic impedance solution)"
+    },
+    "T1": {
+      "file": "data/T1/t1_waveforms_10us.csv",
+      "label": "PSCAD (frequency-dependent phase model)"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "o1_multiport",
+      "title": "O1 (3 conductors): Z, both ends",
+      "model": {
+        "run": "lines",
+        "file": "ohl_flat3.csv",
+        "label": "Harmony",
+        "transform": {
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "O1_multiport"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "o2_multiport",
+      "title": "O2 (3 conductors): Z, both ends",
+      "model": {
+        "run": "lines",
+        "file": "ohl_flat3_nogw.csv",
+        "label": "Harmony",
+        "transform": {
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "O2_multiport"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "o3_multiport",
+      "title": "O3 (3 conductors): Z, both ends",
+      "model": {
+        "run": "lines",
+        "file": "ohl_flat3_200km.csv",
+        "label": "Harmony",
+        "transform": {
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "O3_multiport"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "o4_open",
+      "title": "O4 (6 conductors): Z, far end open",
+      "model": {
+        "run": "lines",
+        "file": "ohl_vert6.csv",
+        "label": "Harmony",
+        "transform": {
+          "kron": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "O4_open"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "o4_short",
+      "title": "O4 (6 conductors): Z, far end shorted",
+      "model": {
+        "run": "lines",
+        "file": "ohl_vert6.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "O4_short"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "o5_open",
+      "title": "O5 (2 conductors): Z, far end open",
+      "model": {
+        "run": "lines",
+        "file": "ohl_flat2.csv",
+        "label": "Harmony",
+        "transform": {
+          "kron": [
+            0,
+            1
+          ],
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "O5_open"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "o5_short",
+      "title": "O5 (2 conductors): Z, far end shorted",
+      "model": {
+        "run": "lines",
+        "file": "ohl_flat2.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            0,
+            1
+          ],
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "O5_short"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "c1_open",
+      "title": "C1 (1 conductor): Z, far end open",
+      "model": {
+        "run": "lines",
+        "file": "cable_ug_single.csv",
+        "label": "Harmony",
+        "transform": {
+          "kron": [
+            0
+          ],
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "C1_open"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "c1_short",
+      "title": "C1 (1 conductor): Z, far end shorted",
+      "model": {
+        "run": "lines",
+        "file": "cable_ug_single.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            0
+          ],
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "C1_short"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "c2_multiport",
+      "title": "C2 (2 conductors): Z, both ends",
+      "model": {
+        "run": "lines",
+        "file": "cable_ug_bipolar.csv",
+        "label": "Harmony",
+        "transform": {
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "C2_multiport"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "c3_multiport",
+      "title": "C3 (3 conductors): Z, both ends",
+      "model": {
+        "run": "lines",
+        "file": "cable_ug_3ph.csv",
+        "label": "Harmony",
+        "transform": {
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "C3_multiport"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "c4_open",
+      "title": "C4 (1 conductor): Z, far end open",
+      "model": {
+        "run": "lines",
+        "file": "cable_aerial.csv",
+        "label": "Harmony",
+        "transform": {
+          "kron": [
+            0
+          ],
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "C4_open"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "c4_short",
+      "title": "C4 (1 conductor): Z, far end shorted",
+      "model": {
+        "run": "lines",
+        "file": "cable_aerial.csv",
+        "label": "Harmony",
+        "transform": {
+          "select": [
+            0
+          ],
+          "invert": true
+        }
+      },
+      "reference": {
+        "ref": "C4_short"
+      },
+      "plot_entries": [
+        [
+          0,
+          0
+        ]
+      ],
+      "symbol": "Z",
+      "unit": "\\Omega",
+      "acceptance": {
+        "mean": 0.01,
+        "max": 0.03
+      },
+      "phase": "unwrapped"
+    },
+    {
+      "name": "t1_va",
+      "kind": "time",
+      "title": "T1: energisation of O3 (200 km), va",
+      "reference": {
+        "ref": "T1",
+        "signal": "va"
+      },
+      "model": {
+        "run": "t1",
+        "file": "t1_harmony.csv",
+        "signal": "state_abc647_a",
+        "scale": 0.001,
+        "label": "Harmony DQsym (wideband, 80 sections, front damping 0.1)"
+      },
+      "ylabel": "$v_{a}\\ \\mathrm{far\\ end}\\ [\\mathrm{kV}]$",
+      "time_range": [
+        0.02,
+        0.06
+      ]
+    },
+    {
+      "name": "t1_va_front",
+      "kind": "time",
+      "title": "T1: energisation of O3 (200 km), va, first wavefronts",
+      "reference": {
+        "ref": "T1",
+        "signal": "va"
+      },
+      "model": {
+        "run": "t1",
+        "file": "t1_harmony.csv",
+        "signal": "state_abc647_a",
+        "scale": 0.001,
+        "label": "Harmony DQsym (wideband, 80 sections, front damping 0.1)"
+      },
+      "ylabel": "$v_{a}\\ \\mathrm{far\\ end}\\ [\\mathrm{kV}]$",
+      "time_range": [
+        0.0,
+        0.006
+      ]
+    },
+    {
+      "name": "t1_ia",
+      "kind": "time",
+      "title": "T1: energisation of O3 (200 km), ia",
+      "reference": {
+        "ref": "T1",
+        "signal": "ia"
+      },
+      "model": {
+        "run": "t1",
+        "file": "t1_harmony.csv",
+        "signal": "state_abc1_a",
+        "scale": 0.001,
+        "label": "Harmony DQsym (wideband, 80 sections, front damping 0.1)"
+      },
+      "ylabel": "$i_{a}\\ \\mathrm{sending\\ end}\\ [\\mathrm{kA}]$",
+      "time_range": [
+        0.02,
+        0.06
+      ]
+    }
+  ]
+}

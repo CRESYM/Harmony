@@ -1,44 +1,137 @@
 {
-    "simulation": {
-        "title": "mmc",
-        "description": "JSON equivalent of example_MMC.cpp — MMC1 equilibrium and Y-matrix (first converter set).",
-        "output_directory": "./files",
-        "frequency_range": { "start": 1, "end": 1000, "points": 15 },
-        "nominal_power": 100.0,
-        "nominal_voltage": 345.0,
-        "dc_nominal_voltage": 400.0
+  "simulation": {
+    "title": "mmc",
+    "description": "JSON equivalent of example_MMC.cpp: MMC1 (P control, 100 kV peak phase on 240 kV DC) and MMC2 (Vdc/Q control, 345 kV line-to-line on 640 kV DC); Y(f) of both from 1 Hz to 1 kHz (1000 points) and eigenvalues/participation factors.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 1000,
+      "points": 1000
     },
-    "buses": [
-        { "id": "ac_bus", "location": "AC1", "pins": 3, "enabled": true },
-        { "id": "dc_bus", "location": "DC1", "pins": 2, "enabled": true }
-    ],
-    "components": [
+    "nominal_power": 100.0,
+    "nominal_voltage": 345.0
+  },
+  "buses": [
+    {
+      "id": "ac_bus",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "dc_bus",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    },
+    {
+      "id": "ac_bus2",
+      "location": "AC2",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "dc_bus2",
+      "location": "DC2",
+      "pins": 2,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "MMC1",
+      "location": "AC1_DC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.1592653589793,
+        "P_nom": 100000000.0,
+        "Q_nom": 0.0,
+        "theta_nom": 0.0,
+        "V_ac": 100000.0,
+        "P_dc": 100000000.0,
+        "V_dc": 240000.0,
+        "L_arm": 0.05,
+        "R_arm": 1.07,
+        "C_arm": 0.01,
+        "N_sm": 400.0,
+        "L_reactor": 0.06,
+        "R_reactor": 0.535,
+        "t_delay": 0.00015
+      },
+      "controllers": {
+        "active_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": 100000000.0 },
+        "energy": { "kp": 120.0, "ki": 400.0, "ref": 0.0 },
+        "zcc": { "kp": 19.93, "ki": 4500.0, "ref": 166.67 },
+        "occ": { "kp": 117.93, "ki": 85000.0, "ref": [666.67, 0.0] },
+        "ccc": { "kp": 19.93, "ki": 4500.0, "ref": [0.0, 0.0] }
+      },
+      "connected_buses": [
         {
-            "id": "MMC1",
-            "location": "AC1_DC1",
-            "type": "mmc",
-            "converter_params": [
-                314.1592653589793, 100000000.0, 0.0, 0.0, 100000.0, 100000000.0,
-                200000.0, 0.05, 1.07, 0.01, 400.0, 0.06, 0.535, 0.00015
-            ],
-            "controller_params": [
-                0, 0, 1, 0, 6.6667e-07, 0.00033333, 1, 100000000.0,
-                0, 0,
-                1, 0, 120.0, 400.0, 1, 0.0,
-                1, 0, 19.93, 4500.0, 1, 166.67,
-                1, 0, 117.93, 85000.0, 2, 666.67, 0.0,
-                1, 0, 19.93, 4500.0, 2, 0.0, 0.0,
-                0
-            ],
-            "connected_buses": [
-                { "bus_id": "ac_bus", "terminal": 1 },
-                { "bus_id": "dc_bus", "terminal": 2 }
-            ],
-            "enabled": true
+          "bus_id": "ac_bus",
+          "terminal": 1
+        },
+        {
+          "bus_id": "dc_bus",
+          "terminal": 2
         }
-    ],
-    "computations": [
-        { "type": "print_connections" },
-        { "type": "y_matrix", "component_id": "MMC1" }
-    ]
+      ],
+      "enabled": true
+    },
+    {
+      "id": "MMC2",
+      "location": "AC2_DC2",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.1592653589793,
+        "P_nom": -50000000.0,
+        "Q_nom": -20000000.0,
+        "theta_nom": 0.0,
+        "V_ac": 281691.3786616803,
+        "P_dc": -50000000.0,
+        "V_dc": 640000.0,
+        "L_arm": 0.05,
+        "R_arm": 1.07,
+        "C_arm": 0.01,
+        "N_sm": 400,
+        "L_reactor": 0.0005,
+        "R_reactor": 0.0001,
+        "t_delay": 0.0
+      },
+      "controllers": {
+        "pll": { "kp": 0.001103374, "ki": 0.00073, "ref": 0 },
+        "dc_voltage": { "kp": 0.05, "ki": 2.0, "ref": 640000.0 },
+        "reactive_power": { "kp": 6.6667e-07, "ki": 0.00033333, "ref": -20000000.0 },
+        "energy": { "kp": 120, "ki": 400, "ref": 0 },
+        "zcc": { "kp": 19.93, "ki": 4500, "ref": -41.66 },
+        "occ": { "kp": 117.93, "ki": 85000.0, "ref": [-89.71, 0] },
+        "ccc": { "kp": 19.93, "ki": 4500, "ref": [0, 0] }
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ac_bus2",
+          "terminal": 1
+        },
+        {
+          "bus_id": "dc_bus2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "MMC1",
+      "plot": true
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "MMC2",
+      "plot": true
+    },
+    {
+      "type": "eigen_analysis"
+    }
+  ]
 }

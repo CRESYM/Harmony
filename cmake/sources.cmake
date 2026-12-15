@@ -33,7 +33,7 @@
 # -----------------------------------------------------------------------------
 # 1. Group header files (.h)
 # -----------------------------------------------------------------------------
-set(Element_Header_Files src/Elements/Element.h)
+set(Element_Header_Files src/Elements/Element.h src/Elements/Dynamic_device.h)
 set(Element_Converter_Header_Files
     src/Elements/Converter/Converter.h
     src/Elements/Converter/MMC.h
@@ -58,7 +58,8 @@ set(Element_Switch_Header_Files
 set(Element_Source_Header_Files 
     src/Elements/Source/Source_base.h
     src/Elements/Source/AC_source.h
-    src/Elements/Source/Generator.h
+    src/Elements/Machine/Generator.h
+    src/Elements/Machine/Sg_controls.h
     src/Elements/Source/DC_source.h
 )
 set(Element_Transformer_Header_Files
@@ -78,14 +79,14 @@ set(Element_Transmission_Line_Header_Files
     src/Elements/Transmission_Line/Cable.h
     src/Elements/Transmission_Line/overhead_line.h
     src/Elements/Transmission_Line/Transmissionline.h
+    src/Elements/Transmission_Line/Pi_line.h
+    src/Elements/Transmission_Line/Line_ladder.h
 )
 set(Element_RES_Header_Files
     src/Elements/RES/RES_base.h
-    src/Elements/RES/WT_type_3.h
-    src/Elements/RES/WT_type_4.h
-    src/Elements/RES/WP_plant.h
+    src/Elements/RES/WT4_plant.h
+    src/Elements/RES/WT3_plant.h
     src/Elements/RES/PV_plant.h
-    src/Elements/RES/PV_generic.h
 )
 set(Solver_State_Space_Model_Header_Files
     src/Solver/State_Space_Model/State_Space_Model.h
@@ -95,9 +96,11 @@ set(Solver_OPF_Header_Files
 )
 set(Solver_DQsym_Header_Files
     src/Solver/DQsym/DQsym.h
+    src/Solver/DQsym/DQsym_detail.h
 )
 set(Solver_Stability_Estimate_Header_Files
     src/Solver/Stability_Estimate/Stability_estimate.h
+    src/Solver/Stability_Estimate/Stability_scan.h
 )
 set(Solver_Certificate_Header_Files
     src/Solver/Certificate/Certificate_spec.h
@@ -116,21 +119,28 @@ set(Solver_Helper_Functions_Header_Files
     src/Solver/Helper_Functions/Symbolic_functions.h
     src/Solver/Helper_Functions/Writer.h
     src/Solver/Helper_Functions/DQsym_Conversion_Functions.h
+    src/Solver/Helper_Functions/StateSpace_response.h
 )
 set(Control_Header_Files
     src/Control/Control_block.h
     src/Control/Filter.h
     src/Control/Integrator.h
+    src/Control/Phase_locked_loop.h
+    src/Control/Grid_forming.h
 )
 set(Controller_Header_Files
     src/Control/Controller/Controller.h
+    src/Control/Controller/Controller_slot.h
     src/Control/Controller/ProportionalIntegral_controller.h
     src/Control/Controller/Proportional_controller.h
 )
 set(Core_Header_Files
     src/core/Constants.h
+    src/core/Output_paths.h
+    src/core/Repo_paths.h
     src/core/Include_components.h
     src/core/Include_control_blocks.h
+    src/core/Location.h
 )
 set(Network_Header_Files
     src/network/Bus.h
@@ -156,12 +166,20 @@ set(Examples_Header_files
 # -----------------------------------------------------------------------------
 # 2. Group source files (.cpp)
 # -----------------------------------------------------------------------------
-set(Element_Source_Files src/Elements/Element.cpp)
+set(Element_Source_Files src/Elements/Element.cpp src/Elements/Dynamic_device.cpp src/Elements/Dynamic_device_hss.cpp)
 set(Element_Converter_Source_Files
     src/Elements/Converter/Converter.cpp
     src/Elements/Converter/MMC.cpp
+    src/Elements/Converter/MMC_dynamics.cpp
+    src/Elements/Converter/MMC_linearisation.cpp
+    src/Elements/Converter/MMC_hss.cpp
+    src/Elements/Converter/MMC_time_domain.cpp
     src/Elements/Converter/TwoLC.cpp
+    src/Elements/Converter/GridConverterCore.cpp
 )
+# Outside the unity units: the batches of the other sources stay as they are.
+set_source_files_properties(src/Elements/Converter/MMC_hss.cpp src/Elements/Dynamic_device_hss.cpp
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 set(Element_Impedance_Source_Files
     src/Elements/Impedance/Impedance_base.cpp
     src/Elements/Impedance/Impedance.cpp
@@ -181,7 +199,8 @@ set(Element_Switch_Source_Files
 set(Element_Source_Source_Files 
     src/Elements/Source/Source_base.cpp
     src/Elements/Source/AC_source.cpp
-    src/Elements/Source/Generator.cpp
+    src/Elements/Machine/Generator.cpp
+    src/Elements/Machine/Sg_controls.cpp
     src/Elements/Source/DC_source.cpp
 )
 set(Element_Transformer_Source_Files
@@ -201,20 +220,21 @@ set(Element_Transmission_Line_Source_Files
     src/Elements/Transmission_Line/Cable.cpp
     src/Elements/Transmission_Line/overhead_line.cpp
     src/Elements/Transmission_Line/Transmissionline.cpp
+    src/Elements/Transmission_Line/Pi_line.cpp
+    src/Elements/Transmission_Line/Line_ladder.cpp
 )
 set(Element_RES_Source_Files
     src/Elements/RES/RES_base.cpp
-    src/Elements/RES/WT_type_3.cpp
-    src/Elements/RES/WT_type_4.cpp
-    src/Elements/RES/WP_plant.cpp
+    src/Elements/RES/WT4_plant.cpp
+    src/Elements/RES/WT3_plant.cpp
     src/Elements/RES/PV_plant.cpp
-    src/Elements/RES/PV_generic.cpp
 )
 set(Solver_State_Space_Model_Source_Files
     src/Solver/State_Space_Model/State_Space_Model.cpp
 )
 set(Solver_Stability_Estimate_Source_Files
     src/Solver/Stability_Estimate/Stability_estimate.cpp
+    src/Solver/Stability_Estimate/Stability_scan.cpp
 )
 set(Solver_Certificate_Source_Files
     src/Solver/Certificate/Geometric_certificates.cpp
@@ -229,9 +249,17 @@ set(Solver_OPF_Source_Files
     src/Solver/OPF/Powerflow_data.cpp
     src/Solver/OPF/Powerflow_network_params.cpp
     src/Solver/OPF/Powerflow_solver.cpp
+    src/Solver/OPF/Opf_model.cpp
+    src/Solver/OPF/Opf_backend_gurobi.cpp
+    src/Solver/OPF/Opf_backend_clarabel.cpp
+    src/Solver/OPF/Opf_backend_scip.cpp
+    src/Solver/OPF/Opf_backend_ipopt.cpp
+    src/Solver/OPF/Opf_results_csv.cpp
 )
 set(Solver_DQsym_Source_Files
     src/Solver/DQsym/DQsym.cpp
+    src/Solver/DQsym/DQsym_power_flow.cpp
+    src/Solver/DQsym/DQsym_results.cpp
 )
 set(Solver_Helper_Functions_Source_Files
     src/Solver/Helper_Functions/Standard_functions.cpp
@@ -239,6 +267,7 @@ set(Solver_Helper_Functions_Source_Files
     src/Solver/Helper_Functions/Symbolic_functions.cpp
     src/Solver/Helper_Functions/Writer.cpp
     src/Solver/Helper_Functions/DQsym_Conversion_Functions.cpp
+    src/Solver/Helper_Functions/StateSpace_response.cpp
 )
 set(Control_Source_Files
     src/Control/Control_block.cpp
@@ -247,11 +276,14 @@ set(Control_Source_Files
 )
 set(Controller_Source_Files
     src/Control/Controller/Controller.cpp
+    src/Control/Controller/Controller_slot.cpp
     src/Control/Controller/ProportionalIntegral_controller.cpp
     src/Control/Controller/Proportional_controller.cpp
 )
 set(Core_Source_Files
     src/core/Constants.cpp
+    src/core/Output_paths.cpp
+    src/core/Repo_paths.cpp
 )
 set(Network_Source_Files
     src/network/Bus.cpp
@@ -262,39 +294,56 @@ set(Source_Files
     src/main.cpp
 )
 set(Json_Source_Files
+    src/json/analysis_computations.cpp
+    src/json/Input_schema.cpp
     src/json/component_builder.cpp
     src/json/computation_runner.cpp
     src/json/json_parameters.cpp
-    src/json/json_expression.cpp
+    src/json/json_overrides.cpp
     src/json/json_validator.cpp
+    src/json/named_blocks.cpp
     src/json/simulation_builder.cpp
 )
 set(Json_Header_Files
+    src/json/analysis_computations.h
+    src/json/Input_schema.h
     src/json/component_builder.h
     src/json/computation_runner.h
     src/json/json_parameters.h
-    src/json/json_expression.h
+    src/json/json_overrides.h
     src/json/json_validator.h
+    src/json/named_blocks.h
     src/json/simulation_builder.h
 )
 set(Examples_Source_files
     src/examples/example_registry.cpp
     src/examples/example_OPF_single_area.cpp
+    src/examples/example_json_counterparts.cpp
+    src/examples/example_stability_cuts.cpp
     src/examples/example_OPF_csv.cpp
     src/examples/example_OPF_ac.cpp
     src/examples/example_OPF_SLO.cpp
+    src/examples/example_IEEE14_cgmes.cpp
+    src/examples/example_IEEE118.cpp
+    src/examples/example_IEEE14_hvdc_cgmes.cpp
     src/examples/example_OPF_double_area.cpp
+    src/examples/example_OPF_all_components.cpp
     src/examples/example_OPF_csv_1.cpp
     src/examples/example_OPF_ieee.cpp
     src/examples/example_OPF_PV.cpp
     src/examples/example_OPF_WT.cpp
     src/examples/example_DQsym_math_operations.cpp
     src/examples/example_generator.cpp
+    src/examples/example_gfl_gfm_share.cpp
+    src/examples/example_sg_pss_tuning.cpp
     src/examples/example_MMC.cpp
     src/examples/example_MMC_gfm.cpp
     src/examples/example_certificate_figures.cpp
-    src/examples/example_WT_type_3.cpp
-    src/examples/example_WT_type_4.cpp
+    src/examples/example_WT4_plant.cpp
+    src/examples/example_2LC.cpp
+    src/examples/example_2LC_LCL.cpp
+    src/examples/example_WT4_plant_pscad.cpp
+    src/examples/example_WT3_plant.cpp
     src/examples/example_PV_plant.cpp
     src/examples/example_PV_ydq_compare.cpp
     src/examples/example_OHL.cpp
@@ -312,8 +361,11 @@ set(Examples_Source_files
     src/examples/example_state_space.cpp   
     src/examples/example_PLL_test.cpp
 )
-set(Ui_Shared_Source_Files
+# The command-line interface (and the example registry it calls) is its own library, harmony_cli.
+set(Cli_Source_Files
     src/ui/cli.cpp
+)
+set(Ui_Shared_Source_Files
     src/ui/harmony_banner.cpp
     src/ui/harmony_banner_gui.cpp
     src/ui/Visualization.cpp

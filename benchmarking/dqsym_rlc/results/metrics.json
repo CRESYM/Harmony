@@ -1,0 +1,19 @@
+{
+  "title": "DQsym RLC: Harmony C++ vs Python/NumPy vs Julia",
+  "comparisons": {},
+  "timings": {
+    "seconds": {
+      "Python/NumPy": 3.1951511,
+      "Julia": 0.0906925,
+      "Harmony (C++/Eigen)": 0.0420168
+    },
+    "figures": [
+      "results/timings.svg",
+      "results/timings.pdf"
+    ]
+  },
+  "harmony_seconds": {
+    "harmony": 0.306
+  },
+  "wall_seconds": 22.08
+}

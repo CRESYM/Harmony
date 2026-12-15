@@ -1,0 +1,518 @@
+{
+  "simulation": {
+    "title": "opf_all_components",
+    "description": "OPF with every passive element and both converter types: AC shunt capacitor, series resistor, inductor and closed switch, an open switch (left out), an MMC that holds the DC voltage and a 2LC that sends 40 MW to AC2, and a DC hub bus without converter with a constant-power and a resistive DC load.",
+    "output_directory": "./files",
+    "nominal_power": 100,
+    "nominal_voltage": 345.0,
+    "dc_nominal_voltage": 640.0,
+    "omega": 314.1592653589793
+  },
+  "buses": [
+    {
+      "id": "ACBUS01",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS02",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS03",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS04",
+      "location": "AC2",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS05",
+      "location": "AC2",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS06",
+      "location": "AC2",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "DCBUS01",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    },
+    {
+      "id": "DCBUS02",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS07",
+      "location": "AC2",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "ACBUS08",
+      "location": "AC2",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "DCBUS03",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "LOAD02",
+      "location": "AC2",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        2280.0,
+        1.457,
+        0
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS06",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "SRC01",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 281691.3786616803,
+      "values": [
+        0.025
+      ],
+      "opf_info": {
+        "Pmax": 250.0,
+        "Pmin": 10.0,
+        "Qmax": 10.0,
+        "Qmin": -10.0,
+        "c2": 0.11,
+        "c1": 5.0,
+        "c0": 150,
+        "Ref": 1,
+        "Vg": 365.7
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS01",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "br1_ac",
+      "location": "AC1",
+      "type": "impedance",
+      "pins": 3,
+      "complex": [
+        1.25,
+        35.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "TR1",
+      "location": "AC1",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.125,
+        "L_primary": 1000.0,
+        "R_secondary": 0.125,
+        "L_secondary": 1000.0,
+        "M": 999.9525
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS02",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS03",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "TR2",
+      "location": "AC2",
+      "type": "transformer_classic",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.125,
+        "L_primary": 1000.0,
+        "R_secondary": 0.125,
+        "L_secondary": 1000.0,
+        "M": 999.9525
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS04",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS05",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "MMC1",
+      "location": "AC1_DC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.159265358979,
+        "P_nom": -50000000.0,
+        "Q_nom": 0.0,
+        "theta_nom": 0.0,
+        "V_ac": 281691.3786616803,
+        "P_dc": -50000000.0,
+        "V_dc": 640000.0,
+        "L_arm": 0.05,
+        "R_arm": 1.07,
+        "C_arm": 0.01,
+        "N_sm": 400,
+        "L_reactor": 0.0005,
+        "R_reactor": 0.0001,
+        "t_delay": 0.0
+      },
+      "controllers": {
+        "pll": {
+          "kp": 0.001103374,
+          "ki": 0.00073,
+          "ref": 0
+        },
+        "dc_voltage": {
+          "kp": 0.05,
+          "ki": 2.0,
+          "ref": 640000.0
+        },
+        "reactive_power": {
+          "kp": 6.6667e-07,
+          "ki": 0.00033333,
+          "ref": 0.0
+        },
+        "energy": {
+          "kp": 120,
+          "ki": 400,
+          "ref": 0
+        },
+        "zcc": {
+          "kp": 19.93,
+          "ki": 4500,
+          "ref": -41.66
+        },
+        "occ": {
+          "kp": 117.93,
+          "ki": 85000.0,
+          "ref": [
+            -89.71,
+            0
+          ]
+        },
+        "ccc": {
+          "kp": 19.93,
+          "ki": 4500,
+          "ref": [
+            0,
+            0
+          ]
+        }
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS03",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS01",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "GRID2",
+      "location": "AC2",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 281691.3786616803,
+      "values": [
+        0.025
+      ],
+      "opf_info": {
+        "Pmax": 250.0,
+        "Pmin": -250.0,
+        "Qmax": 100.0,
+        "Qmin": -100.0,
+        "c2": 0.11,
+        "c1": 5.0,
+        "c0": 150.0,
+        "Vg": 345.0,
+        "Ref": 1.0
+      },
+      "connected_bus": {
+        "bus_id": "ACBUS06",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "C_sh",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        1.3e-07
+      ],
+      "connected_bus": {
+        "bus_id": "ACBUS02",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "R2",
+      "location": "AC2",
+      "type": "resistor",
+      "pins": 3,
+      "values": [
+        1.25
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS05",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS07",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "L2",
+      "location": "AC2",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        0.11140846016432686
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS07",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS08",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SW_closed",
+      "location": "AC2",
+      "type": "switch",
+      "pins": 3,
+      "closed": true,
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS08",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS06",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "SW_open",
+      "location": "AC2",
+      "type": "switch",
+      "pins": 3,
+      "closed": false,
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS05",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ACBUS06",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Zdc1",
+      "location": "DC1",
+      "type": "impedance",
+      "pins": 2,
+      "values": [
+        5.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "DCBUS01",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS03",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Rdc2",
+      "location": "DC1",
+      "type": "resistor",
+      "pins": 2,
+      "values": [
+        5.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "DCBUS03",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "LoadDC",
+      "location": "DC1",
+      "type": "load_pq",
+      "pins": 2,
+      "values": [
+        5000000.0,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "DCBUS03",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "RloadDC",
+      "location": "DC1",
+      "type": "load",
+      "pins": 2,
+      "values": [
+        100000.0,
+        0.0,
+        0.0
+      ],
+      "connected_bus": {
+        "bus_id": "DCBUS03",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "VSC2",
+      "location": "AC2_DC1",
+      "type": "2lc",
+      "connected_buses": [
+        {
+          "bus_id": "ACBUS04",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DCBUS02",
+          "terminal": 2
+        }
+      ],
+      "enabled": true,
+      "converter": {
+        "omega_0": 314.159265358979,
+        "P_nom": 40000000.0,
+        "Q_nom": 0.0,
+        "theta_nom": 0.0,
+        "V_ac": 281691.3786616803,
+        "P_dc": 40000000.0,
+        "V_dc": 640000.0,
+        "L_reactor": 0.1,
+        "R_reactor": 0.3,
+        "t_delay": 0.0002,
+        "pade_order": 3.0
+      },
+      "controllers": {
+        "pll": {
+          "kp": 0.0007,
+          "ki": 0.014,
+          "ref": 0
+        },
+        "active_power": {
+          "kp": 1.5e-07,
+          "ki": 0.00015,
+          "ref": 40000000.0
+        },
+        "reactive_power": {
+          "kp": 1.5e-07,
+          "ki": 0.00015,
+          "ref": 0.0
+        },
+        "occ": {
+          "kp": 100.0,
+          "ki": 300.0,
+          "ref": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  ],
+  "computations": [
+    {
+      "type": "opf",
+      "vsc_control": true,
+      "write_txt": false,
+      "plot_result": false,
+      "print_info": false,
+      "misocp": true
+    }
+  ]
+}

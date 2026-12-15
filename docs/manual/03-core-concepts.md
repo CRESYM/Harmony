@@ -94,7 +94,7 @@ Converters — especially **MMC** — embed **controllers** and **filters**:
 - PI controllers for PLL, active/reactive power, DC voltage, etc.
 - Low-pass and band-pass filters on measured quantities
 
-Controller parameters are passed as numeric vectors at construction time. See [Chapter 6](06-component-reference.md).
+Controller parameters are passed as numeric vectors at construction time (C++); JSON cases give them as named blocks. See [Chapter 6](06-component-reference.md).
 
 ---
 

@@ -10,6 +10,10 @@
 
 #include <memory>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_DQsym_MMC_controlled(bool plotting_enabled /*=true*/)
 {
     std::cout << "=== example_DQsym_MMC (linear+nonlinear, DQsym mode) ===\n";

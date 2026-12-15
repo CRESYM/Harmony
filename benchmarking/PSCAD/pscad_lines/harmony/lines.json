@@ -1,0 +1,687 @@
+{
+  "simulation": {
+    "title": "pscad_lines",
+    "description": "The nine PSCAD line and cable cases (O1-O5, C1-C4): overhead lines with PSCAD's shunt conductance gc = 1e-38 S/m.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 5000,
+      "points": 300
+    }
+  },
+  "buses": [
+    {
+      "id": "ohl_flat3_a",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ohl_flat3_b",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ohl_flat3_nogw_a",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ohl_flat3_nogw_b",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ohl_flat3_200km_a",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ohl_flat3_200km_b",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ohl_vert6_a",
+      "location": "AC1",
+      "pins": 6
+    },
+    {
+      "id": "ohl_vert6_b",
+      "location": "AC1",
+      "pins": 6
+    },
+    {
+      "id": "ohl_flat2_a",
+      "location": "AC1",
+      "pins": 2
+    },
+    {
+      "id": "ohl_flat2_b",
+      "location": "AC1",
+      "pins": 2
+    },
+    {
+      "id": "cable_ug_single_a",
+      "location": "DC1",
+      "pins": 1
+    },
+    {
+      "id": "cable_ug_single_b",
+      "location": "DC1",
+      "pins": 1
+    },
+    {
+      "id": "cable_ug_bipolar_a",
+      "location": "DC1",
+      "pins": 2
+    },
+    {
+      "id": "cable_ug_bipolar_b",
+      "location": "DC1",
+      "pins": 2
+    },
+    {
+      "id": "cable_ug_3ph_a",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "cable_ug_3ph_b",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "cable_aerial_a",
+      "location": "DC1",
+      "pins": 1
+    },
+    {
+      "id": "cable_aerial_b",
+      "location": "DC1",
+      "pins": 1
+    }
+  ],
+  "components": [
+    {
+      "id": "ohl_flat3",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length": 50000.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "flat",
+        "number_bundles": [
+          3,
+          1
+        ],
+        "geometry": [
+          10.0,
+          30.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.0,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 2,
+        "geometry": [
+          0.92,
+          0.0062,
+          10.0,
+          7.5,
+          6.5
+        ],
+        "mu_g": 1.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ohl_flat3_a",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ohl_flat3_b",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ohl_flat3_nogw",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length": 50000.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "flat",
+        "number_bundles": [
+          3,
+          1
+        ],
+        "geometry": [
+          10.0,
+          30.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.0,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ohl_flat3_nogw_a",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ohl_flat3_nogw_b",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ohl_flat3_200km",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length": 200000.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "flat",
+        "number_bundles": [
+          3,
+          1
+        ],
+        "geometry": [
+          10.0,
+          30.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.0,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 2,
+        "geometry": [
+          0.92,
+          0.0062,
+          10.0,
+          7.5,
+          6.5
+        ],
+        "mu_g": 1.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ohl_flat3_200km_a",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ohl_flat3_200km_b",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ohl_vert6",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length": 50000.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "vertical",
+        "number_bundles": [
+          6,
+          1
+        ],
+        "geometry": [
+          10.0,
+          30.0,
+          9.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.0,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 2,
+        "geometry": [
+          0.92,
+          0.0062,
+          10.0,
+          7.5,
+          6.5
+        ],
+        "mu_g": 1.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ohl_vert6_a",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ohl_vert6_b",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ohl_flat2",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length": 50000.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "flat",
+        "number_bundles": [
+          2,
+          2
+        ],
+        "geometry": [
+          10.0,
+          30.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.4572,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 2,
+        "geometry": [
+          0.92,
+          0.0062,
+          10.0,
+          7.5,
+          6.5
+        ],
+        "mu_g": 1.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ohl_flat2_a",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ohl_flat2_b",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cable_ug_single",
+      "location": "DC1",
+      "type": "cable",
+      "cable_type": "underground",
+      "length": 100000.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "pins": 1,
+      "conductors": [
+        {
+          "id": "C1",
+          "ri": 0.0,
+          "ro": 0.02425,
+          "resistivity": 1.72e-08
+        },
+        {
+          "id": "C2",
+          "ri": 0.04175,
+          "ro": 0.04625,
+          "resistivity": 2.2e-07
+        },
+        {
+          "id": "C3",
+          "ri": 0.04975,
+          "ro": 0.06055,
+          "resistivity": 1.8e-07,
+          "permeability": 10.0
+        }
+      ],
+      "insulators": [
+        {
+          "id": "I1",
+          "ri": 0.02425,
+          "ro": 0.04175,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I2",
+          "ri": 0.04625,
+          "ro": 0.04975,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I3",
+          "ri": 0.06055,
+          "ro": 0.06575,
+          "permittivity": 2.3
+        }
+      ],
+      "positions": [
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "cable_ug_single_a",
+          "terminal": 1
+        },
+        {
+          "bus_id": "cable_ug_single_b",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cable_ug_bipolar",
+      "location": "DC1",
+      "type": "cable",
+      "cable_type": "underground",
+      "length": 100000.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "pins": 2,
+      "conductors": [
+        {
+          "id": "C1",
+          "ri": 0.0,
+          "ro": 0.02425,
+          "resistivity": 1.72e-08
+        },
+        {
+          "id": "C2",
+          "ri": 0.04175,
+          "ro": 0.04625,
+          "resistivity": 2.2e-07
+        },
+        {
+          "id": "C3",
+          "ri": 0.04975,
+          "ro": 0.06055,
+          "resistivity": 1.8e-07,
+          "permeability": 10.0
+        }
+      ],
+      "insulators": [
+        {
+          "id": "I1",
+          "ri": 0.02425,
+          "ro": 0.04175,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I2",
+          "ri": 0.04625,
+          "ro": 0.04975,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I3",
+          "ri": 0.06055,
+          "ro": 0.06575,
+          "permittivity": 2.3
+        }
+      ],
+      "positions": [
+        [
+          -0.5,
+          1.0
+        ],
+        [
+          0.5,
+          1.0
+        ]
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "cable_ug_bipolar_a",
+          "terminal": 1
+        },
+        {
+          "bus_id": "cable_ug_bipolar_b",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cable_ug_3ph",
+      "location": "AC1",
+      "type": "cable",
+      "cable_type": "underground",
+      "length": 50000.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "pins": 3,
+      "conductors": [
+        {
+          "id": "C1",
+          "ri": 0.0,
+          "ro": 0.02425,
+          "resistivity": 1.72e-08
+        },
+        {
+          "id": "C2",
+          "ri": 0.04175,
+          "ro": 0.04625,
+          "resistivity": 2.2e-07
+        },
+        {
+          "id": "C3",
+          "ri": 0.04975,
+          "ro": 0.06055,
+          "resistivity": 1.8e-07,
+          "permeability": 10.0
+        }
+      ],
+      "insulators": [
+        {
+          "id": "I1",
+          "ri": 0.02425,
+          "ro": 0.04175,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I2",
+          "ri": 0.04625,
+          "ro": 0.04975,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I3",
+          "ri": 0.06055,
+          "ro": 0.06575,
+          "permittivity": 2.3
+        }
+      ],
+      "positions": [
+        [
+          -0.5,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.5,
+          1.0
+        ]
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "cable_ug_3ph_a",
+          "terminal": 1
+        },
+        {
+          "bus_id": "cable_ug_3ph_b",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cable_aerial",
+      "location": "DC1",
+      "type": "cable",
+      "cable_type": "aerial",
+      "length": 100000.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "pins": 1,
+      "conductors": [
+        {
+          "id": "C1",
+          "ri": 0.0,
+          "ro": 0.02425,
+          "resistivity": 1.72e-08
+        },
+        {
+          "id": "C2",
+          "ri": 0.04175,
+          "ro": 0.04625,
+          "resistivity": 2.2e-07
+        },
+        {
+          "id": "C3",
+          "ri": 0.04975,
+          "ro": 0.06055,
+          "resistivity": 1.8e-07,
+          "permeability": 10.0
+        }
+      ],
+      "insulators": [
+        {
+          "id": "I1",
+          "ri": 0.02425,
+          "ro": 0.04175,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I2",
+          "ri": 0.04625,
+          "ro": 0.04975,
+          "permittivity": 2.3
+        },
+        {
+          "id": "I3",
+          "ri": 0.06055,
+          "ro": 0.06575,
+          "permittivity": 2.3
+        }
+      ],
+      "positions": [
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "cable_aerial_a",
+          "terminal": 1
+        },
+        {
+          "bus_id": "cable_aerial_b",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "ohl_flat3",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "ohl_flat3_nogw",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "ohl_flat3_200km",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "ohl_vert6",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "ohl_flat2",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "cable_ug_single",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "cable_ug_bipolar",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "cable_ug_3ph",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "cable_aerial",
+      "plot": false
+    }
+  ]
+}

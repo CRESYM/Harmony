@@ -1,0 +1,82 @@
+[
+ {
+  "pll_gain": 1,
+  "Z": 0,
+  "nyquist": "stable",
+  "p0_mw": 1.00858,
+  "dev_first_mw": 1.0000000000065512e-05,
+  "dev_last_mw": 0.0,
+  "time_domain": "stays at the operating point",
+  "agree": true
+ },
+ {
+  "pll_gain": 5,
+  "Z": 0,
+  "nyquist": "stable",
+  "p0_mw": 1.00858,
+  "dev_first_mw": 1.0000000000065512e-05,
+  "dev_last_mw": 0.0,
+  "time_domain": "stays at the operating point",
+  "agree": true
+ },
+ {
+  "pll_gain": 8,
+  "Z": 0,
+  "nyquist": "stable",
+  "p0_mw": 1.00858,
+  "dev_first_mw": 1.0000000000065512e-05,
+  "dev_last_mw": 0.0,
+  "time_domain": "stays at the operating point",
+  "agree": true
+ },
+ {
+  "pll_gain": 10,
+  "Z": 2,
+  "nyquist": "unstable",
+  "p0_mw": 1.00858,
+  "dev_first_mw": 0.013299999999999867,
+  "dev_last_mw": 5.02953,
+  "time_domain": "leaves the operating point",
+  "agree": true
+ },
+ {
+  "pll_gain": 12,
+  "Z": 2,
+  "nyquist": "unstable",
+  "p0_mw": 1.00858,
+  "dev_first_mw": 9.307310000000001,
+  "dev_last_mw": 4.96952,
+  "time_domain": "leaves the operating point",
+  "agree": true
+ },
+ {
+  "pll_gain": 15,
+  "Z": 2,
+  "nyquist": "unstable",
+  "p0_mw": 1.00858,
+  "dev_first_mw": 7.18224,
+  "dev_last_mw": 4.9009,
+  "time_domain": "leaves the operating point",
+  "agree": true
+ },
+ {
+  "pll_gain": 20,
+  "Z": 2,
+  "nyquist": "unstable",
+  "p0_mw": 1.00858,
+  "dev_first_mw": 7.00031,
+  "dev_last_mw": 4.82142,
+  "time_domain": "leaves the operating point",
+  "agree": true
+ },
+ {
+  "pll_gain": 60,
+  "Z": 2,
+  "nyquist": "unstable",
+  "p0_mw": 1.00858,
+  "dev_first_mw": 5.18473,
+  "dev_last_mw": 4.62142,
+  "time_domain": "leaves the operating point",
+  "agree": true
+ }
+]

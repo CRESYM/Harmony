@@ -7,6 +7,10 @@
 
 #include <filesystem>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 namespace {
 
 ImFont* addPrimaryFont(ImGuiIO& io, const float sizePixels) {

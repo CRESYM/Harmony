@@ -1,0 +1,86 @@
+{
+  "simulation": {
+    "title": "pscad_gfl_mmc_cpp",
+    "description": "Harmony C++ MMC set up as the PSCAD GFL MMC of this benchmark (100 MVA, 240 kV DC, 122.5 kV AC): PSCAD gains in SI units, first-order 20 ms P/Q/V filters, decoupling at omega_0 with the controller's 0.304 pu reactance, no CCC decoupling, outer-loop current limits (1.5 pu, iq 0.5 pu) with integrator freeze above 1 pu.",
+    "output_directory": "./files",
+    "csv_precision": 15,
+    "frequency_range": {
+      "start": 1,
+      "end": 1000,
+      "points": 160
+    }
+  },
+  "buses": [
+    {
+      "id": "ac",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "dc",
+      "location": "DC1",
+      "pins": 2
+    }
+  ],
+  "components": [
+    {
+      "id": "MMC1",
+      "location": "AC1_DC1",
+      "type": "mmc",
+      "converter": {
+        "omega_0": 314.159265358979,
+        "P_nom": -100000000.0,
+        "Q_nom": 0.0,
+        "theta_nom": 0.0,
+        "V_ac": 100000.0,
+        "P_dc": -100000000.0,
+        "V_dc": 240000.0,
+        "L_arm": 0.05,
+        "R_arm": 53.5,
+        "C_arm": 0.01,
+        "N_sm": 50,
+        "L_reactor": 0.06,
+        "R_reactor": 0.535,
+        "t_delay": 0.0
+      },
+      "controllers": {
+        "pll": { "kp": 0.03, "ki": 0.02, "ref": 0.0 },
+        "active_power": { "kp": 3.333333e-06, "ki": 6.6666667e-05, "ref": -100000000.0 },
+        "reactive_power": { "kp": 6.66667e-07, "ki": 0.000133333333, "ref": 0.0 },
+        "occ": { "kp": 82.5, "ki": 15000.0, "ref": [-666.666666666667, 0.0] },
+        "ccc": { "kp": 254.558441227157, "ki": 12727.922061357856, "ref": [0.0, 0.0] }
+      },
+      "filters": {
+        "ac_voltage_dq": { "T": 0.02 },
+        "active_power": { "T": 0.02 },
+        "reactive_power": { "T": 0.02 }
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ac",
+          "terminal": 1
+        },
+        {
+          "bus_id": "dc",
+          "terminal": 2
+        }
+      ],
+      "control_options": {
+        "decoupling_frequency": "nominal",
+        "decoupling_reactance_ohm": 45.553093,
+        "ccc_decoupling": false,
+        "id_ref_max_A": 1000.0,
+        "iq_ref_max_A": 333.333333,
+        "i_ref_max_A": 1000.0,
+        "freeze_above_A": 666.66
+      }
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "MMC1",
+      "plot": false
+    }
+  ]
+}

@@ -3,10 +3,15 @@
  * @brief Runnable example: DQsym switching / DSSS demonstration.
  */
 #include "Examples.h"
+#include "core/Output_paths.h"
 
 
 #include "Solver/DQsym/DQsym.h"
 #include "Solver/Helper_Functions/Helper_Functions.h"
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 
 void example_DQsym_DSSS2(bool plotting_enabled /*=true*/)
@@ -141,9 +146,9 @@ void example_DQsym_DSSS2(bool plotting_enabled /*=true*/)
     headers.push_back("brk");
     for (int g = 0; g < nGroups; ++g){headers.push_back("xa" + std::to_string(g + 1));}
 
-    write_file(time, values, headers, "dsss2_abc_output.csv");
+    write_file(time, values, headers, harmony_output::file("dsss2_abc_output.csv"));
 
-    std::cout << "Wrote dsss2_abc_output.csv\n";
+    std::cout << "Wrote " << harmony_output::file("dsss2_abc_output.csv") << "\n";
 
     if(plotting_enabled) {
         DQsymResult result;

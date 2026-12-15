@@ -1,0 +1,179 @@
+{
+  "title": "Run times of the C++ examples",
+  "description": "Wall-clock time of `Harmony --cpp <name> --no-plot`, process start included, one run each, for every C++ example of `Harmony --list-cpp`. The OPF examples use the default solver order of the build (Clarabel first).",
+  "runs": {
+    "2lc": {
+      "cpp": "2lc"
+    },
+    "2lc_lcl": {
+      "cpp": "2lc_lcl"
+    },
+    "admittance_parameters": {
+      "cpp": "admittance_parameters"
+    },
+    "cable": {
+      "cpp": "cable"
+    },
+    "certificate_figures": {
+      "cpp": "certificate_figures"
+    },
+    "constructors": {
+      "cpp": "constructors"
+    },
+    "dqsym_cable_wideband": {
+      "cpp": "dqsym_cable_wideband"
+    },
+    "dqsym_dc_line": {
+      "cpp": "dqsym_dc_line"
+    },
+    "dqsym_dsss2": {
+      "cpp": "dqsym_dsss2"
+    },
+    "dqsym_line_load": {
+      "cpp": "dqsym_line_load"
+    },
+    "dqsym_math_operations": {
+      "cpp": "dqsym_math_operations"
+    },
+    "dqsym_mmc": {
+      "cpp": "dqsym_mmc"
+    },
+    "dqsym_mmc_controlled": {
+      "cpp": "dqsym_mmc_controlled"
+    },
+    "dqsym_p2p_hvdc": {
+      "cpp": "dqsym_p2p_hvdc"
+    },
+    "dqsym_pv_plant": {
+      "cpp": "dqsym_pv_plant"
+    },
+    "dqsym_rlc": {
+      "cpp": "dqsym_rlc"
+    },
+    "dqsym_sg_smib": {
+      "cpp": "dqsym_sg_smib"
+    },
+    "dqsym_simple_mmc": {
+      "cpp": "dqsym_simple_mmc"
+    },
+    "dqsym_transformer_load": {
+      "cpp": "dqsym_transformer_load"
+    },
+    "generator": {
+      "cpp": "generator"
+    },
+    "gfl_gfm_share": {
+      "cpp": "gfl_gfm_share"
+    },
+    "ieee118": {
+      "cpp": "ieee118"
+    },
+    "ieee14_cgmes": {
+      "cpp": "ieee14_cgmes"
+    },
+    "ieee14_hvdc_cgmes": {
+      "cpp": "ieee14_hvdc_cgmes"
+    },
+    "mmc": {
+      "cpp": "mmc"
+    },
+    "mmc_gfm": {
+      "cpp": "mmc_gfm"
+    },
+    "mmc_named_params": {
+      "cpp": "mmc_named_params"
+    },
+    "mmc_unbalanced_rlc": {
+      "cpp": "mmc_unbalanced_rlc"
+    },
+    "ohl": {
+      "cpp": "ohl"
+    },
+    "opf_ac": {
+      "cpp": "opf_ac"
+    },
+    "opf_all_components": {
+      "cpp": "opf_all_components"
+    },
+    "opf_csv": {
+      "cpp": "opf_csv"
+    },
+    "opf_csv_1": {
+      "cpp": "opf_csv_1"
+    },
+    "opf_double_area": {
+      "cpp": "opf_double_area"
+    },
+    "opf_ieee39": {
+      "cpp": "opf_ieee39"
+    },
+    "opf_ieee39_hvdc": {
+      "cpp": "opf_ieee39_hvdc"
+    },
+    "opf_ieee9": {
+      "cpp": "opf_ieee9"
+    },
+    "opf_ieee9_hvdc": {
+      "cpp": "opf_ieee9_hvdc"
+    },
+    "opf_pv": {
+      "cpp": "opf_pv"
+    },
+    "opf_rts24_hvdc": {
+      "cpp": "opf_rts24_hvdc"
+    },
+    "opf_single_area": {
+      "cpp": "opf_single_area"
+    },
+    "opf_slo": {
+      "cpp": "opf_slo"
+    },
+    "opf_wt": {
+      "cpp": "opf_wt"
+    },
+    "passives_rlc": {
+      "cpp": "passives_rlc"
+    },
+    "pll_test": {
+      "cpp": "pll_test"
+    },
+    "point2point_case": {
+      "cpp": "point2point_case"
+    },
+    "pv_plant": {
+      "cpp": "pv_plant"
+    },
+    "pv_ydq_compare": {
+      "cpp": "pv_ydq_compare"
+    },
+    "sg_pss_tuning": {
+      "cpp": "sg_pss_tuning"
+    },
+    "stability_check": {
+      "cpp": "stability_check"
+    },
+    "state_space": {
+      "cpp": "state_space"
+    },
+    "transformer": {
+      "cpp": "transformer"
+    },
+    "visuals": {
+      "cpp": "visuals"
+    },
+    "wt3_plant": {
+      "cpp": "wt3_plant"
+    },
+    "wt4_plant": {
+      "cpp": "wt4_plant"
+    },
+    "wt4_plant_pscad": {
+      "cpp": "wt4_plant_pscad"
+    }
+  },
+  "timings": {
+    "title": "Harmony --cpp examples (plots off)",
+    "plot": "timings",
+    "log": true
+  }
+}

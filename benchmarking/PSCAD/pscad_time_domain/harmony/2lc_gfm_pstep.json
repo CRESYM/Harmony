@@ -1,0 +1,351 @@
+{
+ "simulation": {
+  "title": "2lc_gfm_pstep",
+  "description": "2LC GFM of pscad_2lc_gfm/harmony/m1.json: one unit, the PSCAD plant network referred to the unit terminal",
+  "output_directory": "./files"
+ },
+ "buses": [
+  {
+   "id": "gnd",
+   "location": "GND",
+   "pins": 1,
+   "enabled": true
+  },
+  {
+   "id": "dc",
+   "location": "DC1",
+   "pins": 2,
+   "enabled": true
+  },
+  {
+   "id": "b0",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  },
+  {
+   "id": "b1",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  },
+  {
+   "id": "nm",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  },
+  {
+   "id": "nm_r",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  },
+  {
+   "id": "nm2",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  },
+  {
+   "id": "bs",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  }
+ ],
+ "components": [
+  {
+   "id": "Vs",
+   "location": "AC1",
+   "type": "ac_source",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "b0",
+     "terminal": 1
+    },
+    {
+     "bus_id": "gnd",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "voltage": 530.7227776030219,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "id": "R1",
+   "location": "AC1",
+   "type": "resistor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "b1",
+     "terminal": 1
+    },
+    {
+     "bus_id": "nm_r",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    0.0007382304866850323,
+    0.0007382304866850323,
+    0.0007382304866850323
+   ]
+  },
+  {
+   "id": "L1",
+   "location": "AC1",
+   "type": "inductor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "nm_r",
+     "terminal": 1
+    },
+    {
+     "bus_id": "nm",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    0.0004300585784027713,
+    0.0004300585784027713,
+    0.0004300585784027713
+   ]
+  },
+  {
+   "id": "L2",
+   "location": "AC1",
+   "type": "inductor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "nm",
+     "terminal": 1
+    },
+    {
+     "bus_id": "nm2",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    0.00017931456921686887,
+    0.00017931456921686887,
+    0.00017931456921686887
+   ]
+  },
+  {
+   "id": "Rs2",
+   "location": "AC1",
+   "type": "resistor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "nm2",
+     "terminal": 1
+    },
+    {
+     "bus_id": "bs",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    0.01683298387924391,
+    0.01683298387924391,
+    0.01683298387924391
+   ]
+  },
+  {
+   "id": "Rs1",
+   "location": "AC1",
+   "type": "resistor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "bs",
+     "terminal": 1
+    },
+    {
+     "bus_id": "b0",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    7.593222752167124,
+    7.593222752167124,
+    7.593222752167124
+   ]
+  },
+  {
+   "id": "Ls1",
+   "location": "AC1",
+   "type": "inductor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "bs",
+     "terminal": 1
+    },
+    {
+     "bus_id": "b0",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    0.0006698331836804696,
+    0.0006698331836804696,
+    0.0006698331836804696
+   ]
+  },
+  {
+   "id": "Lm",
+   "location": "AC1",
+   "type": "inductor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "nm",
+     "terminal": 1
+    },
+    {
+     "bus_id": "gnd",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    0.4482864230421721,
+    0.4482864230421721,
+    0.4482864230421721
+   ]
+  },
+  {
+   "id": "VSC",
+   "location": "AC1_DC1",
+   "type": "2lc",
+   "connected_buses": [
+    {
+     "bus_id": "b1",
+     "terminal": 1
+    },
+    {
+     "bus_id": "dc",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "converter": {
+    "omega_0": 376.99111843077515,
+    "P_nom": 249999.6228478504,
+    "Q_nom": 11385.34715736263,
+    "theta_nom": 0.0,
+    "V_ac": 522.4297761846628,
+    "P_dc": 249999.6228478504,
+    "V_dc": 1400.0,
+    "L_reactor": 0.000448286,
+    "R_reactor": 0.0025,
+    "t_delay": 1e-05,
+    "pade_order": 2,
+    "C_f": 2.002e-05,
+    "L_f2": 0.000448286,
+    "R_f2": 0.0,
+    "R_damp": 14.964,
+    "L_damp": 0.0022414,
+    "C_damp": 1.001e-05
+   },
+   "controllers": {
+    "pll": {
+     "kp": 0.03768445758127967,
+     "ki": 0.3768445758127967,
+     "ref": 0
+    },
+    "active_power": {
+     "kp": 0.0006280742930213277,
+     "ki": 0.02512297172085311,
+     "ref": 249999.6228478504
+    },
+    "occ": {
+     "kp": 0.8449999999999999,
+     "ki": 33.8,
+     "ref": [
+      0.0,
+      0.0
+     ]
+    },
+    "frequency_droop": {
+     "type": "P",
+     "kp": 19894.367886486918,
+     "ref": 0.0
+    },
+    "cf_compensation": true,
+    "ac_voltage": {
+     "kp": 0.29585798816568054,
+     "ki": 59.1715976331361,
+     "ref": 530.7227776030219
+    },
+    "voltage_droop": {
+     "type": "P",
+     "kp": 9.553965393393734e-05,
+     "ref": 0.0
+    }
+   },
+   "filters": {
+    "pll_voltage": {
+     "shape": "butterworth3",
+     "f": 120.0
+    },
+    "ff_voltage": {
+     "shape": "butterworth3",
+     "f": 120.0
+    },
+    "power_meter": {
+     "shape": "butterworth3",
+     "f": 120.0
+    },
+    "voltage_meter": {
+     "shape": "butterworth3",
+     "f": 120.0
+    }
+   }
+  }
+ ],
+ "computations": [
+  {
+   "type": "dqsym",
+   "dt": 5e-06,
+   "t_start": 0.0,
+   "t_end": 3.5,
+   "frequency": 60.0,
+   "n_keep": 2,
+   "switch_count": 0,
+   "switch_on_resistance": [],
+   "switch_off_resistance": [],
+   "switch_types": [],
+   "output_bus_ids": [
+    "b1"
+   ],
+   "initial_state": "steady_state",
+   "plot": false,
+   "output_step": 0.0001,
+   "setpoint_events": [
+    {
+     "component": "VSC",
+     "quantity": "P",
+     "time": 0.5,
+     "value": 224999.6228478504
+    }
+   ]
+  }
+ ]
+}

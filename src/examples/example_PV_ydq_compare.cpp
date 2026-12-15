@@ -1,91 +1,104 @@
 /**
  * @file example_PV_ydq_compare.cpp
- * @brief Ydq(f) of the symbolic PVplant and the ODE PVgeneric on one operating point.
+ * @brief One PVplant constructor. Two plants differ only in controller_params.
  *
- * Both use the 1 MW pack from example_PV_plant. The array is the ideal diode
- * (Rsr = 0, Rsh open), so the slope matches k_pv. PVgeneric keeps the PSCAD
- * power-mode boost and Q loop; the boost PI is the voltage-loop gain divided
- * by |dP/dV| at this power so the duty response is the same order. Current,
- * DC-voltage and PLL gains are copied unchanged, with k_ff = 0.
+ * The list is the MMC packing: pll, dc_voltage, boost_power, boost_voltage,
+ * reactive_power, occ, decoupling. PV1 selects the power boost, Q and
+ * decoupling. PV2 selects the voltage boost and leaves Q and decoupling off.
+ * State-space and block Y are the same plant, so they match.
  */
 #include "Examples.h"
 
 #include "core/Include_components.h"
 #include "core/Constants.h"
+#include "core/Output_paths.h"
 
 #include <cmath>
+#include <complex>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <vector>
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 void example_PV_ydq_compare(bool plotting_enabled /*=true*/) {
 	(void)plotting_enabled;
-	const std::vector<double> pv_parameters = {
-		1009603.68, 2000.8, 1044.0, 656.0, 1.9267367660446415, 3.35,
-		1.7250567519501773e-05, 7.2e-3, 800.0, 250e-6, 32e-3, 0.002, 0.04,
-		63e-6, 0.0, 1500e-6, 0.051, 0.0, 315.0, 50.0,
-		16.20032898666123, 324.0065797332246, 0.19845, 9.9225,
-		0.732885617235351, 4.88590411490234
+	// Current-loop gain is Zb. Zhao's published 0.19845 included the 2 that
+	// cancelled a half-bridge modulator this plant does not use.
+	constexpr double kCurrentKp = 0.099225;
+	constexpr double kCurrentKi = 4.96125;
+	const std::vector<double> plant = {
+		1009603.68, 0.0,
+		1044.0, 656.0, 1.9267367660446415, 3.35, 1.7250567519501773e-05,
+		7.2e-3, 800.0, 250e-6, 32e-3,
+		63e-6, 0.0, 1500e-6, 0.051, 0.0,
+		315.0, 50.0, 0.0, 0.0, 0.95, 0.0
+	};
+	// Same constructor as MMC. The loop set is only the 0/1 selection below.
+	// Order: pll, dc_voltage, boost_power, boost_voltage, reactive_power, occ, decoupling.
+	const std::vector<double> controller_params = {
+		1, 0, 0.732885617235351, 4.88590411490234, 1, 0, // PLL
+		1, 0, 16.20032898666123, 324.0065797332246, 1, 800.0, // DC voltage
+		1, 0, 0.002 / 60.0, 0.04 / 60.0, 1, 1009603.68, // boost power
+		0, // boost voltage
+		1, 0, 1.0e-5, 0.02, 1, 0, // reactive power
+		1, 0, kCurrentKp, kCurrentKi, 2, 0, 0, // current loop
+		1 // decoupling
+	};
+	// Second plant, same electrical vector, the other legal loop selection.
+	const std::vector<double> controller_params2 = {
+		1, 0, 0.732885617235351, 4.88590411490234, 1, 0, // PLL
+		1, 0, 16.20032898666123, 324.0065797332246, 1, 800.0, // DC voltage
+		0, // boost power
+		1, 0, 0.002, 0.04, 1, 0, // boost voltage
+		0, // reactive power
+		1, 0, kCurrentKp, kCurrentKi, 2, 0, 0, // current loop
+		0 // decoupling
 	};
 
-	// |dP/dV| near this power is about 60 W/V, so a voltage-loop gain
-	// (duty per volt) maps to a power-loop gain (duty per watt) by that factor.
-	constexpr double kBoostVoltsPerWatt = 60.0;
-	PVgenericParameters ode_parameters;
-	ode_parameters.pv.Ns = 1044.0;
-	ode_parameters.pv.Np = 656.0;
-	ode_parameters.pv.n = 1.9267367660446415;
-	ode_parameters.pv.Isc_ref = 3.35;
-	ode_parameters.pv.Io_ref = 1.7250567519501773e-05;
-	ode_parameters.pv.Tc = 298.15;
-	ode_parameters.pv.Tc_ref = 298.15;
-	ode_parameters.pv.G = 1000.0;
-	ode_parameters.pv.G_ref = 1000.0;
-	ode_parameters.pv.Rsr = 0.0;
-	ode_parameters.pv.Rsh = 0.0;
-	ode_parameters.C_pv = 7.2e-3;
-	ode_parameters.L_boost = 250e-6;
-	ode_parameters.C_dc = 32e-3;
-	ode_parameters.Vdc_ref = 800.0;
-	ode_parameters.Pref = 1009603.68;
-	ode_parameters.Qref = 0.0;
-	ode_parameters.Dmax = 0.95;
-	ode_parameters.kp_boost = 0.002 / kBoostVoltsPerWatt;
-	ode_parameters.ki_boost = 0.04 / kBoostVoltsPerWatt;
-	ode_parameters.tau_boost = 0.0;
-	ode_parameters.L1 = 63e-6;
-	ode_parameters.R1 = 0.0;
-	ode_parameters.Cf = 1500e-6;
-	ode_parameters.Rc = 0.051;
-	ode_parameters.L2 = 0.0;
-	ode_parameters.Vm = 315.0 * std::sqrt(2.0 / 3.0);
-	ode_parameters.theta = 0.0;
-	ode_parameters.omega = 2.0 * M_PI * 50.0;
-	ode_parameters.kp_dc = 16.20032898666123;
-	ode_parameters.ki_dc = 324.0065797332246;
-	ode_parameters.kp_q = 1.0e-5;
-	ode_parameters.ki_q = 0.02;
-	ode_parameters.kp_i = 0.19845;
-	ode_parameters.ki_i = 9.9225;
-	ode_parameters.kp_pll = 0.732885617235351;
-	ode_parameters.ki_pll = 4.88590411490234;
-	ode_parameters.k_ff = 0.0;
+	PVplant* pv1 = new PVplant("PV1", "AC1", plant, controller_params);
+	PVplant* pv2 = new PVplant("PV2", "AC1", plant, controller_params2);
+	pv1->solveEquilibrium();
+	pv1->computeABCD();
+	pv2->solveEquilibrium();
+	pv2->computeABCD();
 
-	PVplant old_model("PV_old", "AC1", pv_parameters);
-	PVgeneric ode_model("PV_ode", "AC1", ode_parameters);
-	ode_model.solveEquilibrium();
-	ode_model.computeABCD();
-
-	const auto point = ode_model.operatingPoint();
-	std::cout << "PVgeneric equilibrium: v_pv=" << point.v_pv
-		<< " V, i_pv=" << point.i_array << " A, D=" << point.duty
-		<< ", g_pv=" << point.g_pv << " S, Pconv=" << point.p_conv
-		<< " W, Qpcc=" << point.q_pcc << " var\n";
-	std::cout << "PVplant linearises at the ideal-diode maximum-power point"
-		<< " (boost on voltage, no Q loop).\n";
+	const auto pscad_point = pv1->operatingPoint();
+	const auto zhao_point = pv2->operatingPoint();
+	std::cout << "Zhao loops: v_pv=" << zhao_point.v_pv
+		<< " V, i_pv=" << zhao_point.i_array << " A, D=" << zhao_point.duty << "\n";
+	std::cout << "PSCAD loops: v_pv=" << pscad_point.v_pv
+		<< " V, i_pv=" << pscad_point.i_array << " A, D=" << pscad_point.duty << "\n";
+	std::cout << "Ydq is in the MMC frame: vq = -Vm sin, generator current.\n";
 
 	std::filesystem::create_directories("files");
 	constexpr int kPoints = 120;
-	old_model.writeFile(1.0, 1000.0, kPoints);
-	ode_model.writeFile(1.0, 1000.0, kPoints);
-	std::cout << "Wrote files/PV_old.csv and files/PV_ode.csv (" << kPoints << " points).\n";
+	const double f_start = 1.0;
+	const double f_end = 1000.0;
+	const double gap = std::pow(10.0, (std::log10(f_end) - std::log10(f_start)) / (kPoints - 1));
+	std::ofstream zhao_file(harmony_output::file("PV_zhao.csv"));
+	std::ofstream ode_file(harmony_output::file("PV_ode.csv"));
+	std::ofstream pscad_file(harmony_output::file("PV_pscad.csv"));
+	for (auto* f : { &zhao_file, &ode_file, &pscad_file })
+		harmony_output::applyCsvPrecision(*f);
+	auto write_row = [](std::ofstream& file, double frequency,
+		const std::vector<std::vector<std::complex<double>>>& y) {
+		file << frequency << ",";
+		for (int row = 0; row < 2; ++row)
+			for (int col = 0; col < 2; ++col)
+				file << y[row][col].real() << "+1i*(" << y[row][col].imag() << "),";
+		file << "\n";
+	};
+	double frequency = f_start;
+	for (int point = 0; point < kPoints; ++point) {
+		write_row(zhao_file, frequency, pv2->compute_y_parameters(frequency));
+		write_row(ode_file, frequency, pv1->compute_y_parameters(frequency));
+		write_row(pscad_file, frequency, pv1->admittanceBlock(frequency));
+		frequency *= gap;
+	}
+	std::cout << "Wrote files/PV_zhao.csv, files/PV_ode.csv and files/PV_pscad.csv ("
+		<< kPoints << " points).\n";
 }

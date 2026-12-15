@@ -1,0 +1,108 @@
+{
+  "title": "Synchronous machine $Y_{dq}$: Harmony vs PSCAD (DLIA)",
+  "comparisons": {
+    "sg_motor_ydq": {
+      "points": 28,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 1000.0,
+      "mean_rel_error": 0.00952490889412585,
+      "max_rel_error": 0.08257710797821112,
+      "max_error_frequency_Hz": 1000.0,
+      "median_rel_error": 0.004114363659856322,
+      "band_mean_rel_error": {
+        "0.5-10 Hz": 0.007305965276893233,
+        "10-50 Hz": 0.001773011376728859,
+        "50-70 Hz": 0.0038530449172200832,
+        "70-300 Hz": 0.0032540490885187108,
+        "300-1001 Hz": 0.03812282961069298
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.25
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_Y.svg",
+        "results/overlay_Y.pdf"
+      ]
+    },
+    "sg_gen_ydq": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 1000.0,
+      "mean_rel_error": 0.0183020539428171,
+      "max_rel_error": 0.19624972159770765,
+      "max_error_frequency_Hz": 1000.0,
+      "median_rel_error": 0.004304667014807649,
+      "band_mean_rel_error": {
+        "0.5-10 Hz": 0.007655742782561966,
+        "10-50 Hz": 0.0017902414699048682,
+        "50-70 Hz": 0.003667383242718779,
+        "70-300 Hz": 0.009219484550830511,
+        "300-1001 Hz": 0.10091823857189605
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA)",
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.25
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_gen.svg",
+        "results/overlay_gen.pdf"
+      ]
+    },
+    "sg_motor_timestep": {
+      "points": 7,
+      "f_min_Hz": 100.0,
+      "f_max_Hz": 1000.0,
+      "mean_rel_error": 0.023021342343946545,
+      "max_rel_error": 0.08257710797821112,
+      "max_error_frequency_Hz": 1000.0,
+      "median_rel_error": 0.00830556749028116,
+      "band_mean_rel_error": {
+        "100-300 Hz": 0.002886025988284644,
+        "300-1001 Hz": 0.03812282961069298
+      },
+      "model": "Harmony",
+      "reference": "PSCAD 5 $\\mu$s",
+      "others": {
+        "PSCAD 10 $\\mu$s": {
+          "points": 7,
+          "f_min_Hz": 100.0,
+          "f_max_Hz": 1000.0,
+          "mean_rel_error": 0.01846814442441708,
+          "max_rel_error": 0.06206811473245394,
+          "max_error_frequency_Hz": 1000.0,
+          "median_rel_error": 0.007552907103913857
+        },
+        "PSCAD 20 $\\mu$s": {
+          "points": 7,
+          "f_min_Hz": 100.0,
+          "f_max_Hz": 1000.0,
+          "mean_rel_error": 0.039929719348052194,
+          "max_rel_error": 0.11992137732269637,
+          "max_error_frequency_Hz": 1000.0,
+          "median_rel_error": 0.020000438893090746
+        }
+      },
+      "acceptance": {
+        "mean": 0.05,
+        "max": 0.25
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_timestep.svg",
+        "results/overlay_timestep.pdf"
+      ]
+    }
+  },
+  "harmony_seconds": {
+    "harmony": 0.249,
+    "harmony_gen": 0.249
+  },
+  "wall_seconds": 50.5
+}

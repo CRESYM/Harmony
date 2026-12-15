@@ -1,7 +1,12 @@
 #include <gtest/gtest.h>
+#include <memory>
 #include "Elements/Impedance/Capacitor.h"
 #include "network/Bus.h"
 #include <symengine/basic.h>  
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 
 using namespace SymEngine;
@@ -27,8 +32,10 @@ TEST_F(TestCapacitor, TestConstructorSinglePhase) {
 }
 
 TEST_F(TestCapacitor, TestConstructorMultiPhase) {
-    Bus* a1 = new Bus("a1", "AC1", 3);
-    Bus* a2 = new Bus("a2", "AC1", 3);
+    const auto a1Owned = std::make_unique<Bus>("a1", "AC1", 3);
+    const auto a2Owned = std::make_unique<Bus>("a2", "AC1", 3);
+    Bus* a1 = a1Owned.get();
+    Bus* a2 = a2Owned.get();
 
     // Multi-phase capacitor constructor: 3 node pairs, single capacitance
     Capacitor C3("C3", "AC1", 3, { 2e-6 });
@@ -49,7 +56,13 @@ TEST_F(TestCapacitor, TestConstructorMultiPhase) {
     EXPECT_NEAR(Y[3][0].imag(), -wC, 1e-12);
     EXPECT_NEAR(Y[3][3].imag(), wC, 1e-12);
     EXPECT_NEAR(std::abs(Y[0][1]), 0.0, 1e-12);
+}
 
-    delete a1; delete a2; 
+// Invalid data is an error (audit finding 10)
+TEST_F(TestCapacitor, InvalidValuesThrow) {
+    EXPECT_THROW(Capacitor("C", "AC1", 1, { 0.0 }), std::invalid_argument);
+    EXPECT_THROW(Capacitor("C", "AC1", 1, { -1e-6 }), std::invalid_argument);
+    EXPECT_THROW(Capacitor("C", "AC1", 3, { 1e-6, 1e-6 }), std::invalid_argument);
+    EXPECT_THROW(Capacitor("C", "AC1", 1, std::vector<double>{}), std::invalid_argument);
 }
 

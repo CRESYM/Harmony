@@ -27,7 +27,9 @@ struct LocalVsSystemResult {
 /**
  * @brief Compare decentralized device certificate with Lekić–Beerten H = Y Z_eq.
  *
- * Local uses device Y; system uses λ_min(Her(I+H)). Disagreement highlights
+ * Local uses the device gate (load-convention Y, all require_* flags of @p spec); system uses
+ * λ_min(Her(I+H)) and fails if the device has open-loop RHP poles (RHP poles of other devices in
+ * Z_eq are not counted here). Both hold only on the swept band. Disagreement highlights
  * cases where local passivity is conservative / optimistic vs interconnection.
  */
 LocalVsSystemResult compareLocalVsSystem(

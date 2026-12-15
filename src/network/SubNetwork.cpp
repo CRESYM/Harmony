@@ -4,6 +4,10 @@
  */
 #include "SubNetwork.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 SubNetwork::SubNetwork() : Network(), subnetworkName("Unnamed_SubNetwork") {
     ownsResources_ = false;
 }

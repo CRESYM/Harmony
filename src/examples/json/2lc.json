@@ -1,0 +1,89 @@
+{
+  "simulation": {
+    "title": "2lc",
+    "description": "Two-level VSC (2LC), 70 MW / 20 Mvar import, 640 kV DC: PLL, P and Q loops, current loop, 200 us delay (Pade order 3).",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 1000,
+      "points": 300
+    }
+  },
+  "buses": [
+    {
+      "id": "ac",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "dc",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "c2lc",
+      "location": "AC1_DC1",
+      "type": "2lc",
+      "connected_buses": [
+        {
+          "bus_id": "ac",
+          "terminal": 1
+        },
+        {
+          "bus_id": "dc",
+          "terminal": 2
+        }
+      ],
+      "enabled": true,
+      "converter": {
+        "omega_0": 314.1592653589793,
+        "P_nom": -70000000.0,
+        "Q_nom": -20000000.0,
+        "theta_nom": 0.0,
+        "V_ac": 179629.24780409972,
+        "P_dc": -70000000.0,
+        "V_dc": 640000.0,
+        "L_reactor": 0.12324958793036374,
+        "R_reactor": 0.38720000000000004,
+        "t_delay": 0.0002,
+        "pade_order": 3.0
+      },
+      "controllers": {
+        "pll": {
+          "kp": 0.0006958777678361295,
+          "ki": 0.013917555356722603,
+          "ref": 0
+        },
+        "active_power": {
+          "kp": 1.4845392380504108e-07,
+          "ki": 0.0001484539238050411,
+          "ref": -70000000.0
+        },
+        "reactive_power": {
+          "kp": 1.4845392380504108e-07,
+          "ki": 0.0001484539238050411,
+          "ref": -20000000.0
+        },
+        "occ": {
+          "kp": 123.24958793036396,
+          "ki": 387.20000000000005,
+          "ref": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "c2lc",
+      "plot": true
+    }
+  ]
+}

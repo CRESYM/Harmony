@@ -10,6 +10,10 @@
 #include "Solver/OPF/Powerflow.h"
 #include "Solver/Stability_Estimate/Stability_estimate.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 
 void example_point2point_case() {
 
@@ -36,8 +40,8 @@ void example_point2point_case() {
     ///*  ---------- 1.3 Add AC Generators  ---------- */
 
     /// Generator 1
-    double Zsrc = 5; 
-    AC_source* src1 = new AC_source("SRC01", "AC1", 3, 345e3, Zsrc);
+    double Zsrc = 0.025; 
+    AC_source* src1 = new AC_source("SRC01", "AC1", 3, 345e3 * std::sqrt(2.0 / 3.0), Zsrc);   // peak phase voltage of a 345 kV (line-to-line RMS) grid
     net.connectElementToBus(src1, 1, bus1_ac);
     map<string, double> src_info1 = {
         {"Pmax", 250.0},   // Maximum active power output (MW)
@@ -57,25 +61,35 @@ void example_point2point_case() {
 
     ///*  ---------- 1.4 Add Branches  ---------- */
 
-    double ACR1 = 5 ; double ACX1 = 110 ;
+    double ACR1 = 1.25; double ACX1 = 35;
     std::complex<double> ACZ1(ACR1, ACX1);
     Impedance* br1_ac = new Impedance("br1_ac", "AC1", 3, ACZ1);
     net.connectElementToBus(br1_ac, /*terminal=*/1, bus1_ac);
     net.connectElementToBus(br1_ac, /*terminal=*/2, bus2_ac);
 
-    double ACR2 = 5 ; double ACX2 = 110 ;
+    double ACR2 = 1.25; double ACX2 = 35;
     std::complex<double> ACZ2(ACR2, ACX2);
     Impedance* br2_ac = new Impedance("br2_ac", "AC2", 3, ACZ2);
     net.connectElementToBus(br2_ac, /*terminal=*/1, bus5_ac);
     net.connectElementToBus(br2_ac, /*terminal=*/2, bus6_ac);
+    // Grid equivalent of the second AC area (voltage and frequency reference): 345 kV behind 0.025 H.
+    // In the OPF it is a generator that can also absorb power.
+    AC_source* grid2 = new AC_source("GRID2", "AC2", 3, 345e3 * std::sqrt(2.0 / 3.0), 0.025);
+    net.connectElementToBus(grid2, 1, bus6_ac);
+    std::map<std::string, double> grid2_info = {
+        {"Pmax", 250.0}, {"Pmin", -250.0}, {"Qmax", 100.0}, {"Qmin", -100.0},
+        {"c2", 0.11}, {"c1", 5.0}, {"c0", 150.0}, {"Vg", 345.0}, {"Ref", 1}
+    };
+    grid2->setOPFInfo(grid2_info);
+
 
     ///*  ---------- 1.5 Add Converter Transformers  ---------- */
     std::vector<double> tr_values = {
-        0.01,   // Primary winding resistance
-        0.01,   // Primary winding inductance
-        0.01,   // Secondary winding resistance
-        0.01,   // Secondary winding inductance
-        0.009   // Mutual inductance
+        0.125,   // Primary winding resistance
+        1000.0,   // Primary winding inductance
+        0.125,   // Secondary winding resistance
+        1000.0,   // Secondary winding inductance
+        999.9525  // Mutual inductance
     };
 
     Transformer_classic* tr1 = new Transformer_classic("TR1", "AC1", 3, tr_values);
@@ -91,7 +105,7 @@ void example_point2point_case() {
     Bus* bus2_dc = new Bus("DCBUS02", "DC1", 2);
 
     ///*  ---------- 2.2 Create DC Buses  ---------- */
-    double DCR1 = 20 ;
+    double DCR1 = 10;
     Impedance* br1_dc = new Impedance("br1_dc", "DC1", 2, DCR1);
     net.connectElementToBus(br1_dc, /*terminal=*/1, bus1_dc);
     net.connectElementToBus(br1_dc, /*terminal=*/2, bus2_dc);
@@ -102,9 +116,9 @@ void example_point2point_case() {
         50.0 * 1e6,     // Active Power (P) in W
         0 * 1e6,        // Reactive Power (Q) in VA
         0.0,            // Theta (Voltage Angle in rad)
-        345.0 * 1e3,    // AC Voltage (V_m) in V
+        345e3 * std::sqrt(2.0 / 3.0),    // AC Voltage (V_m) in V (peak phase)
         50 * 1e6,       // DC power (P_dc) in W
-        440.0 * 1e3,    // DC Voltage (V_dc) in kV
+        640.0 * 1e3,    // DC Voltage (V_dc) in V
         0.05,           // Arm Inductance (L_arm) in H
         1.07,           // Arm Resistance (R_arm) in Ω
         0.01,           // Capacitance per Submodule (C_arm) in F
@@ -134,9 +148,9 @@ void example_point2point_case() {
         -50.0 * 1e6,    // Active Power (P) in W
         -20e6,          // Reactive Power (Q) in VA
         0.0,            // Theta (Voltage Angle in rad)
-        345.0 * 1e3,    // AC Voltage (V_m) in V
+        345e3 * std::sqrt(2.0 / 3.0),    // AC Voltage (V_m) in V (peak phase)
         -50 * 1e6,       // DC power (P_dc) in W
-        440.0 * 1e3,    // DC Voltage (V_dc) in kV
+        640.0 * 1e3,    // DC Voltage (V_dc) in V
         0.05,           // Arm Inductance (L_arm) in H
         1.07,           // Arm Resistance (R_arm) in Ω
         0.01,           // Capacitance per Submodule (C_arm) in F
@@ -147,7 +161,7 @@ void example_point2point_case() {
     };
     std::vector<double> controller_params2 = { 
         1, 0, 0.001103374, 0.00073, 1, 0, // PLL controller parameters
-        1, 0, 2, 82, 1, 440e3, // DC voltage controller parameters
+        1, 0, 0.05, 2.0, 1, 640e3, // DC voltage controller parameters
         0, // active power
         0, // AC voltage
         1, 0, 6.6667e-07, 3.3333e-04, 1, -20e6, // reactive power
@@ -164,13 +178,12 @@ void example_point2point_case() {
     ///*----- 3 OPF Implementatiopn ----- */
     PowerFlow pf;
 
-    //const auto& data = net.getNetData();
     std::map<std::string, double> global_params;
     double omega = 2 * M_PI * 50;
     global_params["omega"] = omega;
     global_params["baseMVA"] = 100;
     global_params["ACbaseKV"] = 345.0; // Base voltage in kV, can be adjusted as needed
-    global_params["DCbaseKV"] = 440.0; // Base voltage for DC, can be adjusted as needed
+    global_params["DCbaseKV"] = 640.0; // Base voltage for DC, can be adjusted as needed
     global_params["ACZbase"] =
         global_params["ACbaseKV"] * global_params["ACbaseKV"] / global_params["baseMVA"];
     global_params["DCZbase"] =
@@ -178,4 +191,7 @@ void example_point2point_case() {
 
     pf.make_OPF(&net, global_params, false, false, false, true,
         true, /*MISOCP=*/true);
+
+    // Same stability cuts as point2point_case.json
+    runExampleStability(net, { {"MMC1", "AC"}, {"MMC2", "DC", "nyquist"}, {"", "system", "nyquist"} }, 1.0, 1000.0, 200, false);
 }

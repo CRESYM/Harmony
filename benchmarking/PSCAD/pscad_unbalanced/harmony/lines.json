@@ -1,0 +1,216 @@
+{
+  "simulation": {
+    "title": "pscad_unbalanced_lines",
+    "description": "Case B: the untransposed 400 kV twin-bundle line (concentric tower [4, 12, 9, 4] m, two Kron-reduced ground wires, earth 100 ohm m) at 50, 150 and 250 km; PSCAD's shunt conductance gc = 1e-38 S/m.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 2600,
+      "points": 300
+    }
+  },
+  "buses": [
+    {
+      "id": "ohl50_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ohl50_r",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ohl150_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ohl150_r",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ohl250_s",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "ohl250_r",
+      "location": "AC1",
+      "pins": 3
+    }
+  ],
+  "components": [
+    {
+      "id": "ohl50",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length_km": 50.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "concentric",
+        "number_bundles": [
+          3,
+          2
+        ],
+        "geometry": [
+          4.0,
+          12.0,
+          9.0,
+          4.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.4572,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 2,
+        "geometry": [
+          0.92,
+          0.0062,
+          10.0,
+          35.0,
+          8.0
+        ],
+        "mu_g": 1.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ohl50_s",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ohl50_r",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ohl150",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length_km": 150.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "concentric",
+        "number_bundles": [
+          3,
+          2
+        ],
+        "geometry": [
+          4.0,
+          12.0,
+          9.0,
+          4.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.4572,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 2,
+        "geometry": [
+          0.92,
+          0.0062,
+          10.0,
+          35.0,
+          8.0
+        ],
+        "mu_g": 1.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ohl150_s",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ohl150_r",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ohl250",
+      "location": "AC1",
+      "type": "overhead_line",
+      "length_km": 250.0,
+      "earth": [
+        1.0,
+        1.0,
+        100.0
+      ],
+      "conductor": {
+        "organization": "concentric",
+        "number_bundles": [
+          3,
+          2
+        ],
+        "geometry": [
+          4.0,
+          12.0,
+          9.0,
+          4.0
+        ],
+        "rc": 0.015,
+        "Rdc": 0.063,
+        "dsag": 10.0,
+        "dsb": 0.4572,
+        "gc": 1e-38
+      },
+      "groundwire": {
+        "count": 2,
+        "geometry": [
+          0.92,
+          0.0062,
+          10.0,
+          35.0,
+          8.0
+        ],
+        "mu_g": 1.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "ohl250_s",
+          "terminal": 1
+        },
+        {
+          "bus_id": "ohl250_r",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "ohl50",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "ohl150",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "ohl250",
+      "plot": false
+    }
+  ]
+}

@@ -50,6 +50,17 @@ public:
 	/** @brief Validate required top-level JSON sections and unique IDs. @param simJSON Root JSON object. */
 	void validateJSON(const JSON& simJSON) const;
 
+	/**
+	 * @brief Network frequency [Hz]: `simulation.omega` when given, otherwise the rated frequency of the plants,
+	 * machines and two-level converters when they all agree (a 60 Hz case), otherwise 50 Hz. buildFromJSON
+	 * also takes the MMC omega_0 into account (it sets `simulation.omega` of its configuration when the MMCs
+	 * decide it) and reports devices that disagree.
+	 *
+	 * Used for the dq transformation of every element, the numeric impedances (L = X/omega_0)
+	 * and the default frequency of a time-domain run.
+	 */
+	static double networkFrequencyHz(const Network& network, const JSON& simCfg);
+
 private:
 
 	/**
@@ -78,6 +89,8 @@ private:
 	static void connectComponent(const JSON& comp, Element* elem, Network& network);
 
 	JSON simulationConfig_;
+	/// Devices with different rated frequencies and no simulation.omega (empty: none); see buildFromJSON.
+	std::string ratedFrequencyConflict_;
 };
 
 #endif // HARMONY_JSON_SIMULATION_BUILDER_H

@@ -1,6 +1,10 @@
 #ifndef HARMONY_EXAMPLES_H
 #define HARMONY_EXAMPLES_H
 
+#include <string>
+#include <utility>
+#include <vector>
+
 /**
  * @file Examples.h
  * @brief Declarations for runnable demonstration programs.
@@ -22,9 +26,13 @@ extern void example_OPF_ac(bool plotting_enabled = true);
 
 /** @brief SLO9 AC OPF assembled from Harmony components. @param plotting_enabled Enable result plots. @ingroup examples */
 extern void example_OPF_SLO(bool plotting_enabled = true);
+extern void example_IEEE14_cgmes(bool plotting_enabled = true);
+extern void example_IEEE118(bool plotting_enabled = true);
+extern void example_IEEE14_hvdc_cgmes(bool plotting_enabled = true);
 
 /** @brief Double-area hybrid OPF demonstration. @param plotting_enabled Enable result plots. @ingroup examples */
 extern void example_OPF_double_area(bool plotting_enabled = true);
+extern void example_OPF_all_components(bool plotting_enabled = true);
 
 /** @brief Variant OPF case from CSV data. @param plotting_enabled Enable result plots. @ingroup examples */
 extern void example_OPF_csv_1(bool plotting_enabled = true);
@@ -80,16 +88,19 @@ extern void example_MMC_gfm(bool plotting_enabled = true);
 /** @brief Paper-style device certificate figures (passivity/phase/gate/(P,Q)/local-vs-H). @param plotting_enabled Enable result plots. @ingroup examples */
 extern void example_certificate_figures(bool plotting_enabled = true);
 
-/** @brief Type-3 wind-turbine model demonstration. @param plotting_enabled Enable result plots. @ingroup examples */
-extern void example_WT_type_3(bool plotting_enabled = true);
+/** @brief Averaged type-4 plant with PV / MMC loop selection. @param plotting_enabled Enable result plots. @ingroup examples */
+extern void example_WT4_plant(bool plotting_enabled = true);
+extern void example_WT4_plant_pscad(bool plotting_enabled = true);
+extern void example_2LC(bool plotting_enabled = true);
+extern void example_2LC_LCL(bool plotting_enabled = true);
 
-/** @brief Type-4 wind-turbine model demonstration. @param plotting_enabled Enable result plots. @ingroup examples */
-extern void example_WT_type_4(bool plotting_enabled = true);
+/** @brief Averaged PSCAD type-3 plant. @param plotting_enabled Enable result plots. @ingroup examples */
+extern void example_WT3_plant(bool plotting_enabled = true);
 
 /** @brief Photovoltaic plant model demonstration. @param plotting_enabled Enable result plots. @ingroup examples */
 extern void example_PV_plant(bool plotting_enabled = true);
 
-/** @brief Write Ydq(f) for PVplant and PVgeneric on the shared 1 MW example. */
+/** @brief Write MMC-frame Ydq(f) for Zhao, the ODE, and the PSCAD transfer-function model. */
 extern void example_PV_ydq_compare(bool plotting_enabled = true);
 
 /** @brief Overhead transmission line geometry and Y-parameter sweep. @param plotting_enabled Enable result plots. @ingroup examples */
@@ -119,4 +130,36 @@ extern void example_point2point_case();
 /** @brief PLL controller test using ProportionalIntegralController. @ingroup examples */
 extern void example_PLL_test();
 
-#endif // HARMONY_EXAMPLES_H
+/** @name C++ twins of JSON-first examples (example_json_counterparts.cpp) */
+///@{
+extern void example_passives_rlc(bool plotting_enabled = true);
+extern void example_mmc_named_params(bool plotting_enabled = true);
+extern void example_mmc_unbalanced_rlc(bool plotting_enabled = true);
+extern void example_dqsym_transformer_load(bool plotting_enabled = true);
+extern void example_dqsym_line_load(bool plotting_enabled = true);
+extern void example_dqsym_dc_line(bool plotting_enabled = true);
+extern void example_dqsym_cable_wideband(bool plotting_enabled = true);
+extern void example_dqsym_pv_plant(bool plotting_enabled = true);
+extern void example_dqsym_sg_smib(bool plotting_enabled = true);
+/** @brief GFL-GFM interaction: maximum share of grid-following generation (stability scan). */
+extern void example_gfl_gfm_share(bool plotting_enabled = true);
+/** @brief PSS tuning on a single machine infinite bus (stability scan of the PSS gain). */
+extern void example_sg_pss_tuning(bool plotting_enabled = true);
+extern void example_dqsym_p2p_hvdc(bool plotting_enabled = true);
+
+/** @brief One stability cut of an example: a device port (location AC / DC / device), the whole
+ *  system (location "system"), or several ports at once (@p ports, written to <name>.csv). */
+struct ExampleCut {
+	std::string device;
+	std::string location;
+	std::string plot = "bode";
+	std::vector<std::pair<std::string, std::string>> ports = {};
+	std::string name = "";
+};
+class Network;
+/** @brief Linearize every device and write H / Zin for each cut (mirrors the JSON stability_assessment). */
+void runExampleStability(Network& net, const std::vector<ExampleCut>& cuts,
+	double f_start = 1.0, double f_end = 1000.0, int points = 200, bool plotting_enabled = false);
+///@}
+
+#endif

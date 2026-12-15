@@ -37,7 +37,7 @@ extern DenseMatrix createZeroMatrix(int size1, int size2);
  * @param value Real substitution value.
  * @return Complex numeric result after substitution.
  */
-extern complex<double> substitute_symbol(const RCP<const Basic>& expr, const std::string& symbol_name, double value);
+extern std::complex<double> substitute_symbol(const RCP<const Basic>& expr, const std::string& symbol_name, double value);
 
 /**
  * @brief Substitutes a symbolic variable with a real value in an expression.
@@ -46,7 +46,7 @@ extern complex<double> substitute_symbol(const RCP<const Basic>& expr, const std
  * @param value Real substitution value.
  * @return Complex numeric result after substitution.
  */
-extern complex<double> substitute_symbol(const RCP<const Basic>& expr, RCP<const Basic> symbol_name, double value);
+extern std::complex<double> substitute_symbol(const RCP<const Basic>& expr, RCP<const Basic> symbol_name, double value);
 
 /**
  * @brief Substitutes a named symbol with a complex value in an expression.
@@ -55,7 +55,7 @@ extern complex<double> substitute_symbol(const RCP<const Basic>& expr, RCP<const
  * @param value Complex substitution value.
  * @return Complex numeric result after substitution.
  */
-extern complex<double> substitute_symbol(const RCP<const Basic>& expr, const std::string& symbol_name, complex<double> value);
+extern std::complex<double> substitute_symbol(const RCP<const Basic>& expr, const std::string& symbol_name, std::complex<double> value);
 
 /**
  * @brief Substitutes a symbolic variable with a complex value in an expression.
@@ -64,7 +64,7 @@ extern complex<double> substitute_symbol(const RCP<const Basic>& expr, const std
  * @param value Complex substitution value.
  * @return Complex numeric result after substitution.
  */
-extern complex<double> substitute_symbol(const RCP<const Basic>& expr, RCP<const Basic> symbol_name, complex<double> value);
+extern std::complex<double> substitute_symbol(const RCP<const Basic>& expr, RCP<const Basic> symbol_name, std::complex<double> value);
 
 /**
  * @brief Substitutes a named symbol with a real value in every matrix entry.
@@ -73,7 +73,7 @@ extern complex<double> substitute_symbol(const RCP<const Basic>& expr, RCP<const
  * @param value Real substitution value.
  * @return Numeric complex matrix after substitution.
  */
-extern MatrixXcd substitute_symbol(DenseMatrix, const string&, double);
+extern Eigen::MatrixXcd substitute_symbol(DenseMatrix, const std::string&, double);
 
 /**
  * @brief Substitutes a named symbol with a complex value in every matrix entry.
@@ -82,7 +82,7 @@ extern MatrixXcd substitute_symbol(DenseMatrix, const string&, double);
  * @param value Complex substitution value.
  * @return Numeric complex matrix after substitution.
  */
-extern MatrixXcd substitute_symbol(DenseMatrix, const string&, complex<double>);
+extern Eigen::MatrixXcd substitute_symbol(DenseMatrix, const std::string&, std::complex<double>);
 
 /**
  * @brief Substitutes a symbolic variable with a real value in every matrix entry.
@@ -91,7 +91,7 @@ extern MatrixXcd substitute_symbol(DenseMatrix, const string&, complex<double>);
  * @param value Real substitution value.
  * @return Numeric complex matrix after substitution.
  */
-extern MatrixXcd substitute_symbol(DenseMatrix, RCP<const Basic>, double);
+extern Eigen::MatrixXcd substitute_symbol(DenseMatrix, RCP<const Basic>, double);
 
 /**
  * @brief Substitutes a symbolic variable with a complex value in every matrix entry.
@@ -100,7 +100,7 @@ extern MatrixXcd substitute_symbol(DenseMatrix, RCP<const Basic>, double);
  * @param value Complex substitution value.
  * @return Numeric complex matrix after substitution.
  */
-extern MatrixXcd substitute_symbol(DenseMatrix, RCP<const Basic>, complex<double>);
+extern Eigen::MatrixXcd substitute_symbol(DenseMatrix, RCP<const Basic>, std::complex<double>);
 
 /**
  * @brief Evaluates a symbolic expression to a real scalar.
@@ -115,7 +115,7 @@ extern 	double eval_basic(const RCP<const Basic>& expr);
  * @param no_eliminate Indices of nodes to retain (empty keep-list yields a 0×0 result).
  * @return Reduced matrix. If every node is retained, the input is returned unchanged.
  */
-extern MatrixXd kron_reduction(MatrixXd, vector<int>);
+extern Eigen::MatrixXd kron_reduction(Eigen::MatrixXd, std::vector<int>);
 
 /**
  * @brief Kron-reduces a symbolic dense matrix, keeping the listed nodes.
@@ -123,7 +123,7 @@ extern MatrixXd kron_reduction(MatrixXd, vector<int>);
  * @param no_eliminate Indices of nodes to retain (empty keep-list yields a 0×0 result).
  * @return Symbolically reduced matrix. If every node is retained, the input is returned unchanged.
  */
-extern DenseMatrix kron_reduction(DenseMatrix, vector<int>);
+extern DenseMatrix kron_reduction(DenseMatrix, std::vector<int>);
 
 /**
  * @brief Takes the element-wise absolute value of a complex sparse matrix.

@@ -1,0 +1,120 @@
+{
+  "title": "Two-level GFL inverter (EPRI generic PV inverter, averaged): Harmony vs PSCAD (DLIA)",
+  "comparisons": {
+    "l1": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.012049890730322602,
+      "max_rel_error": 0.05745914018301417,
+      "max_error_frequency_Hz": 55.0,
+      "median_rel_error": 0.011481267004923596,
+      "band_mean_rel_error": {
+        "0.5-10 Hz": 0.0030662660475443385,
+        "10-45 Hz": 0.0113226036211202,
+        "45-75 Hz": 0.019786916707455932,
+        "75-300 Hz": 0.008549932343361665,
+        "300-2001 Hz": 0.015532569605253154
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s; 2.5 $\\mu$s from 100 Hz)",
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_l1.svg",
+        "results/overlay_l1.pdf"
+      ]
+    },
+    "l2": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.012059862174727242,
+      "max_rel_error": 0.13512781657134945,
+      "max_error_frequency_Hz": 55.0,
+      "median_rel_error": 0.005629628305608592,
+      "band_mean_rel_error": {
+        "0.5-10 Hz": 0.0024639121534912596,
+        "10-45 Hz": 0.008345235614962813,
+        "45-75 Hz": 0.036841580350346466,
+        "75-300 Hz": 0.005935958332512554,
+        "300-2001 Hz": 0.003405609139040325
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_l2.svg",
+        "results/overlay_l2.pdf"
+      ]
+    },
+    "l3": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.007508138660607097,
+      "max_rel_error": 0.017360376076842005,
+      "max_error_frequency_Hz": 58.0,
+      "median_rel_error": 0.0061511605109002155,
+      "band_mean_rel_error": {
+        "0.5-10 Hz": 0.003201651225695778,
+        "10-45 Hz": 0.010969155340344903,
+        "45-75 Hz": 0.013779527122177957,
+        "75-300 Hz": 0.006383065358917097,
+        "300-2001 Hz": 0.0034202189163103666
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_l3.svg",
+        "results/overlay_l3.pdf"
+      ]
+    },
+    "l5": {
+      "points": 31,
+      "f_min_Hz": 0.5,
+      "f_max_Hz": 2000.0,
+      "mean_rel_error": 0.005100656085835587,
+      "max_rel_error": 0.011540406649302126,
+      "max_error_frequency_Hz": 100.0,
+      "median_rel_error": 0.005200643557799211,
+      "band_mean_rel_error": {
+        "0.5-10 Hz": 0.0024871165180780624,
+        "10-45 Hz": 0.007261428470886168,
+        "45-75 Hz": 0.008126205959806574,
+        "75-300 Hz": 0.005105879631718729,
+        "300-2001 Hz": 0.0027673968127207983
+      },
+      "model": "Harmony",
+      "reference": "PSCAD (DLIA, 10 $\\mu$s)",
+      "acceptance": {
+        "mean": 0.03,
+        "max": 0.15
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_l5.svg",
+        "results/overlay_l5.pdf"
+      ]
+    }
+  },
+  "harmony_seconds": {
+    "l1": 0.202,
+    "l2": 0.188,
+    "l3": 0.228,
+    "l5": 0.226
+  },
+  "wall_seconds": 54.37
+}

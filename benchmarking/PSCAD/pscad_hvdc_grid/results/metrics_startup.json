@@ -1,0 +1,224 @@
+{
+ "steady_1.3_to_2.5_s": {
+  "B2_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at B2 (kV)",
+   "unit": "kV",
+   "pscad": 402.0552225206612,
+   "harmony": 402.0214876873967,
+   "largest_diff": 0.05760240000000749
+  },
+  "B3_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at B3 (kV)",
+   "unit": "kV",
+   "pscad": 397.85679256198347,
+   "harmony": 397.92393563347105,
+   "largest_diff": 0.14920960000000605
+  },
+  "F1_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at F1 (kV)",
+   "unit": "kV",
+   "pscad": 401.2575834710744,
+   "harmony": 401.4086024485537,
+   "largest_diff": 0.23900500000002012
+  },
+  "E1_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at E1 (kV)",
+   "unit": "kV",
+   "pscad": 400.14833471074377,
+   "harmony": 400.3315927716942,
+   "largest_diff": 0.32412129999994477
+  },
+  "B2_P_valve_pu": {
+   "label": "$P$ at B2 (pu)",
+   "unit": "pu",
+   "pscad": 0.47429525950413226,
+   "harmony": 0.4747130070243667,
+   "largest_diff": 0.0005719156893739807
+  },
+  "B3_P_valve_pu": {
+   "label": "$P$ at B3 (pu)",
+   "unit": "pu",
+   "pscad": -0.6398740512396693,
+   "harmony": -0.6407091562024736,
+   "largest_diff": 0.0009224029201384543
+  },
+  "F1_P_valve_pu": {
+   "label": "$P$ at F1 (pu)",
+   "unit": "pu",
+   "pscad": 0.6249996902892562,
+   "harmony": 0.6249848179710559,
+   "largest_diff": 2.570432702864167e-05
+  },
+  "E1_P_valve_pu": {
+   "label": "$P$ at E1 (pu)",
+   "unit": "pu",
+   "pscad": -0.4957333774793388,
+   "harmony": -0.49598095530539016,
+   "largest_diff": 0.0002736841241834931
+  }
+ },
+ "ramps_0.3_to_1.3_s": {
+  "B2_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at B2 (kV)",
+   "unit": "kV",
+   "largest_diff": 0.2033413999999425,
+   "swing": 17.812100000000044
+  },
+  "B3_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at B3 (kV)",
+   "unit": "kV",
+   "largest_diff": 0.2783993000000464,
+   "swing": 19.35650000000004
+  },
+  "F1_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at F1 (kV)",
+   "unit": "kV",
+   "largest_diff": 0.8475326000000223,
+   "swing": 21.28280000000001
+  },
+  "E1_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at E1 (kV)",
+   "unit": "kV",
+   "largest_diff": 2.5194148999999584,
+   "swing": 24.929899999999975
+  },
+  "B2_P_valve_pu": {
+   "label": "$P$ at B2 (pu)",
+   "unit": "pu",
+   "largest_diff": 0.0010641331876290183,
+   "swing": 0.337591
+  },
+  "B3_P_valve_pu": {
+   "label": "$P$ at B3 (pu)",
+   "unit": "pu",
+   "largest_diff": 0.0016812910116497104,
+   "swing": 0.41833669999999995
+  },
+  "F1_P_valve_pu": {
+   "label": "$P$ at F1 (pu)",
+   "unit": "pu",
+   "largest_diff": 0.00034993294435903266,
+   "swing": 0.35421189999999997
+  },
+  "E1_P_valve_pu": {
+   "label": "$P$ at E1 (pu)",
+   "unit": "pu",
+   "largest_diff": 0.006517020680278263,
+   "swing": 0.5096668212
+  }
+ },
+ "energisation_0_to_0.2_s": {
+  "B2_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at B2 (kV)",
+   "unit": "kV",
+   "peak_pscad": [
+    506.0972,
+    0.0502
+   ],
+   "peak_harmony": [
+    504.980419,
+    0.0502
+   ],
+   "rms_diff": 0.7081108773872712,
+   "largest_diff": 7.006073299999997
+  },
+  "B3_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at B3 (kV)",
+   "unit": "kV",
+   "peak_pscad": [
+    489.0365,
+    0.0502
+   ],
+   "peak_harmony": [
+    488.3347476,
+    0.0502
+   ],
+   "rms_diff": 0.6673954160779271,
+   "largest_diff": 4.5653443999999865
+  },
+  "F1_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at F1 (kV)",
+   "unit": "kV",
+   "peak_pscad": [
+    504.0267,
+    0.0602
+   ],
+   "peak_harmony": [
+    505.0251833,
+    0.0602
+   ],
+   "rms_diff": 0.8299632079290673,
+   "largest_diff": 4.451605200000017
+  },
+  "E1_Vdc_pp_kV": {
+   "label": "$V_{dc}$ at E1 (kV)",
+   "unit": "kV",
+   "peak_pscad": [
+    505.0511,
+    0.0652
+   ],
+   "peak_harmony": [
+    507.8871359,
+    0.0606
+   ],
+   "rms_diff": 1.4081180014366086,
+   "largest_diff": 5.43158249999999
+  },
+  "B2_P_valve_pu": {
+   "label": "$P$ at B2 (pu)",
+   "unit": "pu",
+   "peak_pscad": [
+    0.7161052,
+    0.0512
+   ],
+   "peak_harmony": [
+    0.7150046840303381,
+    0.0512
+   ],
+   "rms_diff": 0.003990218362851485,
+   "largest_diff": 0.007894020447208674
+  },
+  "B3_P_valve_pu": {
+   "label": "$P$ at B3 (pu)",
+   "unit": "pu",
+   "peak_pscad": [
+    0.7275555,
+    0.052
+   ],
+   "peak_harmony": [
+    0.7239103623460443,
+    0.0518
+   ],
+   "rms_diff": 0.003953685676377103,
+   "largest_diff": 0.008121481472241787
+  },
+  "F1_P_valve_pu": {
+   "label": "$P$ at F1 (pu)",
+   "unit": "pu",
+   "peak_pscad": [
+    -0.8921945,
+    0.0832
+   ],
+   "peak_harmony": [
+    -0.8920493031986483,
+    0.083
+   ],
+   "rms_diff": 0.010324784868331884,
+   "largest_diff": 0.027386871822388095
+  },
+  "E1_P_valve_pu": {
+   "label": "$P$ at E1 (pu)",
+   "unit": "pu",
+   "peak_pscad": [
+    -0.0009558473,
+    0.0914
+   ],
+   "peak_harmony": [
+    -0.0007518694648764907,
+    0.0912
+   ],
+   "rms_diff": 8.699643397206765e-05,
+   "largest_diff": 0.00024696485797144597
+  }
+ }
+}

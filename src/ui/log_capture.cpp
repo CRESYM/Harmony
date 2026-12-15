@@ -2,6 +2,10 @@
 
 #include <iostream>
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 StreamCapture::TeeBuf::TeeBuf(
 	std::streambuf* original,
 	std::function<void(const std::string& line)> onLine)

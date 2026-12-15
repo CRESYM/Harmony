@@ -1,0 +1,124 @@
+{
+  "simulation": {
+    "title": "pscad_2lc_m3",
+    "description": "M3: P-f droop x 2 (60 pu); EPRI PLL-based GFM (wtype 0, Qflag 1, Vflag 0) at rated P, Q = 0, Vref 1.0; unit 0.25 MVA, 650 V, 60 Hz, ideal 1.4 kV DC. Same plant and filters as the GFL cases; q axis: AC-voltage PI on |V| of the Butterworth-filtered C_f voltage with the Q-V droop inside the voltage error (1/22.22). Terminal values from data/m3/setup.json (mapping.converter); the outer-loop references follow from the equilibrium.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 0.5,
+      "end": 2000,
+      "points": 300
+    }
+  },
+  "buses": [
+    {
+      "id": "pcc",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "dc",
+      "location": "DC1",
+      "pins": 2,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "VSC",
+      "location": "AC1_DC1",
+      "type": "2lc",
+      "connected_buses": [
+        {
+          "bus_id": "pcc",
+          "terminal": 1
+        },
+        {
+          "bus_id": "dc",
+          "terminal": 2
+        }
+      ],
+      "enabled": true,
+      "converter": {
+        "omega_0": 376.99111843077515,
+        "P_nom": 249999.62483986537,
+        "Q_nom": 11385.347518689156,
+        "theta_nom": 0.0,
+        "V_ac": 522.429777979971,
+        "P_dc": 249999.62483986537,
+        "V_dc": 1400.0,
+        "L_reactor": 0.000448286,
+        "R_reactor": 0.0025,
+        "t_delay": 1e-05,
+        "pade_order": 2,
+        "C_f": 2.002e-05,
+        "L_f2": 0.000448286,
+        "R_f2": 0.0,
+        "R_damp": 14.964,
+        "L_damp": 0.0022414,
+        "C_damp": 1.001e-05
+      },
+      "controllers": {
+        "pll": {
+          "kp": 0.03768445758127967,
+          "ki": 0.3768445758127967,
+          "ref": 0
+        },
+        "active_power": {
+          "kp": 0.0006280742930213277,
+          "ki": 0.02512297172085311,
+          "ref": 249999.62483986537
+        },
+        "occ": {
+          "kp": 0.8449999999999999,
+          "ki": 33.8,
+          "ref": [
+            0.0,
+            0.0
+          ]
+        },
+        "frequency_droop": {
+          "type": "P",
+          "kp": 39788.735772973836,
+          "ref": 0.0
+        },
+        "cf_compensation": true,
+        "ac_voltage": {
+          "kp": 0.29585798816568054,
+          "ki": 59.1715976331361,
+          "ref": 530.7227776030219
+        },
+        "voltage_droop": {
+          "type": "P",
+          "kp": 9.553965393393734e-05,
+          "ref": 0.0
+        }
+      },
+      "filters": {
+        "pll_voltage": {
+          "shape": "butterworth3",
+          "f": 120.0
+        },
+        "ff_voltage": {
+          "shape": "butterworth3",
+          "f": 120.0
+        },
+        "power_meter": {
+          "shape": "butterworth3",
+          "f": 120.0
+        },
+        "voltage_meter": {
+          "shape": "butterworth3",
+          "f": 120.0
+        }
+      }
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "VSC",
+      "plot": false
+    }
+  ]
+}

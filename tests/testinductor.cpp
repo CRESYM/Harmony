@@ -1,7 +1,12 @@
 #include <gtest/gtest.h>
+#include <memory>
 #include "Elements/Impedance/Inductor.h"
 #include "network/Bus.h"
 #include <symengine/basic.h>
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 
 class TestInductor : public testing::Test {};
@@ -26,7 +31,10 @@ TEST_F(TestInductor, ConstructorSinglePhase)
 TEST_F(TestInductor, ConstructorThreePhase)
 {
     // three line‑to‑line pairs
-    Bus* a1 = new Bus("a1", "AC1", 3), * a2 = new Bus("a2", "AC1", 3);
+    const auto a1Owned = std::make_unique<Bus>("a1", "AC1", 3);
+    const auto a2Owned = std::make_unique<Bus>("a2", "AC1", 3);
+    Bus* a1 = a1Owned.get();
+    Bus* a2 = a2Owned.get();
 
     Inductor L3("L3", "AC1", 3, { 5e-3 });         // 5 mH / phase
 	L3.attachBus(a1, 1);               // attach to a1
@@ -35,8 +43,15 @@ TEST_F(TestInductor, ConstructorThreePhase)
     EXPECT_EQ(L3.getInputPins(), 3);
     EXPECT_EQ(L3.getOutputPins(), 3);
     EXPECT_EQ(L3.getElementSymbol(), "L3");
+}
 
-    delete a1; delete a2; 
+// Invalid data is an error (audit finding 10: no validation, out-of-range read with too few values)
+TEST_F(TestInductor, InvalidValuesThrow)
+{
+    EXPECT_THROW(Inductor("L", "AC1", 1, { 0.0 }), std::invalid_argument);
+    EXPECT_THROW(Inductor("L", "AC1", 3, { 1e-3, -1e-3, 1e-3 }), std::invalid_argument);
+    EXPECT_THROW(Inductor("L", "AC1", 3, { 1e-3, 1e-3 }), std::invalid_argument);
+    EXPECT_THROW(Inductor("L", "AC1", 1, std::vector<double>{}), std::invalid_argument);
 }
 
 

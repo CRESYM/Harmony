@@ -1,0 +1,314 @@
+{
+  "simulation": {
+    "title": "pscad_unbalanced_passive",
+    "description": "Cases A, C, C': the per-phase elements (values per phase a, b, c) whose admittances compare_passive.py combines as the PSCAD circuits; C' uses the reactor of phases a and b only (phase c out of service).",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 1,
+      "end": 10000,
+      "points": 300
+    }
+  },
+  "buses": [
+    {
+      "id": "A_R_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "A_R_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "A_L_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "A_L_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "A_C_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "A_C_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "C_R_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "C_R_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "C_L_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "C_L_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "C_Csh_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "C_Csh_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "CR_Csh_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "CR_Csh_2",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "CR_Lsr_1",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "CR_Lsr_2",
+      "location": "AC1",
+      "pins": 3
+    }
+  ],
+  "components": [
+    {
+      "id": "A_R",
+      "location": "AC1",
+      "type": "resistor",
+      "pins": 3,
+      "values": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "A_R_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "A_R_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "A_L",
+      "location": "AC1",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        0.0004,
+        0.0006,
+        0.001
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "A_L_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "A_L_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "A_C",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        3.5e-07,
+        5.25e-07,
+        2.1e-07
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "A_C_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "A_C_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "C_R",
+      "location": "AC1",
+      "type": "resistor",
+      "pins": 3,
+      "values": [
+        5.0,
+        5.0,
+        5.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "C_R_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "C_R_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "C_L",
+      "location": "AC1",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "C_L_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "C_L_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "C_Csh",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        3.125e-05,
+        3.125e-05,
+        4.46875e-05
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "C_Csh_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "C_Csh_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "CR_Csh",
+      "location": "AC1",
+      "type": "capacitor",
+      "pins": 3,
+      "values": [
+        3.125e-05,
+        3.125e-05,
+        3.125e-05
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "CR_Csh_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "CR_Csh_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "CR_Lsr",
+      "location": "AC1",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        1.081,
+        1.081,
+        1.081
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "CR_Lsr_1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "CR_Lsr_2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "y_matrix",
+      "component_id": "A_R",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "A_L",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "A_C",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "C_R",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "C_L",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "C_Csh",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "CR_Csh",
+      "plot": false
+    },
+    {
+      "type": "y_matrix",
+      "component_id": "CR_Lsr",
+      "plot": false
+    }
+  ]
+}

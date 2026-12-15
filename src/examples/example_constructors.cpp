@@ -9,6 +9,10 @@
 #include "network/Bus.h"
 #include "core/Include_components.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_constructors() {
 
 
@@ -22,15 +26,5 @@ void example_constructors() {
 	//std::vector<double> generator_values = { 1.0, 0.01, 1.0, 0.1 };
 	//Generator* g = new Generator("gen", "AC1", 1, generator_values);
 
-	//vector<Bus*> start_buses;
-	//vector<Bus*> end_buses;
-	//vector<Element*> skip_elements;
 
-	//start_buses.push_back(bus1);
-	//end_buses.push_back(gnd);
-	//skip_elements.push_back(ac);
-
-
-	//Eigen::MatrixXcd equivalent_impedance;
-	//myNetwork->compute_equivalent_impedance(start_buses, end_buses, skip_elements);
 }

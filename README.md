@@ -1,9 +1,9 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21534064.svg)](https://doi.org/10.5281/zenodo.21534064)
 
-[![Windows build & test](https://github.com/CRESYM/Harmony/actions/workflows/windows_build_and_test.yml/badge.svg?branch=main)](https://github.com/CRESYM/Harmony/actions/workflows/windows_build_and_test.yml?query=branch%3Amain) [![Linux build & test](https://github.com/CRESYM/Harmony/actions/workflows/linux_build_and_test.yml/badge.svg?branch=main)](https://github.com/CRESYM/Harmony/actions/workflows/linux_build_and_test.yml?query=branch%3Amain) [![macOS build & test](https://github.com/CRESYM/Harmony/actions/workflows/macos_build_and_test.yml/badge.svg?branch=main)](https://github.com/CRESYM/Harmony/actions/workflows/macos_build_and_test.yml?query=branch%3Amain)   
-[![Build API docs](https://github.com/CRESYM/Harmony/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/CRESYM/Harmony/actions/workflows/docs.yml?query=branch%3Amain) [![test coverage](https://github.com/CRESYM/Harmony/actions/workflows/test_coverage.yml/badge.svg?)](https://cresym.github.io/Harmony-Doc/test_coverage/index.html)
+[![Windows build & test](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/windows_build_and_test.yml/badge.svg?branch=main)](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/windows_build_and_test.yml?query=branch%3Amain) [![Linux build & test](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/linux_build_and_test.yml/badge.svg?branch=main)](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/linux_build_and_test.yml?query=branch%3Amain) [![macOS build & test](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/macos_build_and_test.yml/badge.svg?branch=main)](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/macos_build_and_test.yml?query=branch%3Amain)   
+[![Build API docs](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/docs.yml?query=branch%3Amain) [![Web GUI build](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/gui_build.yml/badge.svg?branch=main)](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/gui_build.yml?query=branch%3Amain) [![Windows release](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/windows_release.yml/badge.svg)](https://github.com/control-protection-grids-tudelft/Harmony_new_developments/actions/workflows/windows_release.yml) [![test coverage](https://github.com/CRESYM/Harmony/actions/workflows/test_coverage.yml/badge.svg?)](https://cresym.github.io/Harmony-Doc/test_coverage/index.html)
 
-# Harmony $~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~$    ![alt text](cresym.png?raw=true)  
+# Harmony $`~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~`$    ![alt text](docs/assets/cresym.png?raw=true)  
 
 HARMONic stabilitY assessment of PE-penetrated power systems
 
@@ -45,8 +45,8 @@ Harmony can be compiled on Windows, Linux and macOS. The requirements for each o
     - Linux: GNU C and C++ compilers (tested version with 11.4.0) and GNU make
     - MacOS: Apple Clang C and C++ compilers (tested with version 21.0.0) and GNU make
     - Windows: [Visual Studio](https://visualstudio.microsoft.com) - version 2022 or newer, with a "Desktop Development for C++" workload installed (See [installation docs.](https://learn.microsoft.com/en-us/visualstudio/install/install-visual-studio?view=vs-2022))
-- [miniconda](https://www.anaconda.com/docs/getting-started/miniconda/main) - a miniature version of Anaconda that includes only conda, Python, and a few other packages. **Select 'Add to path'** during installation to allow miniconda to be used from Visual Studio.
-- [Gurobi](https://www.gurobi.com/product/download-center/optimizer-software) - optimization software (license required, free for academics).
+- [miniconda](https://www.anaconda.com/docs/getting-started/miniconda/main) - a miniature version of Anaconda that includes only conda, Python, and a few other packages. Select **Add to path** during installation to allow miniconda to be used from Visual Studio.
+- An OPF solver (only the optimal power flow needs one). The conda environment installs the open solvers Ipopt (the default) and SCIP, and Rust to build Clarabel. [Gurobi](https://www.gurobi.com/product/download-center/optimizer-software) (license required, free for academics) is optional: Harmony loads it at run time when it is installed (no rebuild; `Harmony --list-solvers` shows whether it was found).
 - Additional system packages (Linux only):
     - ```bash
       # Install the OpenGL, X11, and GLFW development libraries
@@ -80,6 +80,8 @@ cd build
 #   Linux:    cmake .. -DGUROBI_PATH="/opt/gurobi1301/linux64"
 #   MacOS:    cmake .. -DGUROBI_PATH="/Library/gurobi1200/macos_universal2"
 cmake .. -DGUROBI_PATH="gurobi_installation_dir_config"
+# GUROBI_PATH is optional: Gurobi is loaded at run time when installed. Without it: cmake ..
+# (the OPF uses Ipopt by default, or Clarabel, SCIP, Gurobi; "Harmony --list-solvers" lists them)
 
 # Compile Harmony
 # Replace 4 with the number of CPU cores you wish to use for parallel compilation
@@ -131,7 +133,23 @@ Replace `<option>` with one or more of the options listed below.
 | `--list-json` | List all JSON input files in the current search path. |
 | `--no-plot` | Disable plotting (applies to examples only). |
 | `--search-path <directory>` | Add a directory to the search path for JSON input files. |
-| `--verbose`, `-v` | Enable verbose output. |
+| `--set <NAME=VALUE>` | Override a named parameter, or any field with `/json/pointer=VALUE`, before the run. |
+| `--validate <path-to-file>` | Check a JSON input file without running it. |
+| `--verbose` `-v` | Enable verbose output. |
+
+### Scripting and web GUI
+
+Harmony can be driven from **Python**, **MATLAB/Octave** and **Julia** (`bindings/`), and networks can be drawn, run and plotted in a browser-based editor:
+
+```bash
+conda env update -f environment.yml   # once: also installs the Python package (bindings/python)
+```
+
+Then build Harmony as usual and start the web GUI (examples, components and run tabs; the diagram in the middle; live plots on the right) by double-clicking **`HarmonyGUI.bat`** (Windows) or running `./harmony-gui.sh` (Linux/macOS).
+
+![Harmony web GUI](docs/assets/web-gui/web-gui-run-results.png)
+
+See [Scripting (Manual Ch. 13)](docs/manual/13-scripting.md) and [Web GUI (Manual Ch. 14)](docs/manual/14-web-gui.md). The JSON input format is also available as a [JSON Schema](schema/harmony-input.schema.json).
 
 
 ### Building and running the tests
@@ -148,18 +166,18 @@ ctest --test-dir build -C Release
 
 Browse the **[docs directory](docs/README.md)** for the full project documentation or jump directly to a topic.
 
-| Document | Covers |
-|----------|--------|
-| [User Manual](docs/manual/README.md) | Core concepts, component reference, solvers and workflows |
-| [API Reference](docs/doxygen/README.md) | Doxygen generated API documentation |
-| [Architecture](docs/architecture.md) | System architecture and class diagrams for elements and solvers |
-| [Installation Guide](docs/installation.md) | Installing, building, and running tests |
-| [Running Harmony](docs/running-harmony.md) | GUI and CLI usage |
-| [Input File Format](docs/input-file-format.md) | JSON configuration schema and supported options |
-| [Manual Ch. 8](docs/manual/08-certificates.md) | Certificates |
-| [Contributing Guidelines](CONTRIBUTING.md) | Make contributions to the project |
-| [Developer Guide](docs/developer-guide.md) | Repository structure, adding new files, static analysis |
-| [Maintainer Guide](docs/maintainer-guide.md) | Adding dependencies, GitHub Actions workflows and release packaging |
+| Audience | Document |
+|----------|----------|
+| Tutorials & workflows | [User Manual](docs/manual/README.md) |
+| Install / build / test | [installation.md](docs/installation.md) |
+| Run GUI / CLI | [running-harmony.md](docs/running-harmony.md) |
+| JSON schema | [input-file-format.md](docs/input-file-format.md) · [harmony-input.schema.json](schema/harmony-input.schema.json) |
+| Scripting (Python, MATLAB, Julia) | [Manual Ch. 13](docs/manual/13-scripting.md) |
+| Web GUI (network editor) | [Manual Ch. 14](docs/manual/14-web-gui.md) |
+| Certificates | [Manual Ch. 8](docs/manual/08-certificates.md) |
+| Extend / contribute | [developer-guide.md](docs/developer-guide.md) |
+| CI / packaging | [maintainer-guide.md](docs/maintainer-guide.md) |
+| C++ API (Doxygen) | [doxygen/README.md](docs/doxygen/README.md) |
 
 
 ## Contributors
@@ -184,6 +202,12 @@ Built on component models and state-space methods from prior work:
 - AC-DC OPF solver: ACDC-OpFlow (H. Li, GitHub)
 - Dynamic phasor solver: DQsym (S. Alsarayreh, R. Dimitrovski, A. Lekić, GitHub)
 
+Component models whose design follows PSCAD reference models (structure, controls and parameter sets; Harmony's equations are its own averaged dq implementations):
+- PV plant (`pv_plant`): PSCAD grid-connected photovoltaic system example [5] with the Master Library *Photovoltaic Source 2* array model [6]
+- Type-3 wind turbine (`wt3_plant`): PSCAD Type 3 WTG average model [7]
+- Type-4 wind turbine (`wt4_plant`): PSCAD Type 4 WTG average model [8]
+- Synchronous generator (`generator`): PSCAD Master Library *Synchronous Machine* (field + d-axis damper, one or two q-axis dampers, "generator" standard data) [9], [10]; exciter IEEE ST1A [11]; governor TGOV1 [13]; standard-data to equivalent-circuit conversion after [12]
+
 
 This repository utilizes AI-assisted for **documentation generation**, **automated test creation** (and conversion from other tools), and **UI scaffolding**. 
 All generated assets are manually reviewed, tested, and maintained to guarantee project reliability.
@@ -202,3 +226,21 @@ All analysis solvers, optimization routines, and stability assessment methods ar
 [3] Li, H., Kermansaravi, A., Dimitrovski, R., & Lekić, A. (2025). ACDC-OpFlow, Unified, Cross-Language Framework for AC/DC Optimal Power Flow Solutions (Version v0.1) [Computer software]. https://doi.org/10.4121/66318317-4d5d-4dc4-ba5a-5fa65c585520
 
 [4] Alsarayreh, S., Dimitrovski, R., & Lekić, A. (2025). DQsym: A Dynamic Phasor-Based library for Analysis of Modern Power Systems This repository presents the Dynamic Phasor library for Analysis of Modern Power Systems (Version 1.0.0) [Computer software]. https://doi.org/https://doi.org/10.5281/zenodo.18544532
+
+[5] Manitoba Hydro International, "Grid-connected Photovoltaic System," PSCAD Knowledge Base (example `photovoltaic_systems_models.zip`; technical specification "Photovoltaic Generic Example," Rev. 1, Sep. 2018), PSCAD v4.6–v5.1. https://www.pscad.com/knowledge-base/article/176
+
+[6] Manitoba Hydro International, "Photovoltaic Source 2," PSCAD v5.1 Master Library documentation. https://www.pscad.com/webhelp-pscad-v5.1.0-ol/Master_Library_Models/Sources/Photovoltaic_Source_2.htm
+
+[7] Manitoba Hydro International, "Type 3 Wind Turbine Generators (WTG) (for PSCAD v4.6)," PSCAD Knowledge Base, verified Nov. 21, 2018 (example `type_3_wind_turbine_model.zip`, average model). https://www.pscad.com/knowledge-base/article/496
+
+[8] Manitoba Hydro International, "Type 4 Wind Turbine Generators," PSCAD Knowledge Base, verified Dec. 5, 2018 (example `type4windturbinemodel_1.zip`, average model). https://www.pscad.com/knowledge-base/article/227
+
+[9] Manitoba Hydro International, "Synchronous Machine," PSCAD Master Library documentation. https://www.pscad.com/webhelp/Master_Library_Models/Machines/Synchronous_Machine/Synchronous_Machine.htm
+
+[10] Manitoba Hydro International, "Salient and Non-salient Models for Synchronous Generator," PSCAD Knowledge Base, updated Feb. 20, 2022. https://www.pscad.com/knowledge-base/article/292
+
+[11] IEEE Std 421.5-2016, *IEEE Recommended Practice for Excitation System Models for Power System Stability Studies*, IEEE, 2016.
+
+[12] P. Kundur, *Power System Stability and Control*, McGraw-Hill, 1994, Sec. 4.2.
+
+[13] Siemens PTI, *PSS®E Model Library*, TGOV1 steam turbine-governor model.

@@ -21,7 +21,7 @@ public:
 	 * @param number_signals Number of control channels.
 	 * @param refs Reference values per channel (default zero).
 	 */
-	ProportionalController(const std::string& symbol, const vector<double>& value, int number_signals, std::vector<double> refs = { 0 })
+	ProportionalController(const std::string& symbol, const std::vector<double>& value, int number_signals, std::vector<double> refs = { 0 })
 		: Controller(symbol, value, number_signals, refs) {
 		if (value.size() != 1) {
 			throw std::invalid_argument("Proportional controller values must contain Kp.");
@@ -69,12 +69,12 @@ public:
 	}
 
 	/** @brief Return `{ K }`. */
-	virtual vector<double> getParameters() const override {
+	virtual std::vector<double> getParameters() const override {
 		return { K }; // Return controller parameters
 	}
 
 	/** @brief Set K from a single-element parameter vector. @param params Vector `{ K }`. */
-	virtual void setParameters(const vector<double>& params) override {
+	virtual void setParameters(const std::vector<double>& params) override {
 		if (params.size() != 1) {
 			throw std::invalid_argument("Parameter vector must contain only K.");
 		}

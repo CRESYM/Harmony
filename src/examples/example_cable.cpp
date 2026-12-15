@@ -8,6 +8,10 @@
 #include "network/Bus.h"
 #include "core/Include_components.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_cable(bool plotting_enabled /*=true*/) {
 	// Cable constructor check
 
@@ -30,12 +34,12 @@ void example_cable(bool plotting_enabled /*=true*/) {
 
 	cable->printElementValues();
 
-	cable->writeFile(1, 1e5, 10000);
+	// Same sweep as src/examples/json/cable.json.
+	cable->writeFile(0.1, 1e6, 2000);
 	cout << "Y-parameters printed in file." << endl;
 	
 	if (plotting_enabled) {
-		// Interactive Bode is downsampled for drawing; keep this moderate so Y(f) stays fast.
-		cable->plotYParameters(0.1, 1e6, 500);
+		cable->plotYParameters(0.1, 1e6, 2000);
 	}
 	delete cable;
 }

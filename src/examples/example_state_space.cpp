@@ -9,6 +9,10 @@
 #include "network/Bus.h"
 #include "core/Include_components.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 void example_state_space() {
 	Network myNetwork;
 
@@ -43,4 +47,6 @@ void example_state_space() {
 	cout << "B matrix:" << endl << model.getB() << endl;
 	cout << "C matrix:" << endl << model.getC() << endl;
 	cout << "D matrix:" << endl << model.getD() << endl;
+	// Same files as src/examples/json/state_space.json ("state_space" computation).
+	model.writeCSV("state_space");
 }

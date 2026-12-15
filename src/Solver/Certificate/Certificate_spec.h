@@ -13,7 +13,7 @@ struct CertificateSpec {
 	double f_min_Hz = 1.0;
 	double f_max_Hz = 1000.0;
 	int n_points = 80;
-	bool ac_dq_block = true;          ///< Use 2×2 AC dq block of MMC Y when available.
+	bool ac_dq_block = true;          ///< Use the 2×2 AC dq block of a converter's [dc, d, q] Y (other elements: whole Y).
 
 	// Classical / eigenphase (legacy)
 	double phase_limit_deg = 90.0;    ///< Max |arg| allowed (deg) for eigen / NR phase.
@@ -27,7 +27,7 @@ struct CertificateSpec {
 	bool require_nr_phase = false;    ///< Numerical-range small-phase (proper phase cert).
 	bool require_nr_zero_outside = false; ///< Require 0 ∉ W(Y).
 	bool require_small_gain = false;  ///< Require σ_max(Y) ≤ gain_limit.
-	bool require_dw = false;          ///< Require NR phase + 0∉W + (optional) small-gain.
+	bool require_dw = false;          ///< Require NR phase + 0∉W (small-gain is require_small_gain).
 	bool require_sector = false;      ///< Loop-shifted sector [sector_alpha, sector_beta].
 	double gain_limit = 1.0;          ///< Small-gain threshold on σ_max(Y).
 	double sector_alpha = -1.0;       ///< Sector lower bound (loop shift).

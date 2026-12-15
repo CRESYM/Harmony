@@ -1,0 +1,176 @@
+{
+  "simulation": {
+    "title": "dqsym_sg_smib",
+    "description": "Synchronous generator on an infinite bus through a 0.2 pu line (single machine infinite bus) in DQsym. The machine starts from its own set-point (80 MW, 10 MVAr at 1 pu, 0 deg) instead of the network power flow; the mismatch excites the 1.35 Hz electromechanical mode, which the ST1A exciter and TGOV1 governor damp out.",
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "gnd",
+      "location": "GND",
+      "pins": 1,
+      "enabled": true
+    },
+    {
+      "id": "bus0",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "bus1",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    },
+    {
+      "id": "bus2",
+      "location": "AC1",
+      "pins": 3,
+      "enabled": true
+    }
+  ],
+  "components": [
+    {
+      "id": "Vs",
+      "location": "AC1",
+      "type": "ac_source",
+      "pins": 3,
+      "voltage": 11267.65281680262,
+      "values": [
+        0.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus0",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Rline",
+      "location": "AC1",
+      "type": "resistor",
+      "pins": 3,
+      "values": [
+        0.019044,
+        0.019044,
+        0.019044
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus0",
+          "terminal": 1
+        },
+        {
+          "bus_id": "bus2",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "Lline",
+      "location": "AC1",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        0.001212379,
+        0.001212379,
+        0.001212379
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "bus2",
+          "terminal": 1
+        },
+        {
+          "bus_id": "bus1",
+          "terminal": 2
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "G1",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 13800.0,
+      "machine": {
+        "S_MVA": 100,
+        "V_kV": 13.8,
+        "f_Hz": 50,
+        "Ra": 0.002,
+        "Xl": 0.163,
+        "Xd": 1.014,
+        "Xd_p": 0.314,
+        "Xd_pp": 0.28,
+        "Xq": 0.77,
+        "Xq_pp": 0.375,
+        "Td0_p": 6.55,
+        "Td0_pp": 0.039,
+        "Tq0_pp": 0.071,
+        "H": 3.117,
+        "D": 0
+      },
+      "exciter": {
+        "type": "st1a",
+        "TR": 0.02,
+        "KA": 200,
+        "TA": 0.02,
+        "TC": 1,
+        "TB": 10,
+        "Efd_max": 6,
+        "Efd_min": -5
+      },
+      "governor": {
+        "type": "tgov1",
+        "R": 0.05,
+        "T1": 0.5,
+        "T2": 3,
+        "T3": 10,
+        "Vmax": 1.1,
+        "Vmin": 0,
+        "Dt": 0
+      },
+      "operating_point": {
+        "P_MW": 80,
+        "Q_MVAr": 10,
+        "V_pu": 1.0,
+        "angle_deg": 0
+      },
+      "connected_bus": {
+        "bus_id": "bus1",
+        "terminal": 1
+      },
+      "enabled": true
+    }
+  ],
+  "computations": [
+    {
+      "type": "dqsym",
+      "dt": 0.0001,
+      "t_start": 0.0,
+      "t_end": 5.0,
+      "frequency": 50.0,
+      "n_keep": 2,
+      "switch_count": 0,
+      "switch_on_resistance": [],
+      "switch_off_resistance": [],
+      "switch_types": [],
+      "output_bus_ids": [
+        "bus1"
+      ],
+      "initial_state": "steady_state",
+      "res_operating_point": "parameters",
+      "csv_file": "dqsym_sg_smib.csv",
+      "plot": true
+    }
+  ]
+}

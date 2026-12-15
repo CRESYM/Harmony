@@ -4,14 +4,95 @@
  */
 #include "State_Space_Model.h"
 #include "network/network.h"      
-#include "core/Include_components.h"
+#include "Elements/Element.h"
+#include "Elements/Impedance/Capacitor.h"
+#include "Elements/Impedance/Inductor.h"
+#include "Elements/Load/Load_PQ.h"
+#include "Elements/Source/Source_base.h"
+#include "Elements/Switch/Switch.h"
+#include "Elements/Converter/Converter.h"
+#include "Elements/RES/RES_base.h"
+#include "Elements/Transmission_Line/Pi_line.h"
+#include <functional>
+#include <set>
+#include <sstream>
+#include <fstream>
+#include "core/Output_paths.h"
+
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
 
 static int getStateCount(Element* e) {
     int n = e->getNumberOfPlantStates();
     return (n > 0) ? n : e->getInputPins();
 }
 
+// One capacitor state per node. Plant terminal capacitors (PV, WT), the end capacitors of pi lines and a
+// capacitor element to ground at one bus are stamped as one capacitor carrying the sum: the capacitor element
+// if there is one, else the first pi line end (by name), else the first plant; each alone at its bus keeps its
+// own. Two capacitor states for one node voltage would make the state-space model singular (NaN in the run).
+static void mergeBusCapacitors(Network* net) {
+    std::map<Bus*, std::vector<RES_base*>> plants;
+    std::map<Bus*, std::vector<std::pair<PiLine*, int>>> piEnds;
+    std::map<Bus*, Capacitor*> caps;
+    std::map<std::string, Element*> ordered(net->getElements().begin(), net->getElements().end());
+    for (const auto& [name, e] : ordered) {
+        if (!e) continue;
+        if (auto* r = dynamic_cast<RES_base*>(e)) {
+            r->setStampCapacitance(-1.0);
+            if (r->ownBusCapacitance() <= 0.0) continue;
+            for (const auto& [b, t] : static_cast<const Element*>(e)->getConnections()) if (t == 1 && b && !b->isGround()) plants[b].push_back(r);
+        }
+        else if (auto* pl = dynamic_cast<PiLine*>(e)) {
+            pl->setEndStampCapacitance(1, -1.0);
+            pl->setEndStampCapacitance(2, -1.0);
+            if (!(pl->endCapacitance() > 0.0)) continue;
+            for (const auto& [b, t] : static_cast<const Element*>(e)->getConnections())
+                if ((t == 1 || t == 2) && b && !b->isGround()) piEnds[b].push_back({ pl, t });
+        }
+        else if (auto* c = dynamic_cast<Capacitor*>(e)) {
+            c->setParallelCapacitance(0.0);
+            c->setLineEndCapacitance(0.0);
+            if (e->getInputPins() != 3) continue;
+            Bus* a = nullptr; Bus* g = nullptr;
+            for (const auto& [b, t] : static_cast<const Element*>(e)->getConnections()) { if (t == 1) a = b; else if (t == 2) g = b; }
+            if (a && g && a->isGround()) std::swap(a, g);
+            if (a && !a->isGround() && (!g || g->isGround()) && !caps.count(a)) caps[a] = c;
+        }
+    }
+    std::set<Bus*> buses;
+    for (const auto& [b, l] : plants) buses.insert(b);
+    for (const auto& [b, l] : piEnds) buses.insert(b);
+    for (Bus* bus : buses) {
+        const auto& list = plants[bus];
+        const auto& ends = piEnds[bus];
+        double resTotal = 0.0, lineTotal = 0.0;
+        for (RES_base* r : list) resTotal += r->ownBusCapacitance();
+        for (const auto& [pl, t] : ends) lineTotal += pl->endCapacitance();
+        const auto it = caps.find(bus);
+        const bool capOwns = it != caps.end() && (ends.empty() || ends.front().first->getInputPins() == 3);
+        if (capOwns) {
+            it->second->setParallelCapacitance(resTotal);
+            it->second->setLineEndCapacitance(lineTotal);
+            for (RES_base* r : list) r->setStampCapacitance(0.0);
+            for (const auto& [pl, t] : ends) pl->setEndStampCapacitance(t, 0.0);
+        }
+        else if (!ends.empty()) {
+            if (ends.size() == 1 && list.empty()) continue;   // alone at its bus: its own end capacitance
+            for (const auto& [pl, t] : ends) pl->setEndStampCapacitance(t, 0.0);
+            ends.front().first->setEndStampCapacitance(ends.front().second, resTotal + lineTotal);
+            for (RES_base* r : list) r->setStampCapacitance(0.0);
+        }
+        else if (list.size() > 1) {
+            list.front()->setStampCapacitance(resTotal);
+            for (size_t i = 1; i < list.size(); ++i) list[i]->setStampCapacitance(0.0);
+        }
+    }
+}
+
 void StateSpaceModel::finalizeCounts(Network* net) {
+    mergeBusCapacitors(net);
     std::unordered_map<std::string, Element*> elements = net->getElements();
     std::unordered_map<std::string, Bus*> buses = net->getBuses();
 
@@ -27,7 +108,7 @@ void StateSpaceModel::finalizeCounts(Network* net) {
             number_state_variables += element->getInputPins();
             list_state_variables.push_back(element);
         }
-        else if (dynamic_cast<Converter*>(element)) {
+        else if (dynamic_cast<Converter*>(element) && !element->hasDqInjection()) {   // MMC (a 2LC injects like a RES plant)
             number_state_variables += element->getNumberOfPlantStates();
             list_state_variables.push_back(element);
             auto vi = element->getVirtualInputSymbols();
@@ -35,6 +116,37 @@ void StateSpaceModel::finalizeCounts(Network* net) {
                 number_virtual_inputs += static_cast<int>(vi.size());
                 list_virtual_input_providers.push_back(element);
                 virtual_input_bank[element] = vi;
+            }
+        }
+        else if (element->hasDqInjection()) {
+            // Nonlinear dq plants (RES): current injection through virtual inputs, plus
+            // optional network-side states (terminal capacitor).
+            const int n = element->getNumberOfPlantStates();
+            if (n > 0) {
+                number_state_variables += n;
+                list_state_variables.push_back(element);
+            }
+            auto vi = element->getVirtualInputSymbols();
+            if (!vi.empty()) {
+                number_virtual_inputs += static_cast<int>(vi.size());
+                list_virtual_input_providers.push_back(element);
+                virtual_input_bank[element] = vi;
+            }
+        }
+        else if (auto* cpl = dynamic_cast<LoadPQ*>(element); cpl && cpl->dcNortonCurrent() != 0.0) {
+            // DC constant-power load: conductance stamp and its Norton current as a constant virtual input.
+            auto vi = element->getVirtualInputSymbols();
+            number_virtual_inputs += static_cast<int>(vi.size());
+            list_virtual_input_providers.push_back(element);
+            virtual_input_bank[element] = vi;
+        }
+        else if (element->usesPortStateSpace()) {
+            // Linear port models (loads, transformers, ...): states only when the model has any;
+            // a purely algebraic model (e.g. resistive load) is stamped as conductances only.
+            const int n = element->getNumberOfPlantStates();
+            if (n > 0) {
+                number_state_variables += n;
+                list_state_variables.push_back(element);
             }
         }
         else if (dynamic_cast<Switch*>(element)) {
@@ -51,7 +163,6 @@ void StateSpaceModel::finalizeCounts(Network* net) {
     auto byName = [](Element* a, Element* b) {
         return a->getElementSymbol() < b->getElementSymbol();
         };
-    //std::sort(list_independent_sources.begin(), list_independent_sources.end(), byName);
     std::sort(list_switches.begin(), list_switches.end(), byName);
     std::sort(list_state_variables.begin(), list_state_variables.end(), byName);
     std::sort(list_virtual_input_providers.begin(), list_virtual_input_providers.end(), byName);
@@ -125,32 +236,6 @@ void StateSpaceModel::substituteParameters(SymEngine::DenseMatrix& matrix) {
 //  extractCoefficient — handles both symbol banks
 // ===================================================================
 
-static double extractCoefficient(
-    const RCP<const Basic>& expression,
-    const std::map<Element*, std::vector<RCP<const Basic>>>& symbols_bank,
-    const std::map<Element*, std::vector<RCP<const Basic>>>& virtual_input_bank,
-    Element* target_elem, int target_sym_idx, bool is_virtual)
-{
-    map_basic_basic sub;
-    for (auto& [elem, syms] : symbols_bank)
-        for (auto& s : syms) sub[s] = real_double(0.0);
-    for (auto& [elem, syms] : virtual_input_bank)
-        for (auto& s : syms) sub[s] = real_double(0.0);
-
-    if (is_virtual) {
-        auto it = virtual_input_bank.find(target_elem);
-        if (it != virtual_input_bank.end() && target_sym_idx < (int)it->second.size())
-            sub[it->second[target_sym_idx]] = real_double(1.0);
-    }
-    else {
-        auto it = symbols_bank.find(target_elem);
-        if (it != symbols_bank.end() && target_sym_idx < (int)it->second.size())
-            sub[it->second[target_sym_idx]] = real_double(1.0);
-    }
-
-    RCP<const Basic> val = SymEngine::subs(expression, sub);
-    return eval_basic(val);
-}
 
 
 
@@ -168,11 +253,273 @@ void StateSpaceModel::formState(Network* net, const vector<Bus*>& out, SSMMode m
         element->writeMNAmatrix(matrix, bus_indices, location, symbols_bank);
     }
 
-    std::cout << "[StateSpaceModel] MNA populated. RREF..." << std::endl;
-    vec_uint pivot_cols;
-    reduced_row_echelon_form(matrix, matrix, pivot_cols);
+    // ---- Numeric solve of the MNA system ----
+    // Unknowns z (node voltages, source/switch currents, state derivatives) satisfy
+    //   M z = Rx x + Ru u,
+    // where M is numeric and the right-hand side is linear in the states x and inputs u.
+    // Solving with one LU replaces the former symbolic RREF, which could pick spurious
+    // pivots when floating-point expressions did not cancel exactly (larger networks).
+    const int N = total_number_equations;
+    if (N == 0)
+        throw std::runtime_error("[StateSpaceModel] the network has no equations (no bus other than ground).");
+    map_basic_basic params;
+    for (const auto& element : list_state_variables)
+        for (const auto& [k, v] : element->getParameterSubstitutions()) params[k] = v;
 
-    substituteParameters(matrix);
+    std::unordered_map<std::string, int> stateCol, inputCol;
+    int nxs = 0;
+    for (Element* e : list_state_variables) {
+        const int n = getStateCount(e);
+        const auto it = symbols_bank.find(e);
+        for (int k = 0; k < n; ++k) {
+            if (it != symbols_bank.end() && k < static_cast<int>(it->second.size()))
+                stateCol[SymEngine::rcp_static_cast<const SymEngine::Symbol>(it->second[k])->get_name()] = nxs + k;
+        }
+        nxs += n;
+    }
+    int nus = 0;
+    for (Element* e : list_independent_sources) {
+        const int n = e->getInputPins();
+        const auto it = symbols_bank.find(e);
+        for (int k = 0; k < n; ++k)
+            if (it != symbols_bank.end() && k < static_cast<int>(it->second.size()))
+                inputCol[SymEngine::rcp_static_cast<const SymEngine::Symbol>(it->second[k])->get_name()] = nus + k;
+        nus += n;
+    }
+    for (Element* e : list_virtual_input_providers) {
+        const auto& syms = virtual_input_bank[e];
+        for (size_t k = 0; k < syms.size(); ++k)
+            inputCol[SymEngine::rcp_static_cast<const SymEngine::Symbol>(syms[k])->get_name()] = nus + static_cast<int>(k);
+        nus += static_cast<int>(syms.size());
+    }
+
+    auto numeric = [&](RCP<const Basic> v, int r, int c) -> double {
+        if (!params.empty()) v = SymEngine::subs(v, params);
+        try { return SymEngine::eval_double(*v); }
+        catch (const std::exception&) {
+            throw std::runtime_error("[StateSpaceModel] non-numeric MNA entry at (" + std::to_string(r) + "," +
+                std::to_string(c) + "): " + v->__str__());
+        }
+    };
+
+    Eigen::MatrixXd M = Eigen::MatrixXd::Zero(N, N);
+    for (int i = 0; i < N; ++i)
+        for (int j = 0; j < N; ++j) {
+            const RCP<const Basic> v = matrix.get(i, j);
+            if (!SymEngine::eq(*v, *SymEngine::zero)) M(i, j) = numeric(v, i, j);
+        }
+
+    Eigen::MatrixXd Rx = Eigen::MatrixXd::Zero(N, nxs);
+    Eigen::MatrixXd Ru = Eigen::MatrixXd::Zero(N, nus);
+    for (int i = 0; i < N; ++i) {
+        RCP<const Basic> e = matrix.get(i, N);
+        if (SymEngine::eq(*e, *SymEngine::zero)) continue;
+        if (!params.empty()) e = SymEngine::subs(e, params);
+        e = SymEngine::expand(e);
+        std::vector<RCP<const Basic>> terms;
+        if (SymEngine::is_a<SymEngine::Add>(*e)) terms = e->get_args();
+        else terms.push_back(e);
+        for (const auto& t : terms) {
+            double coeff = 1.0;
+            RCP<const Basic> sym;
+            if (SymEngine::is_a<SymEngine::Symbol>(*t)) {
+                sym = t;
+            }
+            else if (SymEngine::is_a<SymEngine::Mul>(*t)) {
+                const auto& m = SymEngine::down_cast<const SymEngine::Mul&>(*t);
+                coeff = SymEngine::eval_double(*m.get_coef());
+                const auto& dict = m.get_dict();
+                if (dict.size() != 1 || !SymEngine::eq(*dict.begin()->second, *SymEngine::one))
+                    throw std::runtime_error("[StateSpaceModel] non-linear right-hand side: " + t->__str__());
+                sym = dict.begin()->first;
+            }
+            else if (SymEngine::is_a_Number(*t)) {
+                if (std::abs(SymEngine::eval_double(*t)) > 0.0)
+                    throw std::runtime_error("[StateSpaceModel] constant term in MNA right-hand side: " + t->__str__());
+                continue;
+            }
+            else
+                throw std::runtime_error("[StateSpaceModel] unsupported right-hand side term: " + t->__str__());
+            if (!SymEngine::is_a<SymEngine::Symbol>(*sym))
+                throw std::runtime_error("[StateSpaceModel] unsupported right-hand side term: " + t->__str__());
+            const std::string& name = SymEngine::down_cast<const SymEngine::Symbol&>(*sym).get_name();
+            if (auto it = stateCol.find(name); it != stateCol.end()) Rx(i, it->second) += coeff;
+            else if (auto iu = inputCol.find(name); iu != inputCol.end()) Ru(i, iu->second) += coeff;
+            else throw std::runtime_error("[StateSpaceModel] unknown symbol in MNA right-hand side: " + name);
+        }
+    }
+    // Sub-networks that reach ground (or a source) only through inductive branches have a
+    // singular algebraic part (e.g. line -> transformer -> R-L load, a cable end at the arm inductors of an
+    // MMC): a combination w of their KCL rows has w M = 0, and the common voltage of the group is not in the
+    // equations. No element is added to the network for this. Per group, with W the left null space of its rows:
+    //  - W^T Rx x = 0 is a constraint on the inductor currents. It is imposed on the state derivatives in place
+    //    of one KCL row, W^T Rx xdot = -alpha W^T Rx x: the node voltages then follow exactly from the inductor
+    //    equations. W^T Rx x is zero for a consistent start and decoupled from every other state and output;
+    //    alpha only makes it decay instead of drift (1 ms, resolved by any practical step).
+    //  - W^T Rx = 0: the KCL rows are dependent (0 = 0), the group floats and its common voltage is free. One row
+    //    is replaced by the reference W^T v = 0 (the mean voltage of the group). No current flows through a
+    //    reference: the KCL of the group holds without it.
+    //  - an input in the combination (a current injected into nodes that have only inductors): the node voltage
+    //    would need the derivative of the input. There is no model for it: error.
+    // Each group is first a set of nodes connected through the unknowns of M. If the equations stay singular with
+    // that (nodes joined only by an inductor between them: the same constraint twice, e.g. a network that floats as
+    // a whole), the groups are joined through shared inductor currents and the treatment is repeated.
+    const Eigen::MatrixXd M0 = M, Rx0 = Rx, Ru0 = Ru;
+    Eigen::PartialPivLU<Eigen::MatrixXd> lu;
+    for (int attempt = 0;; ++attempt) {
+    if (attempt > 0) { M = M0; Rx = Rx0; Ru = Ru0; }
+    {
+        const double kConstraintDecay = constraint_decay_;   // 1/s
+        // column of the derivative of raw state j in the unknowns z
+        std::vector<int> derivCol;
+        for (Element* e : list_state_variables) {
+            const int loc = element_indices[e];
+            for (int k = 0; k < getStateCount(e); ++k) derivCol.push_back(loc + k);
+        }
+        const int nn = number_nodes;
+        std::vector<int> parent(static_cast<size_t>(N));
+        for (int i = 0; i < N; ++i) parent[static_cast<size_t>(i)] = i;
+        std::function<int(int)> find = [&](int x) {
+            while (parent[static_cast<size_t>(x)] != x) x = parent[static_cast<size_t>(x)] = parent[static_cast<size_t>(parent[static_cast<size_t>(x)])];
+            return x;
+        };
+        std::vector<int> refs(static_cast<size_t>(N), 0);
+        std::vector<char> toGround(static_cast<size_t>(N), 0);
+        for (int r = 0; r < nn; ++r) {
+            double rowSum = 0.0;
+            for (int c = 0; c < N; ++c) {
+                if (c == r || M(r, c) == 0.0) continue;
+                parent[static_cast<size_t>(find(r))] = find(c);
+                if (c >= nn) ++refs[static_cast<size_t>(c)];
+            }
+            for (int c = 0; c < nn; ++c) rowSum += M(r, c);
+            if (std::abs(rowSum) > 1e-12 * std::max(1.0, M.row(r).head(nn).cwiseAbs().maxCoeff()))
+                toGround[static_cast<size_t>(r)] = 1;
+        }
+        for (int c = nn; c < N; ++c)
+            if (refs[static_cast<size_t>(c)] == 1) toGround[static_cast<size_t>(c)] = 1;   // branch to ground
+        std::vector<char> grounded(static_cast<size_t>(N), 0);
+        for (int i = 0; i < N; ++i)
+            if (toGround[static_cast<size_t>(i)]) grounded[static_cast<size_t>(find(i))] = 1;
+        // Second attempt: ungrounded node rows that share a state belong together (the current of an inductor between
+        // two such nodes is in the KCL of both, while their voltages are in neither).
+        std::vector<char> floating(static_cast<size_t>(nn), 0);
+        for (int r = 0; r < nn; ++r) floating[static_cast<size_t>(r)] = !grounded[static_cast<size_t>(find(r))];
+        if (attempt > 0) for (const Eigen::MatrixXd* R : { &Rx })
+            for (int j = 0; j < R->cols(); ++j) {
+                int first = -1;
+                for (int r = 0; r < nn; ++r) {
+                    if (!floating[static_cast<size_t>(r)] || (*R)(r, j) == 0.0) continue;
+                    if (first < 0) first = r;
+                    else parent[static_cast<size_t>(find(r))] = find(first);
+                }
+            }
+        // node rows of every group without a path to ground, in row order (deterministic)
+        std::map<int, std::vector<int>> groups;
+        for (int r = 0; r < nn; ++r)
+            if (floating[static_cast<size_t>(r)]) groups[find(r)].push_back(r);
+        std::vector<std::string> rowName(static_cast<size_t>(nn));
+        for (const auto& [busPtr, base] : bus_indices)
+            for (int p = 0; p < busPtr->getPinNumber(); ++p)
+                if (base + p >= 0 && base + p < nn)
+                    rowName[static_cast<size_t>(base + p)] = busPtr->getBusName() + "[" + std::to_string(p) + "]";
+        const bool haveDeriv = static_cast<int>(derivCol.size()) == Rx.cols() && Rx.cols() > 0;
+        std::vector<std::string> constrained, referenced, unresolved;
+        for (const auto& [root, rows] : groups) {
+            (void)root;
+            const int nr = static_cast<int>(rows.size());
+            Eigen::MatrixXd Mg(nr, N), Rxg(nr, Rx.cols()), Rug(nr, Ru.cols());
+            for (int i = 0; i < nr; ++i) {
+                Mg.row(i) = M.row(rows[static_cast<size_t>(i)]);
+                Rxg.row(i) = Rx.row(rows[static_cast<size_t>(i)]);
+                Rug.row(i) = Ru.row(rows[static_cast<size_t>(i)]);
+            }
+            const double scale = Mg.cwiseAbs().maxCoeff();            const Eigen::JacobiSVD<Eigen::MatrixXd> svd(Mg.transpose(), Eigen::ComputeFullV);
+            const Eigen::VectorXd sv = svd.singularValues();
+            std::vector<int> nullIdx;
+            for (int i = 0; i < nr; ++i)
+                if (i >= sv.size() || sv(i) <= 1e-9 * std::max(scale, 1e-300)) nullIdx.push_back(i);
+            if (nullIdx.empty()) continue;   // the rows are independent: nothing is missing
+            const int k = static_cast<int>(nullIdx.size());
+            Eigen::MatrixXd W(nr, k);
+            for (int c = 0; c < k; ++c) W.col(c) = svd.matrixV().col(nullIdx[static_cast<size_t>(c)]);
+            Eigen::MatrixXd X = W.transpose() * Rxg;
+            const Eigen::MatrixXd U = W.transpose() * Rug;
+            const double xScale = Rxg.size() > 0 ? Rxg.cwiseAbs().maxCoeff() : 0.0;
+            const double xMax = X.size() > 0 ? X.cwiseAbs().maxCoeff() : 0.0;
+            const double uMax = U.size() > 0 ? U.cwiseAbs().maxCoeff() : 0.0;
+            if (uMax > 1e-12 * std::max(1.0, xMax)) {
+                for (int r : rows) unresolved.push_back(rowName[static_cast<size_t>(r)]);
+                continue;
+            }
+            // current constraints first (rank of W^T Rx), references for the rest
+            int rank = 0;
+           if (xMax > 1e-12 * std::max(xScale, 1e-300)) {
+                const Eigen::JacobiSVD<Eigen::MatrixXd, Eigen::FullPivHouseholderQRPreconditioner> sx(X, Eigen::ComputeFullU);
+                for (int i = 0; i < sx.singularValues().size(); ++i)
+                    if (sx.singularValues()(i) > 1e-9 * std::max(xScale, 1e-300)) ++rank;
+                W = W * sx.matrixU();
+                X = sx.matrixU().transpose() * X;
+            }
+            if (rank > 0 && !haveDeriv) {
+                for (int r : rows) unresolved.push_back(rowName[static_cast<size_t>(r)]);
+                continue;
+            }
+            std::vector<char> used(static_cast<size_t>(nr), 0);
+            for (int c = 0; c < k; ++c) {
+                int best = -1;
+                for (int i = 0; i < nr; ++i)
+                    if (!used[static_cast<size_t>(i)] && (best < 0 || std::abs(W(i, c)) > std::abs(W(best, c)))) best = i;
+                used[static_cast<size_t>(best)] = 1;
+                const int r0 = rows[static_cast<size_t>(best)];
+                M.row(r0).setZero();
+                Rx.row(r0).setZero();
+                Ru.row(r0).setZero();
+                if (c < rank) {
+                    for (int j = 0; j < X.cols(); ++j)
+                        if (X(c, j) != 0.0) M(r0, derivCol[static_cast<size_t>(j)]) = X(c, j);
+                    Rx.row(r0) = -kConstraintDecay * X.row(c);
+                }
+                else {
+                    for (int i = 0; i < nr; ++i) M(r0, rows[static_cast<size_t>(i)]) = W(i, c);
+                }
+            }
+            for (int r : rows) (rank > 0 ? constrained : referenced).push_back(rowName[static_cast<size_t>(r)]);
+        }
+        auto list = [](std::vector<std::string>& v) { std::sort(v.begin(), v.end()); std::string s; for (const auto& x : v) s += " " + x; return s; };
+        if (!unresolved.empty())
+            throw std::runtime_error("[StateSpaceModel] node pin(s)" + list(unresolved) + " reach ground only through inductive "
+                "branches and a current is injected there: the node voltage is not defined by the network (it would need the "
+                "derivative of the injected current). Give the node a capacitance or a resistive path.");
+        if (!constrained.empty())
+            std::cout << "[SSM] " << constrained.size() << " node pin(s) reach ground only through inductive branches; "
+                << "their inductor currents are constrained exactly:" << list(constrained) << std::endl;
+        if (!referenced.empty())
+            std::cout << "[SSM] " << referenced.size() << " node pin(s) have no path to ground and carry no current constraint; "
+                << "their mean voltage is the reference (zero):" << list(referenced) << std::endl;
+    }
+    // Unknowns with an empty equation (e.g. an open switch branch) are set to zero.
+    for (int i = 0; i < N; ++i)
+        if (M.row(i).isZero(0.0) && Rx.row(i).isZero(0.0) && Ru.row(i).isZero(0.0))
+            M(i, i) = 1.0;
+
+    // Row equilibration (KCL rows in siemens, inductor rows in 1/H, ...) before the LU.
+    for (int i = 0; i < N; ++i) {
+        const double s = M.row(i).cwiseAbs().maxCoeff();
+        if (s > 0.0 && s != 1.0) { M.row(i) /= s; Rx.row(i) /= s; Ru.row(i) /= s; }
+    }
+    lu.compute(M);
+    const double rc = lu.rcond();
+    if (rc > 1e-14) break;
+    if (attempt == 0) continue;
+    throw std::runtime_error("[StateSpaceModel] the network equations are singular (rcond=" + [rc] {
+            std::ostringstream o; o << rc; return o.str(); }() +
+        "); check for floating sub-networks, loops of voltage sources or cut-sets of current sources.");
+    }
+    Zx_ = lu.solve(Rx);
+    Zu_ = lu.solve(Ru);
+    const Eigen::MatrixXd& Zx = Zx_;
+    const Eigen::MatrixXd& Zu = Zu_;
 
     A = Eigen::MatrixXd::Zero(number_state_variables, number_state_variables);
     int nu_raw = number_independent_sources + number_virtual_inputs;
@@ -180,119 +527,27 @@ void StateSpaceModel::formState(Network* net, const vector<Bus*>& out, SSMMode m
     C = Eigen::MatrixXd::Zero(number_outputs, number_state_variables);
     D = Eigen::MatrixXd::Zero(number_outputs, nu_raw);
 
-    // ---- A matrix ----
+    // State derivative k of element e is the unknown at column element_indices[e] + k.
     int row_off = 0;
-    for (int i = 0; i < (int)list_state_variables.size(); i++) {
-        int loc_i = element_indices[list_state_variables[i]];
-        int n_i = getStateCount(list_state_variables[i]);
-        int col_off = 0;
-        for (int j = 0; j < (int)list_state_variables.size(); j++) {
-            int n_j = getStateCount(list_state_variables[j]);
-            for (int ki = 0; ki < n_i; ++ki) {
-                RCP<const Basic> base = matrix.get(loc_i + ki, total_number_equations);
-                for (int kj = 0; kj < n_j; ++kj) {
-                    A(row_off + ki, col_off + kj) =
-                        extractCoefficient(base, symbols_bank, virtual_input_bank,
-                            list_state_variables[j], kj, false);
-                }
-            }
-            col_off += n_j;
+    for (Element* e : list_state_variables) {
+        const int loc = element_indices[e];
+        const int n = getStateCount(e);
+        for (int k = 0; k < n; ++k) {
+            A.row(row_off + k) = Zx.row(loc + k);
+            B.row(row_off + k) = Zu.row(loc + k);
         }
-        row_off += n_i;
+        row_off += n;
     }
-
-    // ---- B matrix ----
-    row_off = 0;
-    for (int i = 0; i < (int)list_state_variables.size(); i++) {
-        int loc_i = element_indices[list_state_variables[i]];
-        int n_i = getStateCount(list_state_variables[i]);
-        int col_off = 0;
-
-        // Source columns
-        for (int j = 0; j < (int)list_independent_sources.size(); j++) {
-            int n_j = list_independent_sources[j]->getInputPins();
-            for (int ki = 0; ki < n_i; ++ki) {
-                RCP<const Basic> base = matrix.get(loc_i + ki, total_number_equations);
-                for (int kj = 0; kj < n_j; ++kj)
-                    B(row_off + ki, col_off + kj) =
-                    extractCoefficient(base, symbols_bank, virtual_input_bank,
-                        list_independent_sources[j], kj, false);
-            }
-            col_off += n_j;
-        }
-
-        // Virtual input columns
-        for (int j = 0; j < (int)list_virtual_input_providers.size(); j++) {
-            int n_vi = static_cast<int>(virtual_input_bank[list_virtual_input_providers[j]].size());
-            for (int ki = 0; ki < n_i; ++ki) {
-                RCP<const Basic> base = matrix.get(loc_i + ki, total_number_equations);
-                for (int kj = 0; kj < n_vi; ++kj)
-                    B(row_off + ki, col_off + kj) =
-                    extractCoefficient(base, symbols_bank, virtual_input_bank,
-                        list_virtual_input_providers[j], kj, true);
-            }
-            col_off += n_vi;
-        }
-
-        row_off += n_i;
-    }
-
-    // ---- C matrix ----
+    // Outputs: node voltages of the selected buses.
     int out_off = 0;
-    for (int i = 0; i < (int)output.size(); ++i) {
-        Bus* bus = output[i];
+    for (Bus* bus : output) {
         if (bus->isGround()) continue;
-        int bus_idx = bus_indices[bus];
-        int n_pins = bus->getPinNumber();
-        int col_off = 0;
-        for (int j = 0; j < (int)list_state_variables.size(); ++j) {
-            int n_j = getStateCount(list_state_variables[j]);
-            for (int ki = 0; ki < n_pins; ++ki) {
-                RCP<const Basic> base = matrix.get(bus_idx + ki, total_number_equations);
-                for (int kj = 0; kj < n_j; ++kj) {
-                    C(out_off + ki, col_off + kj) =
-                        extractCoefficient(base, symbols_bank, virtual_input_bank, list_state_variables[j], kj, false);
-                }
-            }
-            col_off += n_j;
+        const int bus_idx = bus_indices[bus];
+        const int n_pins = bus->getPinNumber();
+        for (int k = 0; k < n_pins; ++k) {
+            C.row(out_off + k) = Zx.row(bus_idx + k);
+            D.row(out_off + k) = Zu.row(bus_idx + k);
         }
-        out_off += n_pins;
-    }
-
-    // ---- D matrix ----
-    out_off = 0;
-    for (int i = 0; i < (int)output.size(); ++i) {
-        Bus* bus = output[i];
-        if (bus->isGround()) continue;
-        int bus_idx = bus_indices[bus];
-        int n_pins = bus->getPinNumber();
-        int col_off = 0;
-
-        for (int j = 0; j < (int)list_independent_sources.size(); ++j) {
-            int n_j = list_independent_sources[j]->getInputPins();
-            for (int ki = 0; ki < n_pins; ++ki) {
-                RCP<const Basic> base = matrix.get(bus_idx + ki, total_number_equations);
-                for (int kj = 0; kj < n_j; ++kj) {
-                    D(out_off + ki, col_off + kj) =
-                        extractCoefficient(base, symbols_bank, virtual_input_bank, list_independent_sources[j], kj, false);
-                }
-            }
-            col_off += n_j;
-        }
-
-        // Virtual input columns
-        for (int j = 0; j < (int)list_virtual_input_providers.size(); j++) {
-            int n_vi = static_cast<int>(virtual_input_bank[list_virtual_input_providers[j]].size());
-            for (int ki = 0; ki < n_pins; ++ki) {
-                RCP<const Basic> base = matrix.get(bus_idx + ki, total_number_equations);
-                for (int kj = 0; kj < n_vi; ++kj)
-                    D(out_off + ki, col_off + kj) =
-                    extractCoefficient(base, symbols_bank, virtual_input_bank,
-                        list_virtual_input_providers[j], kj, true);
-            }
-            col_off += n_vi;
-        }
-
         out_off += n_pins;
     }
 
@@ -302,9 +557,9 @@ void StateSpaceModel::formState(Network* net, const vector<Bus*>& out, SSMMode m
     //    << ") D(" << D.rows() << "x" << D.cols() << ")" << std::endl;
 
     mode_ = mode;
+    if (mode_ == SSMMode::DQsym) expandScalarStatesForDQsym();
     buildMappings();
     if (mode_ == SSMMode::DQsym) expandBForDQsym();
-    //printMapping();
 }
 
 // ===================================================================
@@ -331,14 +586,14 @@ void StateSpaceModel::expandBForDQsym()
     for (const auto& elem : list_independent_sources) {
         int n = elem->getInputPins();
         int expanded = (n % 3 == 0) ? n : n * 3;  // ceil to multiple of 3
-        input_groups.push_back({ elem, n, expanded, raw_col, 0, false });
+        input_groups.push_back({ elem, n, expanded, raw_col, 0, false, elem->getElementSymbol() });
         raw_col += n;
     }
 	// Virtual input providers are skipped. They are nonlinear and contribute via simulateTimeStep, not directly through B. If needed, they can be handled with a custom approach.
     for (const auto& elem : list_virtual_input_providers) {
         int n = static_cast<int>(virtual_input_bank[elem].size());
         int expanded = (n % 3 == 0) ? n : n * 3;
-        input_groups.push_back({ elem, n, expanded, raw_col, 0, true });
+        input_groups.push_back({ elem, n, expanded, raw_col, 0, true, elem->getElementSymbol() });
         raw_col += n;
     }
 
@@ -361,7 +616,7 @@ void StateSpaceModel::expandBForDQsym()
             B_dqsym.block(0, g.dqsymStartCol, nx, g.rawCols) =
                 B.block(0, g.rawStartCol, nx, g.rawCols);
         }
-        else if (g.rawCols == 2) {
+        else if (g.rawCols % 3 != 0) {   // DC (2 pins) or single-phase/monopole (1 pin) source
             for (int p = 0; p < g.rawCols; ++p) {
                 int group_base = g.dqsymStartCol + p * 3;
                 Eigen::VectorXd raw_col = B.col(g.rawStartCol + p);
@@ -389,7 +644,7 @@ void StateSpaceModel::expandBForDQsym()
                 D_dqsym.block(0, g.dqsymStartCol, ny, g.rawCols) =
                     D.block(0, g.rawStartCol, ny, g.rawCols);
             }
-            else if (g.rawCols == 2) {
+            else if (g.rawCols % 3 != 0) {
                 // DC source — diagonal expansion per pin, extended across all row-groups of 3
                 for (int p = 0; p < g.rawCols; ++p) {
                     int group_base = g.dqsymStartCol + p * 3;
@@ -411,6 +666,74 @@ void StateSpaceModel::expandBForDQsym()
         << " (raw was " << nx << "x" << B.cols() << ")\n";
 }
 
+
+// ===================================================================
+//  expandScalarStatesForDQsym
+// ===================================================================
+//
+//  DQsym transforms states in groups of three (abc -> +, -, 0 sequence). States of
+//  elements whose terminals are not three-phase (DC lines, DC reactors and capacitors,
+//  single-phase elements) are expanded: raw state s becomes three identical copies.
+//  With E (copy) and P (average), A <- E A P, B <- E B, C <- C P. Equal copies stay
+//  equal, so the expanded model is exact; in the sequence domain the state is in the
+//  zero sequence and its DC value in harmonic 0. Converters keep their own layout.
+//
+void StateSpaceModel::expandScalarStatesForDQsym()
+{
+    state_P_.resize(0, 0);
+    state_row_.clear();
+    n_scalar_states_ = 0;
+
+    auto isScalarElement = [](Element* e) {
+        if (dynamic_cast<Converter*>(e)) return false;
+        bool any = false;
+        for (const auto& [bus, terminal] : static_cast<const Element*>(e)->getConnections()) {
+            (void)terminal;
+            if (!bus || bus->isGround()) continue;
+            any = true;
+            if (bus->getPinNumber() % 3 == 0) return false;
+        }
+        return any;
+    };
+
+    std::vector<char> scalar;
+    for (Element* e : list_state_variables) {
+        const int n = getStateCount(e);
+        const bool s = isScalarElement(e);
+        for (int k = 0; k < n; ++k) scalar.push_back(s ? 1 : 0);
+        if (s) n_scalar_states_ += n;
+    }
+    if (n_scalar_states_ == 0) return;
+
+    const int nx_raw = static_cast<int>(scalar.size());
+    const int nx_new = nx_raw + 2 * n_scalar_states_;
+    Eigen::MatrixXd E = Eigen::MatrixXd::Zero(nx_new, nx_raw);
+    Eigen::MatrixXd P = Eigen::MatrixXd::Zero(nx_raw, nx_new);
+    state_row_.resize(static_cast<size_t>(nx_raw));
+    int r = 0;
+    for (int k = 0; k < nx_raw; ++k) {
+        state_row_[static_cast<size_t>(k)] = r;
+        if (scalar[static_cast<size_t>(k)]) {
+            for (int c = 0; c < 3; ++c) {
+                E(r + c, k) = 1.0;
+                P(k, r + c) = 1.0 / 3.0;
+            }
+            r += 3;
+        }
+        else {
+            E(r, k) = 1.0;
+            P(k, r) = 1.0;
+            r += 1;
+        }
+    }
+    A = E * A * P;
+    B = E * B;
+    C = C * P;
+    state_P_ = P;
+    number_state_variables = nx_new;
+    std::cout << "[StateSpaceModel] DQsym: " << n_scalar_states_
+        << " DC/single-phase states represented as groups of 3 (" << nx_raw << " -> " << nx_new << " states)\n";
+}
 
 // ===================================================================
 //  buildMappings — accounts for DQsym expansion
@@ -454,10 +777,15 @@ void StateSpaceModel::buildMappings()
 
     // State map (same for both modes)
     int row = 0;
+    int raw = 0;
     for (const auto& elem : list_state_variables) {
         int n = getStateCount(elem);
-        for (int s = 0; s < n; ++s)
-            state_map.push_back({ elem->getElementSymbol(), s, row++ });
+        for (int s = 0; s < n; ++s) {
+            // With DQsym scalar-state expansion, a DC/single-phase state is a group of 3 copies.
+            const int r = state_row_.empty() ? row++ : state_row_[static_cast<size_t>(raw)];
+            state_map.push_back({ elem->getElementSymbol(), s, r });
+            ++raw;
+        }
     }
 
     // Output map
@@ -492,7 +820,6 @@ void StateSpaceModel::buildInputVector(
     static const std::vector<MatrixXcd> kNoStates;
 
     for (const auto& g : input_groups) {
-        std::string name = g.element->getElementSymbol();
 
         if (!g.isVirtual) {
             g.element->simulateInputStep(kNoStates, nKeep, input_step_scratch_);
@@ -520,7 +847,7 @@ void StateSpaceModel::buildInputVector(
         }
         else {
             const std::vector<MatrixXcd>* states = &kNoStates;
-            auto it = elementStates.find(name);
+            auto it = elementStates.find(g.name);
             if (it != elementStates.end())
                 states = &it->second;
 
@@ -536,6 +863,62 @@ void StateSpaceModel::buildInputVector(
             }
         }
     }
+}
+
+void StateSpaceModel::writeCSV(const std::string& prefix) const
+{
+    const Eigen::IOFormat fmt(Eigen::FullPrecision, Eigen::DontAlignCols, ",", "\n");
+    const std::pair<const char*, const Eigen::MatrixXd*> mats[] = {
+        { "A", &A }, { "B", &B }, { "C", &C }, { "D", &D } };
+    for (const auto& [name, m] : mats) {
+        const std::string path = harmony_output::file(prefix + "_" + name + ".csv");
+        std::ofstream f(path);
+        f << m->format(fmt) << "\n";
+        std::cout << "[StateSpaceModel] Wrote " << path << " (" << m->rows() << "x" << m->cols() << ")\n";
+    }
+}
+
+Eigen::MatrixXd StateSpaceModel::expandInputColumns(const Eigen::MatrixXd& raw) const
+{
+    if (mode_ != SSMMode::DQsym) return raw;
+    const int ny = static_cast<int>(raw.rows());
+    const int nu = static_cast<int>(B_dqsym.cols());
+    Eigen::MatrixXd out = Eigen::MatrixXd::Zero(ny, nu);
+    for (const auto& g : input_groups) {
+        if (g.rawCols == g.dqsymCols) {
+            out.block(0, g.dqsymStartCol, ny, g.rawCols) = raw.block(0, g.rawStartCol, ny, g.rawCols);
+        }
+        else if (g.rawCols % 3 != 0) {
+            for (int p = 0; p < g.rawCols; ++p) {
+                const int base = g.dqsymStartCol + p * 3;
+                for (int ph = 0; ph < 3; ++ph) {
+                    if (base + ph >= nu) continue;
+                    for (int rg = 0; rg * 3 + ph < ny; ++rg)
+                        out(rg * 3 + ph, base + ph) = raw(rg * 3 + ph, g.rawStartCol + p);
+                }
+            }
+        }
+    }
+    return out;
+}
+
+bool StateSpaceModel::busVoltageRows(Bus* bus, Eigen::MatrixXd& Cb, Eigen::MatrixXd& Db) const
+{
+    if (!bus || bus->isGround()) return false;
+    const auto it = bus_indices.find(bus);
+    if (it == bus_indices.end() || Zx_.rows() == 0) return false;
+    const int n = bus->getPinNumber();
+    Cb = Zx_.block(it->second, 0, n, Zx_.cols());
+    if (state_P_.size() > 0) Cb = Cb * state_P_;   // expanded DQsym states
+    Db = expandInputColumns(Zu_.block(it->second, 0, n, Zu_.cols()));
+    return true;
+}
+
+Eigen::VectorXd StateSpaceModel::busVoltageStateScale() const
+{
+    if (Zx_.rows() == 0) return Eigen::VectorXd();
+    const Eigen::MatrixXd Z = state_P_.size() > 0 ? Eigen::MatrixXd(Zx_ * state_P_) : Zx_;
+    return Z.cwiseAbs().colwise().maxCoeff().transpose();
 }
 
 // ===================================================================
@@ -630,7 +1013,6 @@ std::vector<std::vector<Element*>> StateSpaceModel::form_cutsets(
 
         for (Bus* bus : cutset) {
             auto it = busToElementsMap.find(bus);
-            //if (it == busToElementsMap.end()) continue;
             if (it != busToElementsMap.end()) {
                 all_elements.insert(it->second.begin(), it->second.end());
             }
@@ -786,4 +1168,16 @@ void StateSpaceModel::traverseForLoops(
         }
 
     }
+}
+
+void StateSpaceModel::requireTimeDomainModels(Network* net, const std::string& who)
+{
+    std::string names;
+    for (const auto& [id, e] : net->getElements()) {
+        if (!e || e->hasTimeDomainModel() || e->getConnections().empty()) continue;
+        names += (names.empty() ? "" : ", ") + id;
+    }
+    if (!names.empty())
+        throw std::runtime_error(who + ": no time-domain model for " + names + " (an admittance given as a Y-matrix, "
+            "or a load_pq on an AC bus, which is OPF demand only). Use impedances / loads with R, L, C instead.");
 }

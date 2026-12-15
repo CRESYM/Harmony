@@ -1,0 +1,283 @@
+{
+  "simulation": {
+    "title": "gfl_gfm_share",
+    "description": "GFL-GFM interaction: maximum share of grid-following generation. A synchronous generator (grid forming) and a PV plant (grid following, 1 MW units) supply a 1000 MW load in an island; the PV plant is behind a 0.12 H line and a step-up transformer. The stability scan moves the GFL share from 30 % to 95 %: PV units = 10 x share, generator rating 2050 - 20 x share MVA, generator dispatch 1000 - 10 x share MW. At every share the operating point comes from the power flow and the whole-system cut gives the exact count, the closest approach of the loci to -1 and the damping of the critical mode; the boundary is bisected.",
+    "output_directory": "./files",
+    "frequency_range": {
+      "start": 0.1,
+      "end": 2000,
+      "points": 400
+    }
+  },
+  "buses": [
+    {
+      "id": "SGB",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "POC",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "RESB",
+      "location": "AC1",
+      "pins": 3
+    },
+    {
+      "id": "MID",
+      "location": "AC1",
+      "pins": 3
+    }
+  ],
+  "components": [
+    {
+      "id": "SG1",
+      "location": "AC1",
+      "type": "generator",
+      "pins": 3,
+      "voltage": 269443.872,
+      "machine": {
+        "S_MVA": 1050.0,
+        "V_kV": 269.4439,
+        "f_Hz": 50,
+        "Ra": 0.002,
+        "Xl": 0.163,
+        "Xd": 1.014,
+        "Xd_p": 0.314,
+        "Xd_pp": 0.28,
+        "Xq": 0.77,
+        "Xq_pp": 0.375,
+        "Td0_p": 6.55,
+        "Td0_pp": 0.039,
+        "Tq0_pp": 0.071,
+        "H": 3.117,
+        "D": 0
+      },
+      "exciter": {
+        "type": "st1a",
+        "TR": 0.02,
+        "KA": 200,
+        "TA": 0.02,
+        "TC": 1,
+        "TB": 10,
+        "Efd_max": 6,
+        "Efd_min": -5
+      },
+      "governor": {
+        "type": "tgov1",
+        "R": 0.05,
+        "T1": 0.5,
+        "T2": 3,
+        "T3": 10,
+        "Vmax": 1.1,
+        "Vmin": 0,
+        "Dt": 0
+      },
+      "operating_point": {
+        "P_MW": 500.0,
+        "Q_MVAr": 0,
+        "V_pu": 1.0,
+        "angle_deg": 0
+      },
+      "connected_bus": {
+        "bus_id": "SGB",
+        "terminal": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "LOAD",
+      "location": "AC1",
+      "type": "load",
+      "pins": 3,
+      "values": [
+        72.6,
+        0.0,
+        0
+      ],
+      "connected_bus": {
+        "bus_id": "SGB",
+        "terminal": 1
+      }
+    },
+    {
+      "id": "Rline",
+      "location": "AC1",
+      "type": "resistor",
+      "pins": 3,
+      "values": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "SGB",
+          "terminal": 1
+        },
+        {
+          "bus_id": "MID",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "Lline",
+      "location": "AC1",
+      "type": "inductor",
+      "pins": 3,
+      "values": [
+        0.12,
+        0.12,
+        0.12
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "MID",
+          "terminal": 1
+        },
+        {
+          "bus_id": "POC",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TR",
+      "location": "AC1",
+      "type": "transformer_real",
+      "pins": 3,
+      "values": {
+        "R_primary": 0.001,
+        "L_primary": 1e-05,
+        "R_secondary": 1.3667355371900831e-09,
+        "L_secondary": 1.3667355371900833e-11,
+        "turns_ratio": 855.3773704957129,
+        "phase_shift": 0.0
+      },
+      "connected_buses": [
+        {
+          "bus_id": "POC",
+          "terminal": 1
+        },
+        {
+          "bus_id": "RESB",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "RES",
+      "location": "AC1",
+      "type": "pv_plant",
+      "plant": {
+        "Pref": 1009603.68,
+        "Qref": 0.0,
+        "Ns": 0,
+        "Np": 0,
+        "n": 0,
+        "Isc": 0,
+        "Io": 0,
+        "Cpv": 0.0072,
+        "Vdc": 800.0,
+        "Lboost": 0.00025,
+        "Cdc": 0.032,
+        "L1": 6.3e-05,
+        "R1": 0.0,
+        "Cf": 0.0015,
+        "Rc": 0.051,
+        "L2": 0.0,
+        "Vll_rms": 315.0,
+        "f_Hz": 50.0,
+        "theta": 0.0,
+        "tau_boost": 0.0,
+        "Dmax": 0.95,
+        "k_ff": 0.0,
+        "modules_series": 18,
+        "modules_parallel": 300,
+        "cells": 54,
+        "module_Voc": 32.9,
+        "module_Isc": 8.21,
+        "module_Vmpp": 26.3,
+        "module_Impp": 7.61,
+        "ct_isc_pct": 0.05,
+        "ct_voc_pct": -0.29,
+        "Tnoct_C": 45,
+        "Gnoct": 800,
+        "Vocnoct": 30.7,
+        "Tcell_C": 25,
+        "G": 1000
+      },
+      "controllers": {
+        "pll": { "kp": 0.732885617235351, "ki": 4.88590411490234, "ref": 0 },
+        "dc_voltage": { "kp": 16.20032898666123, "ki": 324.0065797332246, "ref": 800.0 },
+        "boost_voltage": { "kp": 0.002, "ki": 0.04, "ref": 0 },
+        "occ": { "kp": 0.099225, "ki": 4.96125, "ref": [0, 0] }
+      },
+      "units": 500,
+      "connected_bus": {
+        "bus_id": "RESB",
+        "terminal": 1
+      }
+    }
+  ],
+  "computations": [
+    {
+      "type": "stability_assessment",
+      "location": "system",
+      "name": "system",
+      "operating_point": "power_flow",
+      "frequency_range": {
+        "start": 0.1,
+        "end": 2000,
+        "points": 300
+      },
+      "plot": true,
+      "plot_type": "nyquist"
+    },
+    {
+      "type": "stability_scan",
+      "name": "gfl_share",
+      "plot": true,
+      "variable": {
+        "name": "GFL share",
+        "unit": "%",
+        "start": 30,
+        "end": 95,
+        "points": 8
+      },
+      "set": [
+        {
+          "target": "/components/5/units",
+          "start": 300,
+          "end": 950,
+          "integer": true
+        },
+        {
+          "target": "/components/0/machine/S_MVA",
+          "start": 1450,
+          "end": 150
+        },
+        {
+          "target": "/components/0/operating_point/P_MW",
+          "start": 700,
+          "end": 50
+        }
+      ],
+      "criterion": "stable",
+      "bisect_steps": 4,
+      "study": {
+        "location": "system",
+        "name": "system",
+        "operating_point": "power_flow",
+        "frequency_range": {
+          "start": 0.1,
+          "end": 2000,
+          "points": 300
+        }
+      }
+    }
+  ]
+}

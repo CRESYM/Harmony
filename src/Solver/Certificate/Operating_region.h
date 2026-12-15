@@ -29,6 +29,8 @@ struct OperatingRegionResult {
  *
  * Post-OPF usage: set @p opf_PQ to the solved converter injection, optionally
  * center the grid around it, then check whether the OPF point is certified.
+ * @note The MMC is left at the last evaluated set-point (the OPF point if given, else the last grid
+ * point): call update_operating_point / solveEquilibrium / computeABCD to restore it.
  */
 OperatingRegionResult certifyOperatingRegion(
 	MMC& mmc,
@@ -38,6 +40,7 @@ OperatingRegionResult certifyOperatingRegion(
 
 /**
  * @brief Certify an explicit list of (P,Q) set-points (e.g. OPF candidates).
+ * @note The MMC is left at the last set-point of @p points.
  */
 OperatingRegionResult certifyOperatingPoints(
 	MMC& mmc,

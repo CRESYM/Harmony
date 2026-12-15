@@ -4,6 +4,10 @@
  */
 #include "Proportional_controller.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 /**
  * @brief Defines the equations for a vector P controller.
  *

@@ -1,0 +1,157 @@
+name: Linux and macOS Release
+
+# Builds Harmony on Linux and macOS and publishes an archive that runs without the conda environment:
+#   Harmony-<version>-linux-x86_64.tar.gz, Harmony-<version>-macos-arm64.tar.gz
+#   (bin/Harmony + the shared libraries it needs, web GUI, Python package, examples, manual)
+# Gurobi is not bundled (licence); the user installs it. The macOS programs are not signed by an Apple
+# developer: the README in the archive says how to allow them.
+#
+#   - push to main            -> automatic: pre-release "latest" (shared with windows_release.yml; each
+#                                platform replaces its own archive on every push)
+#   - push a tag  v1.2.3      -> GitHub release "v1.2.3" with the archives attached
+#   - run manually (Actions)  -> archives as workflow artifacts (no release), for a trial build
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version label of the trial build (e.g. 1.2.3-rc1)'
+        required: true
+        default: 'dev'
+
+permissions:
+  contents: write   # create the release and upload the archives
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  release:
+    strategy:
+      fail-fast: false      # one platform failing does not stop the other
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: linux
+            suffix: '-linux-.*\.tar\.gz$'
+          - os: macos-latest
+            label: macos
+            suffix: '-macos-.*\.tar\.gz$'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        uses: ./.github/actions/setup-env
+
+      - name: Build Harmony and HarmonyUI
+        uses: ./.github/actions/build-harmony
+
+      # The release must work: C++ tests, Python tests and every JSON example
+      - name: Build the tests
+        shell: bash -l {0}
+        run: |
+          cmake --build build --config Release --target testharmony -j4
+
+      - name: Run the tests
+        uses: ./.github/actions/run-ctest
+        with:
+          ctest_args: '-E TestExamples'
+
+      - name: Run the scripting tests and the JSON examples
+        uses: ./.github/actions/run-scripting-tests
+
+      # Web GUI bundle from the sources of this commit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gui/package-lock.json
+
+      - name: Build the web GUI
+        shell: bash -l {0}
+        working-directory: gui
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package
+        id: package
+        shell: bash -l {0}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            VERSION="${{ github.ref_name }}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="main-$(date -u +%Y%m%d)-${GITHUB_SHA::7}"   # automatic build of main
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "${{ matrix.label }}" = "linux" ]; then python -m pip install --quiet patchelf; fi
+          BUILD=build
+          if [ ! -f "$BUILD/Harmony" ] && [ -f build/Release/Harmony ]; then BUILD=build/Release; fi
+          python tools/package_release.py --build "$BUILD" --version "$VERSION" --dll-dir "${CONDA_PREFIX}/lib" --out release
+          echo "archive=$(ls release/*.tar.gz | head -n 1)" >> "$GITHUB_OUTPUT"
+
+      # Smoke test of the packaged folder itself: empty environment, no Gurobi
+      - name: Test the package
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          dir="$(find release -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          run() { env -i HOME="$HOME" PATH=/usr/bin:/bin "$dir/bin/Harmony" "$@"; }
+          if [ "${{ matrix.label }}" = "linux" ]; then
+            echo "libraries not taken from the package or the system:"
+            env -i PATH=/usr/bin:/bin ldd "$dir/bin/Harmony" | grep -v -e "$dir/bin" -e " /lib" -e " /usr/lib" -e vdso -e ld-linux || true
+            if env -i PATH=/usr/bin:/bin ldd "$dir/bin/Harmony" | grep "not found"; then
+              echo "::error::the packaged Harmony misses a shared library"; exit 1
+            fi
+          else
+            otool -L "$dir/bin/Harmony"
+          fi
+          run --list-solvers
+          run --validate "$dir/src/examples/json/mmc.json"
+          run --json "$dir/src/examples/json/mmc.json" --no-plot --output-dir "$RUNNER_TEMP/pkgtest"
+          test -n "$(ls "$RUNNER_TEMP/pkgtest")"
+
+      - name: Upload the archive (workflow artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: harmony-${{ matrix.label }}
+          path: ${{ steps.package.outputs.archive }}
+
+      - name: Publish the GitHub release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.package.outputs.archive }}
+          generate_release_notes: true
+
+      # Automatic build of main: rolling pre-release "latest"
+      - name: Publish the latest build of main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash -l {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # One rolling pre-release "latest" shared by the Windows, Linux and macOS workflows: each replaces
+          # only its own archive, so the three can run in any order.
+          notes="Automatic build of the main branch (commit ${GITHUB_SHA::7}). Not a tested release: use a version tag for that."
+          if ! gh release view latest >/dev/null 2>&1; then
+            gh release create latest --prerelease --target "$GITHUB_SHA" --title "Latest build of main" --notes "$notes" \
+              || gh release view latest >/dev/null     # another workflow created it in the meantime
+          fi
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true >/dev/null || true
+          for old in $(gh release view latest --json assets -q '.assets[].name' | grep -- "${{ matrix.suffix }}" || true); do
+            gh release delete-asset latest "$old" --yes
+          done
+          gh release upload latest "${{ steps.package.outputs.archive }}" --clobber
+          gh release edit latest --prerelease --title "Latest build of main" --notes "$notes"

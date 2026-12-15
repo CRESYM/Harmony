@@ -1,0 +1,143 @@
+{
+  "title": "PV plant $Y_{dq}$: Harmony vs PSCAD",
+  "comparisons": {
+    "pv_ydq_v1": {
+      "points": 120,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 1000.0,
+      "mean_rel_error": 0.00021335736496838048,
+      "max_rel_error": 0.0024710823755588235,
+      "max_error_frequency_Hz": 197.0,
+      "median_rel_error": 0.0001703587280635734,
+      "band_mean_rel_error": {
+        "1-10 Hz": 0.0003310189414134006,
+        "10-100 Hz": 0.0002587661308250619,
+        "100-500 Hz": 0.00014772720301137779,
+        "500-1001 Hz": 9.57969588225724e-06
+      },
+      "model": "Harmony",
+      "reference": "PSCAD",
+      "acceptance": {
+        "mean": 0.005,
+        "max": 0.01
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_Y_v1.svg",
+        "results/overlay_Y_v1.pdf"
+      ]
+    },
+    "pv_ydq_v2": {
+      "points": 120,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 1000.0,
+      "mean_rel_error": 0.00023561066020675719,
+      "max_rel_error": 0.0014938911887360888,
+      "max_error_frequency_Hz": 1.0,
+      "median_rel_error": 0.00015504215216126442,
+      "band_mean_rel_error": {
+        "1-10 Hz": 0.0007661358581871333,
+        "10-100 Hz": 0.0002813277767821937,
+        "100-500 Hz": 4.7080993906259706e-05,
+        "500-1001 Hz": 7.126376684636887e-06
+      },
+      "model": "Harmony",
+      "reference": "PSCAD",
+      "acceptance": {
+        "mean": 0.005,
+        "max": 0.01
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_Y_v2.svg",
+        "results/overlay_Y_v2.pdf"
+      ]
+    },
+    "pv_ydq_v3": {
+      "points": 120,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 1000.0,
+      "mean_rel_error": 0.00019101783034011161,
+      "max_rel_error": 0.0010405526389692663,
+      "max_error_frequency_Hz": 51.0,
+      "median_rel_error": 0.0001810202236805326,
+      "band_mean_rel_error": {
+        "1-10 Hz": 0.0002618181697471523,
+        "10-100 Hz": 0.0002631042457737759,
+        "100-500 Hz": 5.79267660914093e-05,
+        "500-1001 Hz": 2.195210104928993e-05
+      },
+      "model": "Harmony",
+      "reference": "PSCAD",
+      "acceptance": {
+        "mean": 0.005,
+        "max": 0.01
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_Y_v3.svg",
+        "results/overlay_Y_v3.pdf"
+      ]
+    },
+    "pv_ydq_v4": {
+      "points": 120,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 1000.0,
+      "mean_rel_error": 0.00019738288511428874,
+      "max_rel_error": 0.0011019350706044572,
+      "max_error_frequency_Hz": 51.0,
+      "median_rel_error": 0.00019636694657106606,
+      "band_mean_rel_error": {
+        "1-10 Hz": 0.00024044997794901403,
+        "10-100 Hz": 0.00026704398658448914,
+        "100-500 Hz": 8.648511001023494e-05,
+        "500-1001 Hz": 1.1682523699018243e-05
+      },
+      "model": "Harmony",
+      "reference": "PSCAD",
+      "acceptance": {
+        "mean": 0.005,
+        "max": 0.01
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_Y_v4.svg",
+        "results/overlay_Y_v4.pdf"
+      ]
+    },
+    "pv_ydq_v5": {
+      "points": 120,
+      "f_min_Hz": 1.0,
+      "f_max_Hz": 1000.0,
+      "mean_rel_error": 0.00019751491000403082,
+      "max_rel_error": 0.0011039948598207331,
+      "max_error_frequency_Hz": 51.0,
+      "median_rel_error": 0.00018820680163683597,
+      "band_mean_rel_error": {
+        "1-10 Hz": 0.0002456191527819539,
+        "10-100 Hz": 0.0002655126460307942,
+        "100-500 Hz": 8.885430464054516e-05,
+        "500-1001 Hz": 1.2658202277038076e-05
+      },
+      "model": "Harmony",
+      "reference": "PSCAD",
+      "acceptance": {
+        "mean": 0.005,
+        "max": 0.01
+      },
+      "passed": true,
+      "figures": [
+        "results/overlay_Y_v5.svg",
+        "results/overlay_Y_v5.pdf"
+      ]
+    }
+  },
+  "harmony_seconds": {
+    "v1": 0.389,
+    "v2": 0.305,
+    "v3": 0.382,
+    "v4": 0.287,
+    "v5": 0.249
+  },
+  "wall_seconds": 108.9
+}

@@ -1,0 +1,352 @@
+{
+ "simulation": {
+  "title": "wt4_vstep",
+  "description": "WT4 of pscad_wt4 (w1) behind the 690 V source of the PSCAD model, from the PSCAD speed and pitch 0.1 s before the event",
+  "output_directory": "./files"
+ },
+ "buses": [
+  {
+   "id": "gnd",
+   "location": "GND",
+   "pins": 1,
+   "enabled": true
+  },
+  {
+   "id": "b0",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  },
+  {
+   "id": "bs",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  },
+  {
+   "id": "b1",
+   "location": "AC1",
+   "pins": 3,
+   "enabled": true
+  }
+ ],
+ "components": [
+  {
+   "id": "Vs",
+   "location": "AC1",
+   "type": "ac_source",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "b0",
+     "terminal": 1
+    },
+    {
+     "bus_id": "gnd",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "voltage": 563.382640840131,
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "id": "Rs2",
+   "location": "AC1",
+   "type": "resistor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "b0",
+     "terminal": 1
+    },
+    {
+     "bus_id": "bs",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    0.0023710270429039932,
+    0.0023710270429039932,
+    0.0023710270429039932
+   ]
+  },
+  {
+   "id": "Rs1",
+   "location": "AC1",
+   "type": "resistor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "bs",
+     "terminal": 1
+    },
+    {
+     "bus_id": "b1",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    1.0695511037934182,
+    1.0695511037934182,
+    1.0695511037934182
+   ]
+  },
+  {
+   "id": "Ls1",
+   "location": "AC1",
+   "type": "inductor",
+   "pins": 3,
+   "connected_buses": [
+    {
+     "bus_id": "bs",
+     "terminal": 1
+    },
+    {
+     "bus_id": "b1",
+     "terminal": 2
+    }
+   ],
+   "enabled": true,
+   "values": [
+    9.435003348985613e-05,
+    9.435003348985613e-05,
+    9.435003348985613e-05
+   ]
+  },
+  {
+   "id": "WT4",
+   "location": "AC1",
+   "type": "wt4_plant",
+   "connected_bus": {
+    "bus_id": "b1",
+    "terminal": 1
+   },
+   "enabled": true,
+   "plant": {
+    "Pref": 2000000.0,
+    "Qref": -49141.0,
+    "Vll_rms": 690,
+    "f_Hz": 60,
+    "theta": 8.54655e-05,
+    "Vdc": 1450.0,
+    "Rf": 0.001,
+    "Lf": 0.000335,
+    "Rs": 0.000404685,
+    "Ls": 0.000694592,
+    "psi": 2.98884,
+    "pole_pairs": 150,
+    "omega_m": 1.25664,
+    "Cdc": 0.015,
+    "k_ff": 1,
+    "radius": 50,
+    "rho": 1.225,
+    "v_wind": 11,
+    "v_cutin": 3,
+    "v_cutout": 25,
+    "pitch_min_deg": 0,
+    "pitch_max_deg": 28,
+    "J": 5066060.0,
+    "B": 12665.0,
+    "Cf": 9.33492e-05,
+    "Rdamp": 5.99056,
+    "Ldamp": 0.001675,
+    "Cdamp": 4.66746e-05,
+    "f_meas": 540,
+    "R_chop": 1.39,
+    "V_chop": 1667.5,
+    "i_max_pu": 1.1,
+    "m_max_pu": 2.041,
+    "Lq": 0.00140181,
+    "L_mr": 0.00075,
+    "V_msc_max": 837.158,
+    "i_feedback": 1,
+    "L_ls": 4.59694e-05,
+    "R_kd": 0.0130927,
+    "L_kd": 0.000134372,
+    "R_kq": 0.0435631,
+    "L_kq": 0.000128057,
+    "msc_mode": 1,
+    "R_mr": 0.0005,
+    "Cf_m": 4.1696e-05,
+    "Rdamp_m": 13.412,
+    "Ldamp_m": 0.00375,
+    "Cdamp_m": 2.0848e-05,
+    "L_dec_m": 0.000335,
+    "pitch_speed_gain": 0.5,
+    "P_aero_max_pu": 1.1,
+    "pitch_rate_deg_s": 5.0
+   },
+   "controllers": {
+    "pll": {
+     "kp": 0.0887496,
+     "ki": 0.177499,
+     "ref": 0
+    },
+    "dc_voltage": {
+     "kp": 1.63218,
+     "ki": 81.6089,
+     "ref": 1450.0
+    },
+    "active_power": {
+     "kp": 0.000295832,
+     "ki": 0.0473331,
+     "ref": 2000000.0
+    },
+    "ac_voltage": {
+     "kp": 2662.49,
+     "ki": 35499.9,
+     "ref": 0
+    },
+    "reactive_power": {
+     "kp": 0.00118333,
+     "ki": 0.0591664,
+     "ref": 0
+    },
+    "machine_voltage": {
+     "kp": 4.2008,
+     "ki": 21.004,
+     "ref": 0
+    },
+    "occ": {
+     "kp": 0.119025,
+     "ki": 4.761,
+     "ref": [
+      0,
+      0
+     ]
+    },
+    "msc": {
+     "kp": 0.23805,
+     "ki": 11.9025,
+     "ref": [
+      0,
+      0
+     ]
+    },
+    "pitch": {
+     "kp": 10.0,
+     "ki": 100.0,
+     "ref": 0
+    },
+    "decoupling": true,
+    "msc_q": {
+     "kp": 0.23805,
+     "ki": 23.805,
+     "ref": 0
+    },
+    "pll_machine": {
+     "kp": 50,
+     "ki": 700,
+     "ref": 0
+    }
+   },
+   "filters": {
+    "ff_voltage_d": {
+     "shape": "high_reject",
+     "f": 600,
+     "zeta": 0.5
+    },
+    "ff_voltage_q": {
+     "shape": "high_reject",
+     "f": 600,
+     "zeta": 0.9
+    },
+    "grid_current": {
+     "shape": "high_reject",
+     "f": 360,
+     "zeta": 0.9
+    },
+    "power_meter": {
+     "shape": "low_pass",
+     "T": 0.02
+    },
+    "voltage_meter": {
+     "shape": "moving_average",
+     "T": 0.0166667
+    },
+    "dc_voltage": {
+     "shape": "lead_lag",
+     "T": 0.01,
+     "T_lead": 0.005
+    },
+    "modulation_dc": {
+     "shape": "low_pass",
+     "T": 0.002
+    },
+    "machine_voltage": {
+     "shape": "high_reject",
+     "f": 300,
+     "zeta": 0.5
+    },
+    "machine_current": {
+     "shape": "high_reject",
+     "f": 180,
+     "zeta": 0.9
+    },
+    "machine_voltage_q": {
+     "shape": "high_reject",
+     "f": 300,
+     "zeta": 0.9
+    },
+    "machine_voltage_meter": {
+     "shape": "moving_average",
+     "T": 0.0333333
+    }
+   }
+  }
+ ],
+ "computations": [
+  {
+   "type": "dqsym",
+   "dt": 5e-06,
+   "t_start": 0.0,
+   "t_end": 3.5,
+   "frequency": 60.0,
+   "n_keep": 2,
+   "switch_count": 0,
+   "switch_on_resistance": [],
+   "switch_off_resistance": [],
+   "switch_types": [],
+   "output_bus_ids": [
+    "b1"
+   ],
+   "initial_state": "steady_state",
+   "plot": false,
+   "output_step": 0.0001,
+   "setpoint_events": [
+    {
+     "component": "WT4",
+     "quantity": "x6",
+     "time": 0.1,
+     "value": 1.2613492458336,
+     "ramp": 0.3
+    },
+    {
+     "component": "WT4",
+     "quantity": "x7",
+     "time": 0.1,
+     "value": 0.0640209509,
+     "ramp": 0.3
+    },
+    {
+     "component": "WT4",
+     "quantity": "x242",
+     "time": 0.1,
+     "value": 6.42063109,
+     "ramp": 0.3
+    },
+    {
+     "component": "Vs",
+     "quantity": "V",
+     "time": 0.5,
+     "value": 535.2135087981244
+    }
+   ]
+  }
+ ]
+}

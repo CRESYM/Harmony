@@ -1,0 +1,106 @@
+{
+  "simulation": {
+    "title": "dqsym_dc_line",
+    "description": "DQsym with DC elements: bipolar DC source (+-200 V), 100 km two-conductor DC line and a DC R-L load (50 Ohm, 50 mH), energised at t = 0. The line and load states are DC states (zero sequence, harmonic 0); the load current settles at 200/53 = 3.774 A.",
+    "output_directory": "./files"
+  },
+  "buses": [
+    {
+      "id": "gnd",
+      "location": "GND",
+      "pins": 1
+    },
+    {
+      "id": "DC1",
+      "location": "DC1",
+      "pins": 2
+    },
+    {
+      "id": "DC2",
+      "location": "DC1",
+      "pins": 2
+    }
+  ],
+  "components": [
+    {
+      "id": "Vs",
+      "location": "DC1",
+      "type": "dc_source",
+      "pins": 2,
+      "voltage": [
+        200.0,
+        -200.0
+      ],
+      "resistance": 0.0,
+      "connected_buses": [
+        {
+          "bus_id": "DC1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "gnd",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "TL",
+      "location": "DC1",
+      "type": "transmission_line",
+      "pins": 2,
+      "values": [
+        3e-05,
+        1e-06,
+        0.0,
+        1.2e-11,
+        100000.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "DC1",
+          "terminal": 1
+        },
+        {
+          "bus_id": "DC2",
+          "terminal": 2
+        }
+      ]
+    },
+    {
+      "id": "Ld",
+      "location": "DC1",
+      "type": "load",
+      "pins": 2,
+      "values": [
+        50.0,
+        0.05,
+        0.0
+      ],
+      "connected_buses": [
+        {
+          "bus_id": "DC2",
+          "terminal": 1
+        }
+      ]
+    }
+  ],
+  "computations": [
+    {
+      "type": "dqsym",
+      "dt": 1e-05,
+      "t_start": 0,
+      "t_end": 0.1,
+      "frequency": 50,
+      "n_keep": 2,
+      "switch_count": 0,
+      "switch_on_resistance": [],
+      "switch_off_resistance": [],
+      "switch_types": [],
+      "output_bus_ids": [
+        "DC2"
+      ],
+      "csv_file": "dqsym_dc_line.csv",
+      "plot": true
+    }
+  ]
+}

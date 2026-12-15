@@ -55,13 +55,39 @@ struct KINSOLConfig {
  * @param x0 Initial guess for the state vector.
  * @param u Fixed input vector.
  * @param jac Optional analytical Jacobian.
+ * @param x_typical Optional typical size of each state (scaling of the states and of the equations); empty:
+ *        max(|x0|, 1). Give it for states that are small by construction (e.g. Pade delay states), whose floor 1
+ *        would inflate the scale of the equations they enter and loosen the residual test.
  * @return Equilibrium state vector.
+ *
+ * A KINSOL stop on the step tolerance (KIN_STEP_LT_STPTOL) counts as converged only when the scaled residual
+ * is small (max norm below max(1e-6, 1e3 ftol)); otherwise the next strategy is tried.
  */
 Eigen::VectorXd findEquilibriumRobust(
     const RHSFunc& rhs,
     const Eigen::VectorXd& x0,
     const Eigen::VectorXd& u,
-    const JacFunc& jac = nullptr);
+    const JacFunc& jac = nullptr,
+    const Eigen::VectorXd& x_typical = Eigen::VectorXd());
+
+/**
+ * @brief ∂f/∂x and ∂f/∂u by central differences with a step chosen per entry.
+ *
+ * One fixed step cannot serve every state. A state that is zero at the operating point but large by
+ * nature (a current, an integrator) needs a large step, or round-off (about 1e-16 |f| / step) reaches
+ * the entries; a state that is small by scaling (a filter state stored as y/omega_n^2) needs a small
+ * one, or the step leaves the linear range. For a state below 0.25 in magnitude the column is therefore
+ * evaluated with three steps, small = max(1e-3 |x|, 1e-8), large = 1e-3 and their geometric mean. Per entry
+ * the large-step value is kept when it agrees with the middle one at least as well as the small-step
+ * value does (the difference was round-off); otherwise the small-step value is kept (the difference
+ * was curvature). Larger states use the relative step 1e-3 directly. Inputs: step 1e-3 of the largest
+ * absolute input, as in computeJacobians.
+ */
+std::pair<Eigen::MatrixXd, Eigen::MatrixXd> computeJacobiansScaled(
+    const RHSFunc& rhs,
+    const Eigen::VectorXd& x,
+    const Eigen::VectorXd& u,
+    double t = 0.0);
 
 /**
  * @brief Computes ∂f/∂x and ∂f/∂u by central finite differences.
@@ -72,6 +98,10 @@ Eigen::VectorXd findEquilibriumRobust(
  * @param eps Finite-difference step size (default 1e-8). Each input step is
  *        eps times the largest absolute input, so a zero channel keeps the
  *        scale of the rest of u.
+ * @param state_floor Smallest state step. The step of state i is max(eps*|x_i|, state_floor);
+ *        a negative value (default) means eps, which is the earlier eps*max(1, |x_i|).
+ *        A floor below eps lets a larger relative step be used for the large states without
+ *        overstepping states that are small by scaling (e.g. filter states stored as y/omega_n^2).
  * @return Pair (df/dx, df/du).
  */
 std::pair<Eigen::MatrixXd, Eigen::MatrixXd> computeJacobians(
@@ -79,7 +109,8 @@ std::pair<Eigen::MatrixXd, Eigen::MatrixXd> computeJacobians(
     const Eigen::VectorXd& x,
     const Eigen::VectorXd& u,
     double t = 0.0,
-    double eps = 1e-8);
+    double eps = 1e-8,
+    double state_floor = -1.0);
 
 /**
  * @brief Padé delay approximation for multiple independent signals (order 3).
@@ -125,4 +156,18 @@ void discretizeABCD(
     Eigen::MatrixXd& Cd, Eigen::MatrixXd& Dd);
 
 
-#endif // HARMONY_SOLVER_HELPERFUNCTIONS_DIFFERENTIAL_EQUATIONS_H
+/**
+ * @brief Eigenvalues (and right eigenvectors) of a real matrix after diagonal balancing.
+ *
+ * State matrices of devices mix very different scales (a Pade delay block has entries of 1e10 next to
+ * controller terms of 1e-9). Eigen's EigenSolver does not balance and can then return wrong
+ * eigenvalues (spurious right-half-plane modes). The matrix is scaled with a diagonal similarity
+ * transformation S^-1 A S (powers of two, Parlett-Reinsch) first; the eigenvalues are unchanged and the
+ * eigenvectors are scaled back.
+ * @param A Square real matrix.
+ * @param V Optional: right eigenvectors (columns), in the original coordinates.
+ * @param ok Optional: false if the decomposition did not converge.
+ */
+Eigen::VectorXcd balancedEigenvalues(const Eigen::MatrixXd& A, Eigen::MatrixXcd* V = nullptr, bool* ok = nullptr);
+
+#endif

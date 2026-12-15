@@ -11,11 +11,13 @@
  */
 
 #include <Eigen/Dense>
+#include "Solver/OPF/Opf_pair_table.h"
 
 #include <complex>
 #include <filesystem>
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 struct GLFWwindow;
@@ -106,6 +108,39 @@ extern void nyquist_plot_implot(
     const std::vector<std::string>& labels,
     const std::string& title);
 
+/// Data of the network view of a stability cut (see network_loci_plot_implot).
+struct NetworkLociPlotData {
+    std::vector<double> f;                                   ///< frequencies (Hz)
+    std::vector<std::vector<std::complex<double>>> lambda;   ///< lambda[k][i]: characteristic locus i at f[k]
+    std::vector<double> minDist;                             ///< min_i |1 + lambda_i| at f[k]
+    int kMin = -1, iMin = -1;                                ///< closest approach to -1
+    double minDistance = 0.0;
+    std::vector<double> gridF, gridPhaseDeg;                 ///< curve of the exact Nyquist count (may be empty)
+    std::vector<std::pair<std::string, double>> modeShape;   ///< device, participation (sum 1), largest first
+    std::string summary;                                     ///< one line above the plots
+    double modeHz = 0.0, modeZetaPct = 0.0;                  ///< critical mode (NaN if not estimated)
+};
+
+/**
+ * @brief Network view of a cut with many ports: characteristic loci around -1 (closest locus in red),
+ * the mode shape at the closest approach, min |1 + lambda| over frequency and the curve of the exact count.
+ */
+extern void network_loci_plot_implot(const NetworkLociPlotData& d, const std::string& title);
+
+/// Data of a stability scan (see stability_scan_plot_implot).
+struct StabilityScanPlotData {
+    std::string variable, unit, criterion, summary;
+    double threshold = 0.0;
+    bool boundaryFound = false;
+    double boundary = 0.0, boundaryUnacceptable = 0.0;
+    std::vector<double> x, minDistance, modeZetaPct;   ///< evaluated points, in the order of the variable
+    std::vector<int> Z;
+    std::vector<bool> acceptable;
+};
+
+/** @brief Stability scan: damping of the critical mode, distance to -1 and Z over the scan variable. */
+extern void stability_scan_plot_implot(const StabilityScanPlotData& d, const std::string& title);
+
 /**
  * @brief Plots eigenvalues in the complex plane.
  * @param eigvals List of eigenvalues.
@@ -151,6 +186,7 @@ struct OPFVisualData {
     Eigen::MatrixXd bus_entire_ac;
     Eigen::MatrixXd branch_entire_ac;
     Eigen::MatrixXd gen_entire_ac;
+    std::vector<Eigen::MatrixXd> res_ac;
 
     Eigen::MatrixXd bus_dc;
     Eigen::MatrixXd branch_dc;
@@ -159,17 +195,21 @@ struct OPFVisualData {
     Eigen::VectorXd vn2_dc_k;
     Eigen::VectorXd ps_dc_k;
     Eigen::VectorXd qs_dc_k;
-    Eigen::MatrixXd pij_dc_k;
+    Eigen::VectorXd v2c_dc_k;   ///< squared voltage at the converter node (behind transformer and reactor), pu
+    opf::PairTable<double> pij_dc_k;   ///< DC flow per bus pair with a branch
 
     std::vector<int> nbuses_ac;
     std::vector<int> ngens_ac;
 
     std::vector<Eigen::VectorXd> vn2_ac_k;
+    std::vector<Eigen::VectorXd> theta_ac_k;   ///< bus voltage angles (rad), per AC grid
     std::vector<Eigen::VectorXd> pgen_ac_k;
     std::vector<Eigen::VectorXd> qgen_ac_k;
+    std::vector<Eigen::VectorXd> pres_ac_k;
+    std::vector<Eigen::VectorXd> qres_ac_k;
 
-    std::vector<Eigen::MatrixXd> pij_ac_k;
-    std::vector<Eigen::MatrixXd> qij_ac_k;
+    std::vector<opf::PairTable<double>> pij_ac_k;   ///< AC flows per bus pair with a branch
+    std::vector<opf::PairTable<double>> qij_ac_k;
 
     int    nconvs_dc;
     int    nbuses_dc;
@@ -190,4 +230,11 @@ struct OPFVisualData {
  */
 void viz_opf(const OPFVisualData& data);
 
-#endif // HARMONY_UI_VISUALIZATION_H
+/**
+ * @brief Write the OPF solution as CSV tables in the output folder (used by the web GUI and scripts):
+ *        opf_ac_buses.csv, opf_ac_branches.csv, opf_generators.csv, opf_dc_buses.csv,
+ *        opf_dc_branches.csv, opf_converters.csv (MW, MVAr, p.u., degrees).
+ */
+void write_opf_results_csv(const OPFVisualData& data);
+
+#endif // _VISUALIZATION_H_

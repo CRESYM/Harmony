@@ -5,6 +5,10 @@
 #include "Bus.h"
 #include "Elements/Element.h"
 
+using namespace std;
+using namespace std::complex_literals;
+using namespace Eigen;
+
 // Constructor for Bus
 Bus::Bus(const std::string& name, const std::string& location, int number) : busName(name), numberPins(number), busLocation(location) {
     if (number <= 0) {
@@ -47,14 +51,14 @@ void Bus::computePowerFlowAC(std::map<std::string, double>& busAC,
     std::map<std::string, double>& globalParams) const {
     for (auto& [key, value] : busOPFInfo)
         busAC[key] = value;
-    busAC["area"] = (int)busLocation[2] - '0'; // Example of setting area based on busLocation
-	busAC["grid"] = (int)busLocation[2] - '0'; // Example of setting grid based on busLocation
+    busAC["area"] = locationAreaNumber(busLocation); // Example of setting area based on busLocation
+	busAC["grid"] = locationAreaNumber(busLocation); // Example of setting grid based on busLocation
 }
 void Bus::computePowerFlowDC(std::map<std::string, double>& busDC,
     std::map<std::string, double>& globalParams) const {
     for (auto& [key, value] : busOPFInfo)
         busDC[key] = value;
-    busDC["area"] = (int)busLocation[2] - '0'; // Example of setting area based on busLocation
-	busDC["grid"] = (int)busLocation[2] - '0'; // Example of setting grid based on busLocation
+    busDC["area"] = locationAreaNumber(busLocation); // Example of setting area based on busLocation
+	busDC["grid"] = locationAreaNumber(busLocation); // Example of setting grid based on busLocation
 }
 

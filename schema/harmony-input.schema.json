@@ -1,0 +1,663 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CRESYM/Harmony/schema/harmony-input.schema.json",
+  "title": "Harmony JSON simulation file",
+  "description": "Machine-readable description of the Harmony JSON input format (schema version 1). Mirrors the strict checks in src/json/json_validator.cpp; the C++ validator remains the final authority (it also resolves parameter names and SymEngine expressions). Component and computation types are matched case-insensitively by Harmony; use lower case here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["simulation", "buses", "components"],
+  "properties": {
+    "simulation": { "$ref": "#/$defs/simulation" },
+    "parameters": {
+      "description": "Named numeric constants (Type A). Referenced by name from numeric fields.",
+      "type": "object",
+      "additionalProperties": { "type": "number" }
+    },
+    "buses": {
+      "type": "array",
+      "description": "Non-empty, except for cases whose computations all read their network from src/data CSV files (opf with case_name).",
+      "items": { "$ref": "#/$defs/bus" }
+    },
+    "components": {
+      "type": "array",
+      "description": "Non-empty, except for CSV-case OPF files (see buses).",
+      "items": { "$ref": "#/$defs/component" }
+    },
+    "computations": {
+      "type": "array",
+      "items": { "oneOf": [ { "$ref": "#/$defs/c_stability_scan" }, { "$ref": "#/$defs/computation" } ] }
+    }
+  },
+
+  "$defs": {
+    "numberOrRef": {
+      "description": "A number, or the name of a root/local parameter.",
+      "oneOf": [ { "type": "number" }, { "type": "string", "minLength": 1 } ]
+    },
+    "namedScalars": { "type": "object", "additionalProperties": { "$ref": "#/$defs/numberOrRef" } },
+    "namedControllers": {
+      "type": "object",
+      "description": "loop name -> false (off) or { type: PI|P (default PI), kp, ki, ref }",
+      "additionalProperties": { "anyOf": [ { "type": "boolean" }, { "type": "null" },
+        { "type": "object", "additionalProperties": false, "required": ["kp"],
+          "properties": { "type": { "enum": ["PI", "P"] }, "kp": { "$ref": "#/$defs/numberOrRef" }, "ki": { "$ref": "#/$defs/numberOrRef" },
+            "ref": { "anyOf": [ { "$ref": "#/$defs/numberOrRef" }, { "$ref": "#/$defs/numberOrRefArray" } ] } } } ] }
+    },
+    "namedFilters": {
+      "type": "object",
+      "description": "filter name -> false (off) or { T, zeta, omega_n } (mmc, omega_n in rad/s) or { shape, T, zeta, f, T_lead } (wt4_plant, 2lc; f in Hz)",
+      "additionalProperties": { "anyOf": [ { "type": "boolean" }, { "type": "null" },
+        { "type": "object", "additionalProperties": false,
+          "properties": { "shape": { "anyOf": [ { "enum": ["low_pass", "high_reject", "moving_average", "lead_lag", "butterworth3"] }, { "type": "number" } ] },
+            "T": { "$ref": "#/$defs/numberOrRef" }, "zeta": { "$ref": "#/$defs/numberOrRef" }, "f": { "$ref": "#/$defs/numberOrRef" },
+            "omega_n": { "$ref": "#/$defs/numberOrRef" },
+            "T_lead": { "$ref": "#/$defs/numberOrRef" } } } ] }
+    },
+    "numberOrRefArray": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/numberOrRef" }
+    },
+    "frequencyRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": { "type": "number", "exclusiveMinimum": 0 },
+        "end": { "type": "number", "exclusiveMinimum": 0 },
+        "step": { "type": "number", "exclusiveMinimum": 0, "description": "only sets the number of points, (end - start) / step + 1, of the logarithmic grid; not an increment" },
+        "points": { "type": "integer", "minimum": 2, "description": "number of points of the logarithmic grid from start to end (0 < start < end)" },
+        "frequencies": { "type": "array", "minItems": 1, "items": { "type": "number", "not": { "const": 0 } }, "description": "explicit frequencies in Hz: finite and non-zero; negative values are allowed" }
+      }
+    },
+    "connection": {
+      "type": "object",
+      "required": ["bus_id"],
+      "additionalProperties": false,
+      "properties": {
+        "bus_id": { "type": "string", "minLength": 1 },
+        "terminal": {
+          "description": "Component terminal index (1 = first/AC side, 2 = second/DC side). Default 1.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+
+    "simulation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "output_directory": { "type": "string", "default": "./files" },
+        "csv_precision": { "type": "integer", "minimum": 1, "maximum": 17, "description": "Significant digits in result CSV files (default 6; 12-17 for benchmarks)" },
+        "frequency_range": { "$ref": "#/$defs/frequencyRange" },
+        "nominal_power": { "type": "number", "default": 100.0, "description": "Base MVA for OPF" },
+        "nominal_voltage": { "type": "number", "default": 345.0, "description": "AC base kV for OPF" },
+        "dc_nominal_voltage": { "type": "number", "default": 400.0, "description": "DC base kV for hybrid OPF" },
+        "omega": { "type": "number", "exclusiveMinimum": 0, "description": "Network angular frequency omega_0 (rad/s): dq transformation of every element, numeric impedances (L = X/omega_0), OPF and the default time-domain frequency. Default: the rated frequency the plants, machines, 2LC and MMC (omega_0) agree on, else 2 pi 50 with a warning (the network-wide frequency-domain studies then fail until omega is given)" },
+        "opf_solver": { "enum": ["auto", "gurobi", "clarabel", "scip", "ipopt"], "default": "auto", "description": "solver of every OPF of the case (also the OPF before a stability study); auto = --opf-solver, else HARMONY_OPF_SOLVER, else the first solver of the build that can solve the model (gurobi, clarabel, ipopt, scip)" }
+      }
+    },
+
+    "bus": {
+      "type": "object",
+      "required": ["id", "pins"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "location": { "type": "string", "default": "AC1", "description": "Area label (AC1, DC1, ...)" },
+        "pins": { "type": "number", "minimum": 1, "description": "Phases / conductors" },
+        "enabled": { "type": "boolean", "default": true },
+        "opf_info": { "type": "object", "additionalProperties": { "type": "number" },
+                      "not": { "anyOf": [ { "required": ["Gs"] }, { "required": ["Bs"] } ] },
+                      "description": "OPF bus data overriding the defaults: Vmax, Vmin (p.u.), baseKV (voltage base of the bus in kV where it differs from simulation.nominal_voltage, or dc_nominal_voltage for a DC bus; only a transformer joins AC buses of different bases), ... A bus shunt is not OPF data (no Gs, Bs): connect a resistor, capacitor or inductor from the bus to ground." }
+      }
+    },
+
+    "componentCommon": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "location": { "type": "string", "minLength": 1 },
+        "pins": { "$ref": "#/$defs/numberOrRef" },
+        "enabled": { "type": "boolean", "default": true },
+        "connected_bus": { "$ref": "#/$defs/connection" },
+        "connected_buses": { "type": "array", "items": { "$ref": "#/$defs/connection" } },
+        "local_parameters": { "type": "object", "additionalProperties": { "type": "number" } },
+        "opf_info": { "not": { "anyOf": [ { "required": ["b"] }, { "required": ["ratio"] }, { "required": ["angle"] }, { "required": ["status"] }, { "required": ["Pg"] }, { "required": ["Qg"] }, { "required": ["mBase"] }, { "required": ["type_dc"] }, { "required": ["type_ac"] }, { "required": ["droop"] }, { "required": ["Pdcset"] }, { "required": ["Vdcset"] }, { "required": ["Vtar"] } ] }, "description": "OPF data only: limits, costs, ratings, Ref, Vg, angle limits, converter losses. Not here: line charging b (a pi_line), ratio and angle (transformer windings), status (enabled: false), Pg, Qg and mBase (generator operating_point and machine.S_MVA), type_dc, type_ac, droop, Pdcset, Vdcset and Vtar (the control loops of the converter and their references)" }
+      }
+    },
+
+    "component": {
+      "allOf": [ { "$ref": "#/$defs/componentCommon" } ],
+      "oneOf": [
+        { "$ref": "#/$defs/c_passive" },
+        { "$ref": "#/$defs/c_impedance" },
+        { "$ref": "#/$defs/c_admittance" },
+        { "$ref": "#/$defs/c_source" },
+        { "$ref": "#/$defs/c_generator" },
+        { "$ref": "#/$defs/c_dc_source" },
+        { "$ref": "#/$defs/c_switch" },
+        { "$ref": "#/$defs/c_transmission_line" },
+        { "$ref": "#/$defs/c_pi_line" },
+        { "$ref": "#/$defs/c_transformer_classic" },
+        { "$ref": "#/$defs/c_transformer_real" },
+        { "$ref": "#/$defs/c_cable" },
+        { "$ref": "#/$defs/c_overhead_line" },
+        { "$ref": "#/$defs/c_converter" },
+        { "$ref": "#/$defs/c_res_plant" }
+      ]
+    },
+
+    "c_passive": {
+      "title": "load, load_pq, resistor, inductor, capacitor",
+      "required": ["location", "pins", "values"],
+      "properties": {
+        "type": { "enum": ["load", "load_pq", "resistor", "inductor", "capacitor"] },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true, "opf_info": true,
+        "values": { "$ref": "#/$defs/numberOrRefArray" }
+      },
+      "additionalProperties": false
+    },
+
+    "c_impedance": {
+      "title": "impedance",
+      "required": ["location", "pins"],
+      "properties": {
+        "type": { "const": "impedance" },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true, "opf_info": true,
+        "values": { "$ref": "#/$defs/numberOrRefArray" },
+        "complex": { "$ref": "#/$defs/numberOrRefArray", "minItems": 2, "maxItems": 2, "description": "[R, X]" }
+      },
+      "additionalProperties": false,
+      "oneOf": [ { "required": ["values"] }, { "required": ["complex"] } ]
+    },
+
+    "c_admittance": {
+      "title": "admittance",
+      "required": ["location", "pins", "values"],
+      "properties": {
+        "type": { "const": "admittance" },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true, "opf_info": true,
+        "values": { "$ref": "#/$defs/numberOrRefArray" }
+      },
+      "additionalProperties": false
+    },
+
+    "opfInfo": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/numberOrRef" },
+      "description": "OPF data for built-network OPF (Pmax, Pmin, Qmax, Qmin, c2, c1, c0, Vmax, Vmin, Vg, Ref, ...)"
+    },
+
+    "c_source": {
+      "title": "ac_source",
+      "required": ["location", "pins", "values", "voltage"],
+      "properties": {
+        "type": { "const": "ac_source" },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true,
+        "values": { "$ref": "#/$defs/numberOrRefArray" },
+        "voltage": { "$ref": "#/$defs/numberOrRef" },
+        "angle": { "$ref": "#/$defs/numberOrRef", "description": "Phase angle of the voltage in DQsym, degrees (phase a = V sin(wt + angle)); default 0" },
+        "opf_info": { "$ref": "#/$defs/opfInfo" }
+      },
+      "additionalProperties": false
+    },
+
+    "c_generator": {
+      "title": "generator",
+      "description": "Synchronous generator: dq machine (field, d-axis damper, one or two q-axis dampers; standard data), optional exciter, governor and power system stabiliser (one control class, Sg_controls). Per unit on S_MVA / V_kV unless noted.",
+      "required": ["location", "voltage"],
+      "properties": {
+        "type": { "const": "generator" },
+        "id": true, "location": true, "enabled": true,
+        "pins": { "const": 3 },
+        "connected_bus": true, "connected_buses": true, "local_parameters": true,
+        "voltage": { "$ref": "#/$defs/numberOrRef", "description": "LL RMS voltage set-point (V); OPF Vg" },
+        "values": { "$ref": "#/$defs/numberOrRefArray", "description": "legacy (former phasor model), ignored" },
+        "opf_info": { "$ref": "#/$defs/opfInfo" },
+        "machine": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "S_MVA": { "$ref": "#/$defs/numberOrRef", "description": "rating (default: 1.1 x max(Pmax, |Qmax|, |Qmin|) of opf_info, else 100)" },
+            "V_kV": { "$ref": "#/$defs/numberOrRef", "description": "rated LL RMS voltage (default: voltage)" },
+            "f_Hz": { "$ref": "#/$defs/numberOrRef" },
+            "Ra": { "$ref": "#/$defs/numberOrRef" }, "Xl": { "$ref": "#/$defs/numberOrRef" },
+            "Xd": { "$ref": "#/$defs/numberOrRef" }, "Xd_p": { "$ref": "#/$defs/numberOrRef" }, "Xd_pp": { "$ref": "#/$defs/numberOrRef" },
+            "Xq": { "$ref": "#/$defs/numberOrRef" }, "Xq_p": { "$ref": "#/$defs/numberOrRef", "description": "0 = one q-axis damper" },
+            "Xq_pp": { "$ref": "#/$defs/numberOrRef" },
+            "Td0_p": { "$ref": "#/$defs/numberOrRef" }, "Td0_pp": { "$ref": "#/$defs/numberOrRef" },
+            "Tq0_p": { "$ref": "#/$defs/numberOrRef" }, "Tq0_pp": { "$ref": "#/$defs/numberOrRef" },
+            "H": { "$ref": "#/$defs/numberOrRef" }, "D": { "$ref": "#/$defs/numberOrRef" }
+          }
+        },
+        "exciter": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "type": { "enum": ["none", "st1a", "sexs", "ac1a"], "description": "st1a: static; sexs: simplified (lead-lag TC/TB, K = KA, TE); ac1a: IEEE 421.5 AC1A" },
+            "TR": { "$ref": "#/$defs/numberOrRef" }, "TS": { "$ref": "#/$defs/numberOrRef", "description": "terminal-voltage smoothing ahead of TR (s), 0 = none" }, "KA": { "$ref": "#/$defs/numberOrRef" }, "TA": { "$ref": "#/$defs/numberOrRef" },
+            "TC": { "$ref": "#/$defs/numberOrRef" }, "TB": { "$ref": "#/$defs/numberOrRef" },
+            "Efd_max": { "$ref": "#/$defs/numberOrRef" }, "Efd_min": { "$ref": "#/$defs/numberOrRef" },
+            "TE": { "$ref": "#/$defs/numberOrRef" }, "VA_max": { "$ref": "#/$defs/numberOrRef" }, "VA_min": { "$ref": "#/$defs/numberOrRef" }, "VR_max": { "$ref": "#/$defs/numberOrRef" }, "VR_min": { "$ref": "#/$defs/numberOrRef" }, "KE": { "$ref": "#/$defs/numberOrRef" }, "KF": { "$ref": "#/$defs/numberOrRef" }, "TF": { "$ref": "#/$defs/numberOrRef" }, "KC": { "$ref": "#/$defs/numberOrRef" }, "KD": { "$ref": "#/$defs/numberOrRef" }, "E1": { "$ref": "#/$defs/numberOrRef" }, "SE1": { "$ref": "#/$defs/numberOrRef" }, "E2": { "$ref": "#/$defs/numberOrRef" }, "SE2": { "$ref": "#/$defs/numberOrRef" }
+          }
+        },
+        "governor": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "type": { "enum": ["none", "tgov1", "hygov"], "description": "tgov1: steam with reheat; hygov: hydro (PSS/E HYGOV)" },
+            "R": { "$ref": "#/$defs/numberOrRef" }, "T1": { "$ref": "#/$defs/numberOrRef" }, "T2": { "$ref": "#/$defs/numberOrRef" },
+            "T3": { "$ref": "#/$defs/numberOrRef" }, "Vmax": { "$ref": "#/$defs/numberOrRef" }, "Vmin": { "$ref": "#/$defs/numberOrRef" },
+            "Dt": { "$ref": "#/$defs/numberOrRef" },
+            "r": { "$ref": "#/$defs/numberOrRef" }, "Tr": { "$ref": "#/$defs/numberOrRef" }, "Tf": { "$ref": "#/$defs/numberOrRef" }, "Tg": { "$ref": "#/$defs/numberOrRef" }, "Velm": { "$ref": "#/$defs/numberOrRef" }, "Gmax": { "$ref": "#/$defs/numberOrRef" }, "Gmin": { "$ref": "#/$defs/numberOrRef" }, "Tw": { "$ref": "#/$defs/numberOrRef" }, "At": { "$ref": "#/$defs/numberOrRef" }, "Dturb": { "$ref": "#/$defs/numberOrRef" }, "qNL": { "$ref": "#/$defs/numberOrRef" }
+          }
+        },
+        "pss": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "type": { "enum": ["none", "pss1a", "pss2b"], "description": "pss1a: speed input, washout and two lead-lags. pss2b (IEEE 421.5): speed (Tw1, Tw2, T6) and electrical power (Tw3, Tw4, Ks2/(1+sT7)), ramp-tracking filter [(1+sT8)/(1+sT9)^M]^N, gain Ks1, lead-lags T1/T2, T3/T4, T10/T11. Both add to the exciter reference" },
+            "Ks1": { "$ref": "#/$defs/numberOrRef" }, "Ks2": { "$ref": "#/$defs/numberOrRef", "description": "T7/(2H)" }, "Ks3": { "$ref": "#/$defs/numberOrRef" }, "Tw1": { "$ref": "#/$defs/numberOrRef" }, "Tw2": { "$ref": "#/$defs/numberOrRef" }, "Tw3": { "$ref": "#/$defs/numberOrRef" }, "Tw4": { "$ref": "#/$defs/numberOrRef" }, "T6": { "$ref": "#/$defs/numberOrRef" }, "T7": { "$ref": "#/$defs/numberOrRef" }, "T8": { "$ref": "#/$defs/numberOrRef" }, "T9": { "$ref": "#/$defs/numberOrRef" }, "T10": { "$ref": "#/$defs/numberOrRef" }, "T11": { "$ref": "#/$defs/numberOrRef" }, "M": { "$ref": "#/$defs/numberOrRef" }, "N": { "$ref": "#/$defs/numberOrRef" },
+            "Ks": { "$ref": "#/$defs/numberOrRef" }, "Tw": { "$ref": "#/$defs/numberOrRef" }, "T1": { "$ref": "#/$defs/numberOrRef" }, "T2": { "$ref": "#/$defs/numberOrRef" }, "T3": { "$ref": "#/$defs/numberOrRef" }, "T4": { "$ref": "#/$defs/numberOrRef" }, "Vs_max": { "$ref": "#/$defs/numberOrRef" }, "Vs_min": { "$ref": "#/$defs/numberOrRef" }
+          }
+        },
+        "units": { "$ref": "#/$defs/numberOrRef", "default": 1, "description": "number of identical machines in parallel" },
+        "ideal_transformer": { "type": "object", "additionalProperties": false, "description": "ideal unit transformer between the machine terminal and the bus", "properties": { "grid_voltage": { "$ref": "#/$defs/numberOrRef", "description": "nominal line-to-line RMS voltage (V) of the connection bus; 0 = no transformer" } } },
+        "grid_voltage": { "$ref": "#/$defs/numberOrRef", "description": "old form of ideal_transformer.grid_voltage (still read)" },
+        "operating_point": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "P_MW": { "$ref": "#/$defs/numberOrRef" }, "Q_MVAr": { "$ref": "#/$defs/numberOrRef" },
+            "V_pu": { "$ref": "#/$defs/numberOrRef" }, "angle_deg": { "$ref": "#/$defs/numberOrRef" }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "c_dc_source": {
+      "title": "dc_source",
+      "required": ["location", "pins", "voltage"],
+      "properties": {
+        "type": { "const": "dc_source" },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true, "opf_info": true,
+        "voltage": { "oneOf": [ { "$ref": "#/$defs/numberOrRef" }, { "$ref": "#/$defs/numberOrRefArray" } ] },
+        "resistance": { "$ref": "#/$defs/numberOrRef" },
+        "values": { "$ref": "#/$defs/numberOrRefArray" }
+      },
+      "additionalProperties": false
+    },
+
+    "c_switch": {
+      "title": "switch",
+      "required": ["location", "pins"],
+      "properties": {
+        "type": { "const": "switch" },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true, "opf_info": true,
+        "state": { "type": "array", "items": { "type": "boolean" } },
+        "closed": { "type": "boolean" }
+      },
+      "additionalProperties": false,
+      "anyOf": [ { "required": ["state"] }, { "required": ["closed"] } ]
+    },
+
+    "c_transmission_line": {
+      "title": "transmission_line",
+      "required": ["location", "pins", "values"],
+      "properties": {
+        "type": { "const": "transmission_line" },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true, "opf_info": true,
+        "values": { "$ref": "#/$defs/numberOrRefArray", "minItems": 5, "maxItems": 5, "description": "[R, L, G, C, length]" },
+        "sections": { "$ref": "#/$defs/numberOrRef", "description": "DQsym/state space: number of lumped T-sections (default: automatic, sections <= wavelength/10 at 2 kHz)" },
+        "fit_frequency": { "$ref": "#/$defs/numberOrRef", "description": "DQsym/state space: frequency (Hz) at which R', L', G', C' are taken (default 50)" },
+        "line_model": { "enum": ["ladder", "wideband"], "description": "DQsym/state space: lumped ladder with R', L' frozen at fit_frequency (default) or wideband (frequency-dependent series impedance fitted with a passive real-pole network)" },
+        "wideband_max_frequency": { "$ref": "#/$defs/numberOrRef", "description": "wideband: upper end of the fitted band (Hz, default 10000)" },
+        "wideband_poles": { "$ref": "#/$defs/numberOrRef", "description": "wideband: number of real poles (default: one per decade, at least 3)" },
+        "front_damping": { "$ref": "#/$defs/numberOrRef", "description": "wideband, time domain: fraction of the section inductance damped at the ladder cut-off, removes the overshoot at travelling-wave fronts (0 = off, 0.1 recommended for switching transients, with sections of about 2.5 km for an overhead line)" },
+        "dc_resistance_scale": { "$ref": "#/$defs/numberOrRef", "description": "wideband: scale of the fitted DC resistance (1 = conductor data; PSCAD cable with its DC correction: 0.979)" }
+      },
+      "additionalProperties": false
+    },
+
+    "c_pi_line": {
+      "title": "pi_line",
+      "required": ["location", "pins", "values"],
+      "properties": {
+        "type": { "const": "pi_line" },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true, "opf_info": true,
+        "values": { "$ref": "#/$defs/numberOrRefArray", "minItems": 5, "maxItems": 5, "description": "[R, L, G, C, length] per unit length, as transmission_line; one nominal pi section: series (R + sL) length, (G + sC) length / 2 at each end. A lumped branch from per-unit data: [r Zbase, x Zbase / omega_0, 0, b / (omega_0 Zbase), 1]" }
+      },
+      "additionalProperties": false
+    },
+
+    "transformerNeutral": {
+      "enum": ["grounded", "floating"],
+      "description": "star-winding neutral: grounded (default) or floating (no zero-sequence current in that winding); not for a delta winding"
+    },
+
+    "c_transformer_classic": {
+      "title": "transformer_classic family",
+      "required": ["location", "pins", "values"],
+      "properties": {
+        "type": { "enum": ["transformer_classic", "transformer_yy", "transformer_deltay", "transformer_ydelta", "transformer_deltadelta"] },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true, "opf_info": true,
+        "neutral_primary": { "$ref": "#/$defs/transformerNeutral" },
+        "neutral_secondary": { "$ref": "#/$defs/transformerNeutral" },
+        "values": {
+          "type": "object",
+          "required": ["R_primary", "L_primary", "R_secondary", "L_secondary", "M"],
+          "properties": {
+            "R_primary": { "$ref": "#/$defs/numberOrRef" },
+            "L_primary": { "$ref": "#/$defs/numberOrRef" },
+            "R_secondary": { "$ref": "#/$defs/numberOrRef" },
+            "L_secondary": { "$ref": "#/$defs/numberOrRef" },
+            "M": { "$ref": "#/$defs/numberOrRef" }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "c_transformer_real": {
+      "title": "transformer_real family",
+      "required": ["location", "pins", "values"],
+      "properties": {
+        "type": { "enum": ["transformer_real", "transformer_yy_real", "transformer_deltay_real", "transformer_ydelta_real", "transformer_deltadelta_real"] },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true, "opf_info": true,
+        "neutral_primary": { "$ref": "#/$defs/transformerNeutral" },
+        "neutral_secondary": { "$ref": "#/$defs/transformerNeutral" },
+        "values": {
+          "type": "object",
+          "required": ["R_primary", "L_primary", "R_secondary", "L_secondary", "turns_ratio", "phase_shift"],
+          "properties": {
+            "R_primary": { "$ref": "#/$defs/numberOrRef" },
+            "L_primary": { "$ref": "#/$defs/numberOrRef" },
+            "R_secondary": { "$ref": "#/$defs/numberOrRef" },
+            "L_secondary": { "$ref": "#/$defs/numberOrRef" },
+            "turns_ratio": { "$ref": "#/$defs/numberOrRef", "description": "primary/secondary voltage ratio; the OPF uses it as a fixed ratio at the primary side (one AC voltage base; outside 0.5..2 warned)" },
+            "phase_shift": { "$ref": "#/$defs/numberOrRef", "description": "rad; Vp/Vs = a exp(j phi) in the positive sequence, made by the windings (three pins): the same shift in the OPF, the frequency-domain studies and the time domain" },
+            "R_magnetizing": { "$ref": "#/$defs/numberOrRef" },
+            "L_magnetizing": { "$ref": "#/$defs/numberOrRef" }
+          },
+          "dependentRequired": { "R_magnetizing": ["L_magnetizing"], "L_magnetizing": ["R_magnetizing"] }
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "c_cable": {
+      "title": "cable",
+      "required": ["location", "cable_type", "length", "earth", "conductors", "insulators", "positions"],
+      "properties": {
+        "type": { "const": "cable" },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true, "opf_info": true,
+        "cable_type": { "type": "string" },
+        "length": { "$ref": "#/$defs/numberOrRef" },
+        "earth": { "$ref": "#/$defs/numberOrRefArray", "minItems": 3, "maxItems": 3 },
+        "conductors": { "type": "array", "items": { "type": "object", "required": ["id"] } },
+        "insulators": { "type": "array", "items": { "type": "object", "required": ["id"] } },
+        "positions": { "type": "array", "items": { "$ref": "#/$defs/numberOrRefArray", "minItems": 2, "maxItems": 2 } },
+        "sections": { "$ref": "#/$defs/numberOrRef", "description": "DQsym/state space: number of lumped T-sections (default: automatic, sections <= wavelength/10 at 2 kHz)" },
+        "fit_frequency": { "$ref": "#/$defs/numberOrRef", "description": "DQsym/state space: frequency (Hz) at which R', L', G', C' are taken (default 50)" },
+        "line_model": { "enum": ["ladder", "wideband"], "description": "DQsym/state space: lumped ladder with R', L' frozen at fit_frequency (default) or wideband (frequency-dependent series impedance fitted with a passive real-pole network)" },
+        "wideband_max_frequency": { "$ref": "#/$defs/numberOrRef", "description": "wideband: upper end of the fitted band (Hz, default 10000)" },
+        "wideband_poles": { "$ref": "#/$defs/numberOrRef", "description": "wideband: number of real poles (default: one per decade, at least 3)" },
+        "front_damping": { "$ref": "#/$defs/numberOrRef", "description": "wideband, time domain: fraction of the section inductance damped at the ladder cut-off, removes the overshoot at travelling-wave fronts (0 = off, 0.1 recommended for switching transients, with sections of about 2.5 km for an overhead line)" },
+        "dc_resistance_scale": { "$ref": "#/$defs/numberOrRef", "description": "wideband: scale of the fitted DC resistance (1 = conductor data; PSCAD cable with its DC correction: 0.979)" }
+      },
+      "additionalProperties": false
+    },
+
+    "c_overhead_line": {
+      "title": "overhead_line",
+      "required": ["earth", "conductor", "groundwire"],
+      "properties": {
+        "type": { "const": "overhead_line" },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true, "opf_info": true,
+        "length": { "$ref": "#/$defs/numberOrRef", "description": "metres" },
+        "length_km": { "$ref": "#/$defs/numberOrRef" },
+        "transposed": { "type": "boolean", "default": false, "description": "ideal transposition: equal self and equal mutual per-length impedances and potential coefficients (means of the untransposed line); three phases only" },
+        "sections": { "$ref": "#/$defs/numberOrRef", "description": "DQsym/state space: number of lumped T-sections (default: automatic, sections <= wavelength/10 at 2 kHz)" },
+        "fit_frequency": { "$ref": "#/$defs/numberOrRef", "description": "DQsym/state space: frequency (Hz) at which R', L', G', C' are taken (default 50)" },
+        "line_model": { "enum": ["ladder", "wideband"], "description": "DQsym/state space: lumped ladder with R', L' frozen at fit_frequency (default) or wideband (frequency-dependent series impedance fitted with a passive real-pole network)" },
+        "wideband_max_frequency": { "$ref": "#/$defs/numberOrRef", "description": "wideband: upper end of the fitted band (Hz, default 10000)" },
+        "wideband_poles": { "$ref": "#/$defs/numberOrRef", "description": "wideband: number of real poles (default: one per decade, at least 3)" },
+        "front_damping": { "$ref": "#/$defs/numberOrRef", "description": "wideband, time domain: fraction of the section inductance damped at the ladder cut-off, removes the overshoot at travelling-wave fronts (0 = off, 0.1 recommended for switching transients, with sections of about 2.5 km for an overhead line)" },
+        "dc_resistance_scale": { "$ref": "#/$defs/numberOrRef", "description": "wideband: scale of the fitted DC resistance (1 = conductor data; PSCAD cable with its DC correction: 0.979)" },
+        "earth": { "$ref": "#/$defs/numberOrRefArray", "minItems": 3, "maxItems": 3 },
+        "conductor": {
+          "type": "object",
+          "required": ["organization", "number_bundles", "geometry"],
+          "additionalProperties": false,
+          "properties": {
+            "organization": { "type": "string" },
+            "number_bundles": { "$ref": "#/$defs/numberOrRefArray" },
+            "geometry": { "$ref": "#/$defs/numberOrRefArray" },
+            "rc": { "$ref": "#/$defs/numberOrRef" },
+            "Rdc": { "$ref": "#/$defs/numberOrRef" },
+            "dsag": { "$ref": "#/$defs/numberOrRef" },
+            "dsb": { "$ref": "#/$defs/numberOrRef" },
+            "gc": { "$ref": "#/$defs/numberOrRef", "description": "Shunt conductance per conductor [S/m], default 1e-11" },
+            "positions": { "type": "array", "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/numberOrRef" } }, "description": "[[x, y], ...] in m: bundle centres before sag, one per bundle; used only with \"organization\": \"absolute\"" }
+          }
+        },
+        "groundwire": {
+          "type": "object",
+          "required": ["count"],
+          "additionalProperties": false,
+          "properties": {
+            "count": { "$ref": "#/$defs/numberOrRef" },
+            "geometry": { "$ref": "#/$defs/numberOrRefArray" },
+            "mu_g": { "$ref": "#/$defs/numberOrRef" }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [ { "required": ["length"] }, { "required": ["length_km"] } ]
+    },
+
+    "c_converter": {
+      "title": "mmc, 2lc",
+      "required": ["location", "converter"],
+      "properties": {
+        "type": { "enum": ["mmc", "2lc"] },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true,
+        "converter": { "$ref": "#/$defs/namedScalars", "description": "converter values (mmc: omega_0, P_nom, Q_nom, theta_nom, V_ac, P_dc, V_dc, L_arm, R_arm, C_arm, N_sm, L_reactor, R_reactor, t_delay, [pade_order]; 2lc: omega_0, P_nom, Q_nom, theta_nom, V_ac, P_dc, V_dc, L_reactor, R_reactor, t_delay, [pade_order, C_f, L_f2, R_f2, R_damp, L_damp, C_damp])" },
+        "controllers": { "$ref": "#/$defs/namedControllers", "description": "control loops (absent = off): pll, dc_voltage, active_power, ac_voltage, reactive_power, energy, zcc, occ, ccc, droop, gfm (mmc droop: { type: P, kp [W/V], ref [V_dc,ref in V, 0 = operating point] }, the P-V_dc droop on active_power, same as control_options.dc_droop_W_per_V / dc_droop_ref_V; needs active_power + occ, not with dc_voltage or gfm; the OPF enters a droop station as type_dc 3 with droop = -1e3 / (k DCbaseKV) pu/MW, Pdcset = P* in MW, Vdcset = V_dc,ref / (1e3 DCbaseKV); opf_info overrides) (2lc: required, no energy, zcc, ccc, droop; gfm in the 2lc form { kp, ki, ref: [type, T_r, tau_f, damping, k2, tau_v] }; 2lc extras: frequency_droop { type: P, kp [W per rad/s], ref [rad/s]; the operating point holds with active_power ref = P_nom - kp ref }, cf_compensation true/false, voltage_droop { type: P, kp [V per var], ref [var] } (Q-V droop inside ac_voltage))" },
+        "filters": { "$ref": "#/$defs/namedFilters", "description": "measurement filters (absent = off). mmc: ac_voltage_dq, ac_voltage, active_power, reactive_power, dc_voltage; 2lc: pll_voltage, ff_voltage, power_meter, voltage_meter (shape low_pass or butterworth3)" },
+        "opf_info": { "$ref": "#/$defs/opfInfo" },
+        "control_options": {
+          "type": "object",
+          "description": "mmc only: decoupling and current-limit/anti-windup options (defaults reproduce the original model)",
+          "additionalProperties": false,
+          "properties": {
+            "decoupling_frequency": { "enum": ["pll", "nominal"], "description": "OCC/CCC decoupling at omega_0 + PLL deviation (default) or omega_0" },
+            "decoupling_reactance_ohm": { "type": "number", "minimum": 0, "description": "OCC decoupling reactance at omega_0 (default omega_0 L_eq)" },
+            "ccc_decoupling": { "type": "boolean", "description": "2 omega L_arm decoupling in the circulating-current controller (default true)" },
+            "island_voltage_loop": { "type": "object", "additionalProperties": false, "description": "Grid-forming (V/f) station: AC-voltage loop on the internal voltage, E = (Vdc_base / 2) (feedforward V_dc / Vdc_base + PI); PI on gain (V_ref - V_m) / V_base, limited to +-limit_pu with back-calculation; V_m behind the series impedance (r_ohm, x_ohm) after a first-order rms meter (PSCAD VSCControl1, idmode 2)", "properties": { "kp": { "type": "number", "minimum": 0 }, "ti_s": { "type": "number", "exclusiveMinimum": 0 }, "gain": { "type": "number", "exclusiveMinimum": 0 }, "limit_pu": { "type": "number", "exclusiveMinimum": 0 }, "meter_T_s": { "type": "number", "exclusiveMinimum": 0 }, "V_base_V": { "type": "number", "exclusiveMinimum": 0 }, "Vdc_base_V": { "type": "number", "exclusiveMinimum": 0 }, "feedforward": { "type": "number" }, "r_ohm": { "type": "number" }, "x_ohm": { "type": "number" } }, "required": ["ti_s", "V_base_V", "Vdc_base_V"] },
+            "dc_voltage_limiter": { "type": "object", "additionalProperties": false, "description": "P station: KVdcLim x (excess of V_dc beyond the band) added to the P-PI output (PSCAD VSCControl1)", "properties": { "gain": { "type": "number", "minimum": 0 }, "low_pu": { "type": "number" }, "high_pu": { "type": "number" }, "S_base_VA": { "type": "number", "exclusiveMinimum": 0 }, "V_base_V": { "type": "number", "exclusiveMinimum": 0 } } },
+            "p_ref_max_W": { "type": "number", "minimum": 0, "description": "limit of the P set-point after the droop sum (W); 0 = none" },
+            "id_ref_max_A": { "type": "number", "minimum": 0, "description": "limit on |i_d*| from the outer loop (0 = none)" },
+            "iq_ref_max_A": { "type": "number", "minimum": 0, "description": "limit on |i_q*| (0 = none)" },
+            "i_ref_max_A": { "type": "number", "minimum": 0, "description": "vector limit on |i*| (0 = none)" },
+            "modulation_max": { "type": "number", "minimum": 0, "description": "limit on the AC modulation magnitude 2|v_M|/V_dc,meas before the arm clamp (CIGRE B4: 1.5); 0 = off" },
+            "occ_pi_max_V": { "type": "number", "minimum": 0, "description": "limit on the PI part of each AC current-loop output (before feed-forward and decoupling), integrator stopped while limited (CIGRE B4: 1.1 pu of the valve-side peak voltage); 0 = off" },
+            "occ_aw_gain_S": { "type": "number", "minimum": 0, "description": "with occ_pi_max_V: back-calculation anti-windup of the current loops, integrator input e + g (y - u), g = Kaw / Z_base (PSCAD PI_AntiWindUp); 0 = conditional integration" },
+            "outer_aw_kaw": { "type": "number", "minimum": 0, "description": "> 0: PSCAD PI_AntiWindUp on the outer PIs (P or V_dc, Q): own output limit, back-calculation e + Kaw (y - u) in per unit, integrator limited; needs outer_i_base_A and outer_voltage_base_V (B4: 1)" },
+            "outer_pi_max_A": { "type": "number", "minimum": 0, "description": "output limit of the d-axis outer PI (P or V_dc), A at the base voltage (B4: 1.1 pu)" },
+            "outer_q_pi_max_A": { "type": "number", "minimum": 0, "description": "output limit of the Q PI, A at the base voltage (B4: 0.5 pu)" },
+            "outer_i_base_A": { "type": "number", "minimum": 0, "description": "current base of the outer-loop back-calculation [A, peak]" },
+            "pll_dw_max_pu": { "type": "number", "minimum": 0, "description": "limit on the PLL frequency deviation in pu of the nominal frequency (CIGRE B4 tvekta: 0.2); 0 = off" },
+            "ccc_all_components": { "type": "boolean", "description": "DQsym: the proportional gain of the circulating-current control acts on every non-zero-sequence circulating-current component (a controller on the instantaneous arm currents); default false" },
+            "measurement_step_delay": { "type": "boolean", "description": "DQsym: measured AC voltage, AC current and DC voltage reach the controller one solver step late and the measurement filters use the trapezoidal rule, as the controls of an EMT program; default false" },
+            "instantaneous_measurement": { "type": "boolean", "description": "DQsym: the controller measures the instantaneous quantity (fundamental, kept harmonics, negative sequence) instead of the positive-sequence fundamental phasor; default true" },
+            "dqsym_modulation_delay": { "type": "boolean", "description": "MMC, DQsym: the modulation passes through the Pade modulation delay (t_delay) of the dq model, as in the frequency domain; default false (DQsym then uses the undelayed references)" },
+            "ccc_h3_on_base": { "type": "boolean", "description": "CCC output and third harmonic normalised with the operating-point DC voltage instead of the measured one (PSCAD CIGRE B4); default false" },
+            "i_ref_priority": { "enum": ["proportional", "d"], "description": "how i_ref_max is shared: proportional scaling (default) or d priority, |i_q*| <= sqrt(i_ref_max^2 - i_d*^2) (PSCAD ILimPriority 1)" },
+            "freeze_above_A": { "type": "number", "minimum": 0, "description": "freeze both outer integrators while |i*| exceeds this (0 = off)" },
+            "outer_voltage_base_V": { "type": "number", "minimum": 0, "description": "> 0: P and Q loop outputs divided by |V|/V_base, |V| after the ac_voltage filter (id_ref = PI_P/|V|, CIGRE B4); 0 = off" },
+            "measurement_filter_Hz": { "type": "number", "minimum": 0, "description": "> 0: second-order abc low-pass on the measured AC voltage and current (PLL, feed-forward, P, Q, |V|, current feedback); 0 = off" },
+            "measurement_filter_zeta": { "type": "number", "exclusiveMinimum": 0, "description": "damping of the measurement filter (default 0.7)" },
+            "modulation_gain": { "type": "number", "exclusiveMinimum": 0, "description": "gain from the AC current-controller output to the arm voltage reference (CIGRE B4 K_m; default 1)" },
+            "third_harmonic": { "type": "number", "minimum": 0, "description": "> 0: zero-sequence third harmonic subtracted from the arm voltage reference, amplitude = this factor times the reference amplitude, in phase with the fundamental peak (CIGRE B4 h3Mag 0.15; default 0 = off)" },
+            "dc_droop_W_per_V": { "type": "number", "minimum": 0, "description": "> 0: P-V_dc droop on the active-power loop, P_set = P_ref - k (V_dc,ref - V_dc) in machine sign (W/V; CIGRE B4 DCS2: kd pu x S_rated / V_dc,base); the reference is set so that the operating point is kept; default 0 = off; also given as the controller droop { type: P, kp, ref } (the same values or one of the two)" },
+            "dc_droop_ref_V": { "type": "number", "minimum": 0, "description": "V_dc,ref of the P-V_dc droop (V); 0 = the operating-point V_dc" },
+            "ac_zero_sequence": { "type": "boolean", "description": "DQsym only: true = the zero-sequence part of the arm EMF drives the AC network (valve side grounded through it); false (default) = blocked, as with a delta or ungrounded-star valve winding and as in the dq model" }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "if": { "properties": { "type": { "const": "2lc" } } },
+      "then": { "not": { "required": ["control_options"] } }
+    },
+
+    "c_res_plant": {
+      "title": "pv_plant, wt4_plant, wt3_plant",
+      "required": ["location", "plant", "controllers"],
+      "properties": {
+        "type": { "enum": ["pv_plant", "wt4_plant", "wt3_plant"] },
+        "id": true, "location": true, "pins": true, "enabled": true,
+        "connected_bus": true, "connected_buses": true, "local_parameters": true,
+        "plant": { "$ref": "#/$defs/namedScalars", "description": "plant values of one unit (names as in the component catalogue and Manual section 6)" },
+        "controllers": { "$ref": "#/$defs/namedControllers", "description": "control loops (absent = off). wt4_plant: pll, dc_voltage, active_power, ac_voltage, reactive_power, machine_voltage, occ, msc, pitch, decoupling, pll_machine, msc_q (msc_mode 1); pv_plant: pll, dc_voltage, boost_power, boost_voltage, reactive_power, occ, decoupling; wt3_plant: pll_gsc, pll_rsc, dc_voltage, gsc_q, gsc, active_power, reactive_power, ac_voltage, rsc_d, rsc_q, pitch, decoupling (decoupling: true/false)" },
+        "filters": { "$ref": "#/$defs/namedFilters", "description": "wt3_plant: gsc_voltage, gsc_current, rotor_current, gsc_reactive_power, dc_voltage, modulation_dc (none given = the built-in filters). wt4_plant, measurement filters (absent = off): pll_voltage, ff_voltage_d, ff_voltage_q, grid_current, power_meter, voltage_meter, dc_voltage, modulation_dc, machine_voltage, machine_current, machine_voltage_q, machine_voltage_meter (the last two with msc_mode 1)" },
+        "opf_info": { "$ref": "#/$defs/opfInfo" },
+        "units": { "$ref": "#/$defs/numberOrRef", "default": 1, "description": "number of identical units in parallel (wind / PV park); the plant parameters describe one unit" },
+        "ideal_transformer": { "type": "object", "additionalProperties": false, "description": "ideal unit transformer between the unit terminal (e.g. 690 V) and the bus", "properties": { "grid_voltage": { "$ref": "#/$defs/numberOrRef", "description": "nominal line-to-line RMS voltage (V) of the connection bus; 0 = no transformer" } } },
+        "grid_voltage": { "$ref": "#/$defs/numberOrRef", "description": "old form of ideal_transformer.grid_voltage (still read)" }
+      },
+      "additionalProperties": false,
+      "if": { "properties": { "type": { "const": "pv_plant" } } },
+      "then": { "not": { "required": ["filters"] } }
+    },
+
+    "c_stability_scan": {
+      "title": "stability_scan",
+      "type": "object",
+      "required": ["type", "variable", "set", "study"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "stability_scan" },
+        "name": { "type": "string", "minLength": 1, "description": "output file stem" },
+        "plot": { "type": "boolean" },
+        "variable": { "type": "object", "additionalProperties": false, "description": "stability_scan: the scan variable",
+          "properties": { "name": { "type": "string" }, "unit": { "type": "string" }, "start": { "type": "number" }, "end": { "type": "number" },
+            "points": { "type": "integer", "minimum": 2 }, "values": { "type": "array", "items": { "type": "number" }, "minItems": 1 } } },
+        "set": { "type": "array", "minItems": 1, "description": "stability_scan: what the variable moves",
+          "items": { "type": "object", "required": ["target"], "additionalProperties": false,
+            "properties": { "target": { "type": "string", "minLength": 1, "description": "JSON pointer (/components/2/units) or root parameter name" },
+              "start": { "type": "number" }, "end": { "type": "number" }, "values": { "type": "array", "items": { "type": "number" } },
+              "integer": { "type": "boolean", "description": "round the value (unit counts)" } } } },
+        "study": { "type": "object", "description": "stability_scan: the stability_assessment run at every value" },
+        "criterion": { "enum": ["stable", "min_distance", "damping"], "description": "stability_scan: Z = 0; and min |1+lambda| >= threshold; and damping of the critical mode >= threshold %" },
+        "threshold": { "type": "number" },
+        "bisect_steps": { "type": "integer", "minimum": 0 }
+      }
+    },
+
+    "computation": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["print_connections", "network_summary", "y_matrix", "y_matrx", "y_matrix_hss", "stability_assessment", "stability_assesment", "power_flow", "opf", "dqsym", "time_domain", "equivalent_impedance", "eigen_analysis", "certificate", "state_space"]
+        },
+        "case_name": { "type": "string", "description": "power_flow/opf CSV mode: AC case prefix in src/data" },
+        "dc_case_name": { "type": "string" },
+        "component_id": { "type": "string", "description": "y_matrix, eigen_analysis, certificate: restrict to one component" },
+        "converter_id": { "type": "string", "description": "stability_assessment: converter for TF/Zin output" },
+        "location": { "type": "string", "description": "stability_assessment: AC, DC (one port of converter_id), device (all its ports) or system (every device); equivalent_impedance / certificate: area" },
+        "cuts": {
+          "type": "array", "minItems": 1,
+          "description": "stability_assessment: cut at several device ports at once (writes <name>.csv, <name>_Zin.csv, <name>_ports.txt)",
+          "items": { "type": "object", "required": ["device"], "additionalProperties": false,
+            "properties": { "device": { "type": "string" }, "port": { "enum": ["AC", "DC", "ALL", "ac", "dc", "all"] } } }
+        },
+        "name": { "type": "string", "minLength": 1, "description": "stability_assessment with cuts or location system: output file stem" },
+        "frequency_range": { "$ref": "#/$defs/frequencyRange" },
+        "vsc_control": { "type": "boolean" },
+        "include_dc": { "type": "boolean", "description": "opf (built network): include DC buses, branches and converters (default true; false = AC-only OPF)" },
+        "misocp": { "type": "boolean", "description": "opf (built network): MISOCP formulation instead of SOCP (default false); needs the solver gurobi or scip" },
+        "ac_polish": { "type": "boolean", "default": false, "description": "After the OPF, an AC power flow (Newton) at the OPF dispatch replaces the relaxed AC point when it converges (a generator bus beyond the Q range of its units becomes a PQ bus at that limit); a consistent AC power flow, not an optimum: it may leave voltage and thermal limits" },
+        "exact_ac": { "type": "boolean", "default": false, "description": "After the cone relaxation, the exact AC OPF (the same model with the AC and DC equations in place of the cones) is solved by Ipopt from the relaxed point and its solution is reported: an AC-feasible point inside all limits (a local optimum); the relaxation cost stays as the lower bound and the gap between the two is reported. Needs Ipopt in the build; not with misocp" },
+        "time_limit": { "type": "number", "exclusiveMinimum": 0, "default": 600, "description": "opf, and the OPF before stability_assessment / certificate / eigen_analysis: time limit of each solver in seconds" },
+        "solver": { "enum": ["auto", "gurobi", "clarabel", "scip", "ipopt"], "description": "opf, and the OPF before stability_assessment / certificate / eigen_analysis: solver of this computation (default: simulation.opf_solver)" },
+        "write_txt": { "type": "boolean" },
+        "plot_result": { "type": "boolean" },
+        "print_info": { "type": "boolean" },
+        "dt": { "type": "number" },
+        "t_start": { "type": "number" },
+        "t_end": { "type": "number" },
+        "frequency": { "type": "number" },
+        "n_keep": { "type": "integer" },
+        "output_bus_ids": { "type": "array", "items": { "type": "string" } },
+        "switch_count": { "type": "integer" },
+        "switch_on_resistance": { "type": "array", "items": { "type": "number" } },
+        "switch_off_resistance": { "type": "array", "items": { "type": "number" } },
+        "switch_types": { "type": "array", "items": { "type": "integer" } },
+        "plot": { "type": "boolean" },
+        "plot_type": { "enum": ["bode", "nyquist"] },
+        "snapshot_time": { "type": "number" },
+        "file_prefix": { "type": "string", "description": "state_space: prefix of the CSV files <prefix>_A.csv ... (default state_space)" },
+        "operating_point": { "enum": ["power_flow", "parameters", "opf"], "description": "stability_assessment / certificate / eigen_analysis: power_flow = linearize at the operating point of a power flow on the network (device P, Q set-points; no OPF, no time-domain run); parameters = each device at its own parameter point. opf = the OPF result as it is. Default: the OPF result (with generators: re-solved by the power flow at the OPF dispatch); with skip_opf the parameter point, or the power flow when the network has generators" },
+        "res_operating_point": { "enum": ["power_flow", "parameters"], "description": "dqsym/time_domain: RES operating point from a power flow on the DQsym network (default) or from the plant parameters" },
+        "output_step": { "type": "number", "minimum": 0, "description": "dqsym/time_domain: step (s) of the stored results; 0 or absent = every step, at most 200000 points" },
+        "signals_file": { "type": "string", "description": "dqsym/time_domain: CSV of named signals written during the run (bus voltages <id>_a/_b/_c, DC buses <id>_p/_n, element states <id>_a/_b/_c)" },
+        "signal_bus_ids": { "type": "array", "items": { "type": "string" }, "description": "dqsym/time_domain: buses whose voltages go to signals_file (default: output_bus_ids)" },
+        "signal_element_ids": { "type": "array", "items": { "type": "string" }, "description": "dqsym/time_domain: elements whose states go to signals_file (inductor current, capacitor voltage, line and cable states)" },
+        "store_history": { "type": "boolean", "description": "dqsym/time_domain: false = no network history in memory (no csv_file and no plot); default true" },
+        "mmc_pll_release": { "type": "number", "minimum": 0, "description": "dqsym/time_domain: until this time (s) the MMC PLL angle is set to the measured voltage angle every step (PSCAD tvekta TREL); 0 = off" },
+        "coupling_order": { "type": "integer", "enum": [1, 2], "description": "dqsym: plant-network coupling; 2 (default) = implicit: the network output takes the plant source of the same step (solved by iteration); 1 = explicit (the source of the last plant step, one step late)" },
+        "mmc_precharge_voltage_V": { "type": "number", "minimum": 0, "description": "dqsym/time_domain, cold start: sum capacitor voltage per arm (V); 0 = the station's rated V_dc" },
+        "switch_events": { "type": "array", "description": "dqsym/time_domain: timed breakers. The element (an impedance given by a numeric value) starts in the opposite state; open = R of 1e6 |Z| in series with the same L or C; the current of an opened R-L impedance is interrupted", "items": { "type": "object", "required": ["component", "time"], "additionalProperties": false, "properties": { "component": { "type": "string" }, "time": { "type": "number" }, "closed": { "type": "boolean", "description": "true (default): closes at time, false: opens" } } } },
+        "mmc_start_ramp": { "type": "number", "minimum": 0, "description": "dqsym/time_domain: the MMC arm voltages rise linearly from zero over this time (s) at the start; 0 (default) = off. For a cold start (initial_state zero) as an averaged EMT model makes it" },
+        "measurement_filter_hz": { "type": "number", "minimum": 0, "description": "dqsym/time_domain: cut-off (Hz) of the measurement filter on the AC/DC voltages the MMC controllers read from the network; 0 (default) = none, the voltage feed-forward loop is solved exactly" },
+        "setpoint_events": { "type": "array", "description": "dqsym/time_domain: steps or ramps of references (MMC: P, Q, Vdc, dc_droop; PV / WT4 plant: P, Q of the park; WT3 plant: Q; generator: P and V, terminal voltage in V peak phase)", "items": { "type": "object", "required": ["component", "quantity", "time"], "anyOf": [{ "required": ["value"] }, { "required": ["from"] }, { "properties": { "quantity": { "const": "block_reset" } } }], "additionalProperties": false, "properties": { "component": { "type": "string", "description": "component id" }, "quantity": { "type": "string", "pattern": "^(P|Q|Vdc|V|dc_droop|block_reset|x[0-9]+)$", "description": "x<k>: state k of a PV / wind plant (column of <id>_states.csv; names: Harmony --state-names); V on a grid-forming MMC: its internal voltage E; dc_droop: P-V_dc droop gain of an MMC droop station (W/V); block_reset: one blocked step of an MMC (PI integrators 0, arm capacitor sums to the pre-charge voltage; no value)" }, "time": { "type": "number", "description": "start (s)" }, "value": { "type": "number", "description": "new reference (W, var or V); absent = the reference at the event (with from)" }, "from": { "type": "number", "description": "start value of the ramp or lag (default: the reference at the event)" }, "ramp": { "type": "number", "minimum": 0, "description": "ramp duration (s); 0 or absent = step" }, "tau": { "type": "number", "minimum": 0, "description": "first-order lag (s) instead of a ramp" } } } },
+        "initial_state": { "enum": ["zero", "steady_state"], "description": "dqsym/time_domain: start from zero states (default) or from the periodic steady state of the inputs" },
+        "csv_file": { "type": "string", "minLength": 1, "description": "time_domain: write abc waveforms to this CSV (e.g. ./files/dqsym.csv)" },
+        "skip_opf": { "type": "boolean" },
+        "park_per_component": { "type": "boolean" },
+        "yeff": { "type": "boolean" },
+        "yeff_zero_sequence": { "enum": ["open", "grounded"], "description": "Yeff: no zero-sequence current at the ports (open, default) or zero-sequence voltage zero (grounded); with periodic_linearisation every band, band 0 included; not used by the plain block A0" },
+        "yeff_order": { "type": "integer", "minimum": 1, "maximum": 20, "description": "Yeff: harmonic order N, sidebands w -+ 2k wo for k = 1..N (recursive Schur complement); default 1; for a passive grid every N gives the order-1 result exactly" },
+        "periodic_linearisation": { "type": "boolean", "description": "stability_assessment: devices (mmc, two_level_converter, plants) linearised about their periodic operating point; the sidebands w -+ 2k wo, k = 1..hss_order, are closed by the grid (A0, C-+) and by the station and reduced onto w. Needs \"yeff\": false and the station as the only device of its AC and DC area; default false; band 0 is the block A0 of the assembled abc Y (park_per_component not used)" },
+        "periodic_operating_point": { "type": "boolean", "description": "stability_assessment with periodic_linearisation: the 100 Hz terminal voltage of every device without a periodic_input entry is solved with its grid (the abc network at wo and 3 wo with its ac_source elements; for a converter also the DC area at 2 wo) and written to <id>_hss_operating_point.json; default false" },
+        "hss_order": { "type": "integer", "minimum": 0, "maximum": 2, "description": "y_matrix_hss, periodic_linearisation: harmonics k = -N..N of 2 wo kept in the harmonic transfer function; default 1; 0 only for y_matrix_hss; 1 or 2 with periodic_linearisation" },
+        "hss_points": { "type": "integer", "minimum": 7, "maximum": 129, "description": "y_matrix_hss and stability_assessment (periodic_linearisation): instants per period of the harmonic balance (odd); default 17" },
+        "periodic_input": { "type": "object", "description": "100 Hz component of the terminal voltage at the operating point, v = v0 + Re{V e^(j 2 wo t)}, V as [re, im] in V peak per dq axis of the model inputs. y_matrix_hss: {vd, vq}; stability_assessment with periodic_linearisation: one {vd, vq} per station id (a station without an entry has no ripple, or its ripple from the grid with periodic_operating_point). Optional vdc: the same component of a converter's DC voltage", "properties": { "vd": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "vq": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "vdc": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }, "additionalProperties": { "type": "object", "properties": { "vd": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "vq": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "vdc": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }, "additionalProperties": false } },
+        "quantity": { "enum": ["h", "zeq"] },
+        "system_check": { "type": "boolean", "description": "certificate: also check Her(I+H) at the converter cut" },
+        "ac_dq_block": { "type": "boolean" },
+        "phase_limit_deg": { "type": "number" },
+        "passivity_eps": { "type": "number" },
+        "shift_delta": { "type": "number" },
+        "gain_limit": { "type": "number" },
+        "sector_alpha": { "type": "number" },
+        "sector_beta": { "type": "number" },
+        "require_passivity": { "type": "boolean" },
+        "require_phase": { "type": "boolean" },
+        "require_shifted": { "type": "boolean" },
+        "require_nr_phase": { "type": "boolean" },
+        "require_nr_zero_outside": { "type": "boolean" },
+        "require_small_gain": { "type": "boolean" },
+        "require_dw": { "type": "boolean" },
+        "require_sector": { "type": "boolean" }
+      }
+    }
+  }
+}

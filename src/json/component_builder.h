@@ -4,13 +4,42 @@
 #include <iostream>
 #include <memory>
 
-#include <nlohmann/json.hpp>
+#include "core/Json.h"
 using JSON = nlohmann::json;
 
 #include "network/network.h"
-#include "core/Include_components.h"
+#include "Elements/Element.h"
+#include "Elements/Impedance/Admittance.h"
+#include "Elements/Impedance/Impedance.h"
+#include "Elements/Impedance/Resistor.h"
+#include "Elements/Impedance/Capacitor.h"
+#include "Elements/Impedance/Inductor.h"
+#include "Elements/Load/Load.h"
+#include "Elements/Load/Load_PQ.h"
+#include "Elements/Switch/Switch.h"
+#include "Elements/Transformer/Transformer_real.h"
+#include "Elements/Transformer/Transformer_classic.h"
+#include "Elements/Transformer/Transformer_Delta_Delta.h"
+#include "Elements/Transformer/Transformer_Delta_Delta_real.h"
+#include "Elements/Transformer/Transformer_Y_Delta.h"
+#include "Elements/Transformer/Transformer_Y_Delta_real.h"
+#include "Elements/Transformer/Transformer_Delta_Y.h"
+#include "Elements/Transformer/Transformer_Delta_Y_real.h"
+#include "Elements/Transformer/Transformer_Y_Y.h"
+#include "Elements/Transformer/Transformer_Y_Y_real.h"
+#include "Elements/Source/AC_source.h"
+#include "Elements/Machine/Generator.h"
+#include "Elements/Source/DC_source.h"
+#include "Elements/Transmission_Line/Transmissionline.h"
+#include "Elements/Transmission_Line/Pi_line.h"
+#include "Elements/Transmission_Line/overhead_line.h"
+#include "Elements/Transmission_Line/Cable.h"
+#include "Elements/Converter/MMC.h"
+#include "Elements/Converter/TwoLC.h"
+#include "Elements/RES/WT4_plant.h"
+#include "Elements/RES/WT3_plant.h"
+#include "Elements/RES/PV_plant.h"
 #include "json_parameters.h"
-#include "json_expression.h"
 
 /**
  * @file component_builder.h
@@ -26,6 +55,13 @@ public:
 		const JSON& comp,
 		unsigned int index,
 		const JsonParameterTable& params = {});
+
+	/**
+	 * @brief Build and discard a converter or plant given by named blocks (mmc, 2lc, pv_plant, wt4_plant,
+	 * wt3_plant), so that `--validate` reports what the constructor rejects (a filter without its frequency, a
+	 * loop the device does not have, inconsistent extras). Throws std::invalid_argument with the message.
+	 */
+	static void checkNamedComponent(const JSON& comp, const std::string& type, const JsonParameterTable& params);
 
 	static void findNumber(const std::string& key, const JSON& j);
 	static void findScalar(const std::string& key, const JSON& j, const JsonParameterTable& params);
@@ -50,14 +86,14 @@ private:
 	static DC_source* buildDCSource(const JSON& comp, const JsonParameterTable& params);
 	static Switch* buildSwitch(const JSON& comp);
 	static TransmissionLine* buildTransmissionLine(const JSON& comp, const JsonParameterTable& params);
+	static PiLine* buildPiLine(const JSON& comp, const JsonParameterTable& params);
 	static Cable* buildCable(const JSON& comp, const JsonParameterTable& params);
 	static Overhead_Line* buildOverheadLine(const JSON& comp, const JsonParameterTable& params);
 	static MMC* buildMMC(const JSON& comp, const JsonParameterTable& params);
 	static TwoLC* buildTwoLC(const JSON& comp, const JsonParameterTable& params);
-	static WTtype3* buildWTtype3(const JSON& comp, const JsonParameterTable& params);
-	static WTtype4* buildWTtype4(const JSON& comp, const JsonParameterTable& params);
-	static WPplant* buildWPplant(const JSON& comp, const JsonParameterTable& params);
 	static PVplant* buildPVplant(const JSON& comp, const JsonParameterTable& params);
+	static WT4plant* buildWT4plant(const JSON& comp, const JsonParameterTable& params);
+	static WT3plant* buildWT3plant(const JSON& comp, const JsonParameterTable& params);
 	static Transformer_real* buildTransformerReal(const JSON& comp, const JsonParameterTable& params);
 	static Transformer_classic* buildTransformerClassic(const JSON& comp, const JsonParameterTable& params);
 	static TransformerDeltaDelta* buildTransformerDeltaDelta(const JSON& comp, const JsonParameterTable& params);
@@ -84,11 +120,6 @@ private:
 		const JSON& comp,
 		const std::string& key,
 		const JsonParameterTable& params);
-
-	static Admittance* buildSymbolicAdmittance(
-		const JSON& comp,
-		const JsonParameterTable& params,
-		const char* exprField);
 };
 
 #endif // HARMONY_JSON_COMPONENT_BUILDER_H
